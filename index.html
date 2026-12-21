@@ -437,12 +437,13 @@
   @keyframes cakePop { 0% { transform: scale(.93) translateY(8px); } 60% { transform: scale(1.025); } 100% { transform: none; } }
   /* 分层爆炸视图：--ex 0 合上 / 1 拆开，各部件按 --off 平移 */
   .cake-svg .cake-root {
-    transform: translate(calc(var(--ex, 0) * 36px), calc(var(--ex, 0) * 54px)) scale(calc(1 - var(--ex, 0) * .12));
+    transform: translate(calc(var(--ex, 0) * 30px), calc(var(--ex, 0) * 66px)) scale(calc(1 - var(--ex, 0) * .16));
     transform-origin: 320px 370px; transform-box: view-box; transition: transform .75s cubic-bezier(.25,.9,.3,1);
   }
   .cake-svg .part { transform: translateY(calc(var(--ex, 0) * var(--off, 0px))); transition: transform .75s cubic-bezier(.25,.9,.3,1); }
   .cake-svg .guide { opacity: calc(var(--ex, 0) * .8); transition: opacity .5s ease; }
   .cake-svg .part-label { opacity: calc(var(--ex, 0)); transition: opacity .5s ease .15s; }
+  .cake-svg .filling { opacity: calc(var(--ex, 0)); transition: opacity .55s ease .1s, transform .75s cubic-bezier(.25,.9,.3,1); }
   .cake-svg .flame { transform-box: view-box; animation: flicker 1.15s ease-in-out infinite alternate; }
   @keyframes flicker {
     from { transform: scale(1, 1) rotate(-2.5deg); }
@@ -539,8 +540,8 @@
     border: 1.5px solid #ffe3ef;
   }
   .chip[aria-pressed="true"] .tick { display: flex; }
-  .chip.stack { flex-direction: column; gap: 5px; padding: 10px 4px 8px; min-height: 74px; justify-content: center; }
-  .chip.stack .sw { width: 40px; height: 40px; background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.22), rgba(255,255,255,.05)); box-shadow: inset 0 0 0 1px rgba(210,200,255,.25); }
+  .chip.stack { flex-direction: column; gap: 4px; padding: 8px 2px 7px; min-height: 80px; justify-content: center; }
+  .chip.stack .sw { width: 46px; height: 46px; background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.22), rgba(255,255,255,.05)); box-shadow: inset 0 0 0 1px rgba(210,200,255,.25); }
   .chip.stack .nm { font-size: 12.5px; text-align: center; }
   .text-input-row { display: flex; gap: 9px; align-items: stretch; }
   #cakeTextInput {
@@ -1774,12 +1775,24 @@
   var CREAM_STYLES = [
     { id:'drip', name:'淋面滴落' }, { id:'piping', name:'裱花花边' }, { id:'cloud', name:'云朵奶油' }
   ];
-  var DECORS = [
-    { id:'cherry', name:'樱桃' }, { id:'strawberry', name:'草莓' },
+  /* 水果：kind 决定它在水果堆里的位置 —— slice 立在后面 / main 堆中间 / berry 填缝溢到前沿 */
+  var FRUITS = [
+    { id:'strawberry', name:'草莓', kind:'main' }, { id:'blueberry', name:'蓝莓', kind:'berry' },
+    { id:'raspberry', name:'树莓', kind:'berry' }, { id:'blackberry', name:'黑莓', kind:'berry' },
+    { id:'cherry', name:'樱桃', kind:'main' }, { id:'grape', name:'葡萄', kind:'main' },
+    { id:'greengrape', name:'青提', kind:'main' }, { id:'mango', name:'芒果', kind:'main' },
+    { id:'kiwi', name:'猕猴桃', kind:'slice' }, { id:'orange', name:'橙子', kind:'slice' },
+    { id:'grapefruit', name:'西柚', kind:'slice' }, { id:'lemon', name:'柠檬', kind:'slice' },
+    { id:'fig', name:'无花果', kind:'slice' }, { id:'pomegranate', name:'石榴籽', kind:'scatter' },
+    { id:'peach', name:'桃子', kind:'main' }, { id:'pineapple', name:'菠萝', kind:'slice' },
+    { id:'dragonfruit', name:'火龙果', kind:'slice' }
+  ];
+  var EXTRAS = [
     { id:'donut', name:'甜甜圈' }, { id:'stars', name:'星星插牌' },
     { id:'hearts', name:'爱心插牌' }, { id:'moon', name:'星月插牌' },
     { id:'sprinkles', name:'彩色糖针' }, { id:'pearls', name:'珍珠糖珠' }
   ];
+  var DECORS = FRUITS.concat(EXTRAS);
   var CANDLE_STYLES = [
     { id:'stripe', name:'粉白条纹', a:'#ff8fbe', b:'#fff2f7' },
     { id:'gold', name:'金色细烛', a:'#f2c14e', b:'#ffe9ad' },
@@ -1795,14 +1808,26 @@
     { id:'choco', name:'巧克力', c:'#5f3a22' }, { id:'cherry', name:'樱桃红', c:'#bc2f4c' },
     { id:'violet', name:'蓝莓紫', c:'#5a4a9e' }, { id:'gold', name:'金棕色', c:'#9a6a14' }
   ];
+  /* 拆开时露出的蛋糕胚与夹心 */
+  var FILLINGS = {
+    galaxy:{ sponge:'#4a4d9e', crumb:'#2c2f74', jam:'#7a3fa0', jamHi:'#b07fd0' },
+    sea:{ sponge:'#cfe9f7', crumb:'#9ccbe8', jam:'#4a90c4', jamHi:'#8fc4e8' },
+    taro:{ sponge:'#e3d3f7', crumb:'#c0a3e6', jam:'#8a63c0', jamHi:'#b794e0' },
+    cherry:{ sponge:'#f7d9c8', crumb:'#e0b096', jam:'#a31630', jamHi:'#d94a62' },
+    straw:{ sponge:'#fbe3d3', crumb:'#efc0a4', jam:'#e0445f', jamHi:'#f7839a' },
+    matcha:{ sponge:'#dcebc8', crumb:'#b4cf96', jam:'#5c8a5e', jamHi:'#8fb98e' },
+    cocoa:{ sponge:'#6e4a30', crumb:'#4a2e1a', jam:'#3a2010', jamHi:'#6e4a30' },
+    lemon:{ sponge:'#fbeec4', crumb:'#eed292', jam:'#e8a83a', jamHi:'#f7cd76' },
+    milk:{ sponge:'#f7e3c2', crumb:'#e3c096', jam:'#e0445f', jamHi:'#f7839a' }
+  };
   var cakeCfg = {
-    layers: 3,
-    flavors: ['galaxy', 'taro', 'sea'],       /* 下 → 上 */
-    cream: 'white', creamStyle: 'drip',
-    decor: { cherry:true, stars:true, pearls:true, sprinkles:false, strawberry:false, donut:false, hearts:false, moon:false },
-    candles: 3, candleStyle: 'stripe',
-    plate: 'star',
-    text: '生日快乐', textColor: 'violet'
+    layers: 2,
+    flavors: ['milk', 'straw', 'milk'],       /* 下 → 上 */
+    cream: 'white', creamStyle: 'piping',
+    decor: { strawberry:true, blueberry:true, raspberry:true, kiwi:true, fig:true, cherry:true, greengrape:true, pomegranate:true, orange:true, blackberry:true },
+    candles: 3, candleStyle: 'gold',
+    plate: 'gold',
+    text: '生日快乐', textColor: 'choco'
   };
   function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return list[0]; }
   function escHtml(s) {
@@ -1821,6 +1846,81 @@
     };
   }
   function f1(n) { return Math.round(n * 10) / 10; }
+  function EL(x, y, rx, ry, fill, extra) {
+    return '<ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="' + f1(rx) + '" ry="' + f1(ry) + '" fill="' + fill + '"' + (extra || '') + '/>';
+  }
+  function CI(x, y, r, fill, extra) {
+    return '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r) + '" fill="' + fill + '"' + (extra || '') + '/>';
+  }
+  function PT(d, fill, extra) { return '<path d="' + d + '" fill="' + fill + '"' + (extra || '') + '/>'; }
+
+  /* ---------- 共用渐变（水果/奶油光泽/金盘，蛋糕与选项图标共用） ---------- */
+  function sharedDefs(uid) {
+    var R = [
+      ['gloss', .5, .5, .5, [[0, '#ffffff', .95], [.55, '#ffffff', .45], [1, '#ffffff', 0]]],
+      ['soft', .5, .5, .5, [[0, '#1c0a2e', .5], [.65, '#1c0a2e', .28], [1, '#1c0a2e', 0]]],
+      ['cherry', .36, .27, .98, [[0, '#e85a72'], [.34, '#c02240'], [.72, '#82102a'], [1, '#570818']]],
+      ['straw', .36, .22, 1.05, [[0, '#ff7d6e'], [.36, '#ee3d4e'], [.74, '#c41730'], [1, '#8c0e22']]],
+      ['strawCut', .5, .42, .72, [[0, '#ffd9c9'], [.34, '#fb9d97'], [.72, '#f25d68'], [1, '#d92f4e']]],
+      ['blueberry', .36, .28, 1, [[0, '#8d9cc8'], [.38, '#55659e'], [.76, '#33406e'], [1, '#1f2748']]],
+      ['rasp', .36, .28, 1, [[0, '#f2768e'], [.42, '#d6264e'], [.8, '#9c1438'], [1, '#6e0c28']]],
+      ['blackberry', .36, .27, 1, [[0, '#7a5a9e'], [.4, '#463064'], [.8, '#271a40'], [1, '#150d26']]],
+      ['grapeP', .36, .27, 1, [[0, '#a87fc4'], [.4, '#6e4496'], [.8, '#45266a'], [1, '#2c1746']]],
+      ['grapeG', .36, .27, 1, [[0, '#e8f2c0'], [.4, '#b8d67e'], [.8, '#84b04e'], [1, '#5c8434']]],
+      ['mango', .35, .25, 1.05, [[0, '#ffe08a'], [.42, '#ffb43a'], [.8, '#f28c14'], [1, '#d06c08']]],
+      ['kiwi', .5, .5, .55, [[0, '#eef2c4'], [.3, '#cfe08e'], [.62, '#94c04e'], [1, '#5f9430']]],
+      ['orangeF', .5, .5, .58, [[0, '#ffc46a'], [.6, '#f99a26'], [1, '#ec7c0c']]],
+      ['grapefruitF', .5, .5, .58, [[0, '#ffb3a0'], [.55, '#f4706a'], [1, '#dd4250']]],
+      ['lemonF', .5, .5, .58, [[0, '#fff0b0'], [.6, '#f7dc6e'], [1, '#ecc23a']]],
+      ['figSkin', .38, .24, 1.05, [[0, '#7a5a86'], [.42, '#4e3462'], [.8, '#32204a'], [1, '#20122e']]],
+      ['figIn', .5, .46, .66, [[0, '#a81c40'], [.45, '#d94a68'], [.8, '#f08a8e'], [1, '#f7c4ae']]],
+      ['peach', .4, .3, 1.05, [[0, '#ffe3c0'], [.45, '#ffc08e'], [.8, '#f78e6a'], [1, '#e05a4e']]],
+      ['pine', .5, .72, .85, [[0, '#ffe79a'], [.55, '#f9c84e'], [1, '#e89a1e']]],
+      ['dragon', .38, .26, 1.05, [[0, '#ff6fae'], [.45, '#e62e82'], [.82, '#b81460'], [1, '#8c0c46']]],
+      ['pom', .36, .28, 1, [[0, '#ff8a8e'], [.4, '#e0263e'], [.8, '#a80f2a'], [1, '#70081c']]],
+      ['dough', .38, .3, 1, [[0, '#eec084'], [.55, '#d69c56'], [1, '#a87034']]],
+      ['pearl', .36, .3, 1, [[0, '#ffffff'], [.5, '#f4ead8'], [.85, '#d8c4a4'], [1, '#b89c78']]]
+    ];
+    var out = '';
+    R.forEach(function (g) {
+      out += '<radialGradient id="' + uid + '-' + g[0] + '" cx="' + g[1] + '" cy="' + g[2] + '" r="' + g[3] + '">' +
+        g[4].map(function (s) {
+          return '<stop offset="' + s[0] + '" stop-color="' + s[1] + '"' + (s[2] !== undefined ? ' stop-opacity="' + s[2] + '"' : '') + '/>';
+        }).join('') + '</radialGradient>';
+    });
+    out += '<linearGradient id="' + uid + '-leaf" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#5da86a"/><stop offset=".55" stop-color="#35804a"/><stop offset="1" stop-color="#1e5a32"/></linearGradient>' +
+      '<linearGradient id="' + uid + '-leafL" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#8fce8a"/><stop offset="1" stop-color="#3f8a4e"/></linearGradient>' +
+      '<linearGradient id="' + uid + '-gold" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#b9822e"/><stop offset=".22" stop-color="#f2d07e"/><stop offset=".42" stop-color="#ffefbc"/>' +
+      '<stop offset=".62" stop-color="#e3b357"/><stop offset=".82" stop-color="#f7dd96"/><stop offset="1" stop-color="#a87424"/></linearGradient>' +
+      '<linearGradient id="' + uid + '-goldV" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#8c5f18"/><stop offset=".3" stop-color="#e8c268"/><stop offset=".48" stop-color="#fff0c0"/>' +
+      '<stop offset=".72" stop-color="#c99634"/><stop offset="1" stop-color="#8c5f18"/></linearGradient>' +
+      '<radialGradient id="' + uid + '-starPlate" cx=".44" cy=".34" r=".85">' +
+      '<stop offset="0" stop-color="#454da6"/><stop offset=".55" stop-color="#2a2d6e"/><stop offset="1" stop-color="#151842"/></radialGradient>' +
+      '<radialGradient id="' + uid + '-flame" cx=".5" cy=".8" r=".78">' +
+      '<stop offset="0" stop-color="#fff3c0"/><stop offset=".42" stop-color="#ffcf54"/><stop offset=".78" stop-color="#f78e1e"/><stop offset="1" stop-color="#e86a10"/></radialGradient>' +
+      '<radialGradient id="' + uid + '-glow"><stop offset="0" stop-color="#ffd488" stop-opacity=".8"/>' +
+      '<stop offset=".55" stop-color="#ffb84d" stop-opacity=".28"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + uid + '-vshade" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset=".22" stop-color="#ffffff" stop-opacity="0"/>' +
+      '<stop offset=".72" stop-color="#140826" stop-opacity=".04"/><stop offset="1" stop-color="#140826" stop-opacity=".24"/></linearGradient>' +
+      '<linearGradient id="' + uid + '-cyl" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#140826" stop-opacity=".34"/><stop offset=".28" stop-color="#ffffff" stop-opacity=".3"/>' +
+      '<stop offset=".52" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#140826" stop-opacity=".38"/></linearGradient>' +
+      '<filter id="' + uid + '-b3" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="3"/></filter>' +
+      '<filter id="' + uid + '-b7" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="7"/></filter>';
+    return out;
+  }
+  function gloss(uid, x, y, rx, ry, rot, op) {
+    return EL(x, y, rx, ry, 'url(#' + uid + '-gloss)',
+      ' opacity="' + (op || 0.9) + '" transform="rotate(' + (rot || -28) + ' ' + f1(x) + ' ' + f1(y) + ')"');
+  }
+  function softShadow(uid, x, y, rx, ry, op) {
+    return EL(x, y, rx, ry, 'url(#' + uid + '-soft)', ' opacity="' + (op || 1) + '"');
+  }
 
   /* ---------- 小部件绘制（蛋糕与选项图标共用） ---------- */
   function sparklePath(x, y, r) {
@@ -1846,94 +1946,432 @@
     }
     return p + 'Z';
   }
-  function drawCherry(x, y, r, flip) {
-    var sx = x + (flip ? -r * 0.9 : r * 0.9);
-    return '<g>' +
-      '<path d="M' + f1(x + r * 0.15) + ' ' + f1(y - r * 0.8) + 'Q' + f1(x + (flip ? -r * 0.2 : r * 0.2)) + ' ' + f1(y - r * 1.9) + ' ' + f1(sx) + ' ' + f1(y - r * 2.2) + '" fill="none" stroke="#4c7f4a" stroke-width="' + f1(r * 0.16) + '" stroke-linecap="round"/>' +
-      '<path d="M' + f1(sx) + ' ' + f1(y - r * 2.2) + 'q' + f1(r * 1.1) + ' ' + f1(-r * 0.7) + ' ' + f1(r * 1.5) + ' ' + f1(r * 0.1) + 'q' + f1(-r * 0.9) + ' ' + f1(r * 0.6) + ' ' + f1(-r * 1.5) + ' ' + f1(-r * 0.1) + 'Z" fill="#5da35f"/>' +
-      '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(r) + '" fill="#c22a47"/>' +
-      '<circle cx="' + f1(x - r * 0.14) + '" cy="' + f1(y - r * 0.16) + '" r="' + f1(r * 0.82) + '" fill="#e0445f"/>' +
-      '<ellipse cx="' + f1(x - r * 0.38) + '" cy="' + f1(y - r * 0.42) + '" rx="' + f1(r * 0.3) + '" ry="' + f1(r * 0.18) + '" fill="#fff" opacity=".92" transform="rotate(-32 ' + f1(x - r * 0.38) + ' ' + f1(y - r * 0.42) + ')"/>' +
-      '<circle cx="' + f1(x + r * 0.42) + '" cy="' + f1(y + r * 0.4) + '" r="' + f1(r * 0.12) + '" fill="#ffb9c6" opacity=".8"/></g>';
+  function leafPath(s) {
+    return 'M0 ' + f1(-s) + 'C' + f1(s * 0.58) + ' ' + f1(-s * 0.62) + ' ' + f1(s * 0.64) + ' ' + f1(s * 0.34) + ' 0 ' + f1(s) +
+      'C' + f1(-s * 0.64) + ' ' + f1(s * 0.34) + ' ' + f1(-s * 0.58) + ' ' + f1(-s * 0.62) + ' 0 ' + f1(-s) + 'Z';
   }
-  function drawStrawberry(x, y, s, rot) {
-    var seeds = '', r = seeded(Math.round(x * 7 + y));
-    for (var i = 0; i < 11; i++) {
-      var t = r(), yy = -s * 0.35 + t * s * 1.05, w = s * (0.72 - t * 0.5);
-      seeds += '<ellipse cx="' + f1((r() * 2 - 1) * w * 0.8) + '" cy="' + f1(yy) + '" rx="' + f1(s * 0.07) + '" ry="' + f1(s * 0.12) + '" fill="#ffe3c2" opacity=".95"/>';
+  function drawLeaf(x, y, s, rot, uid, light) {
+    var veins = '', i, t, w;
+    for (i = 0; i < 5; i++) {
+      t = -0.66 + i * 0.32; w = s * (0.42 - Math.abs(t) * 0.3);
+      veins += '<path d="M0 ' + f1(s * t) + 'Q' + f1(w * 0.6) + ' ' + f1(s * t - s * 0.1) + ' ' + f1(w) + ' ' + f1(s * t - s * 0.24) +
+        'M0 ' + f1(s * t) + 'Q' + f1(-w * 0.6) + ' ' + f1(s * t - s * 0.1) + ' ' + f1(-w) + ' ' + f1(s * t - s * 0.24) +
+        '" fill="none" stroke="rgba(220,245,205,.5)" stroke-width="' + f1(Math.max(0.8, s * 0.045)) + '" stroke-linecap="round"/>';
     }
     return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ') rotate(' + (rot || 0) + ')">' +
-      '<path d="M0 ' + f1(s * 1.05) + 'C' + f1(-s * 1.05) + ' ' + f1(s * 0.35) + ' ' + f1(-s * 0.92) + ' ' + f1(-s * 0.62) + ' ' + f1(-s * 0.38) + ' ' + f1(-s * 0.62) +
-      'C' + f1(-s * 0.14) + ' ' + f1(-s * 0.62) + ' ' + f1(s * 0.14) + ' ' + f1(-s * 0.62) + ' ' + f1(s * 0.38) + ' ' + f1(-s * 0.62) +
-      'C' + f1(s * 0.92) + ' ' + f1(-s * 0.62) + ' ' + f1(s * 1.05) + ' ' + f1(s * 0.35) + ' 0 ' + f1(s * 1.05) + 'Z" fill="#d92f4e"/>' +
-      '<path d="M0 ' + f1(s * 0.95) + 'C' + f1(-s * 0.8) + ' ' + f1(s * 0.3) + ' ' + f1(-s * 0.7) + ' ' + f1(-s * 0.5) + ' ' + f1(-s * 0.2) + ' ' + f1(-s * 0.52) +
-      'C' + f1(s * 0.25) + ' ' + f1(-s * 0.54) + ' ' + f1(s * 0.6) + ' ' + f1(-s * 0.2) + ' ' + f1(s * 0.42) + ' ' + f1(s * 0.3) +
-      'C' + f1(s * 0.3) + ' ' + f1(s * 0.66) + ' ' + f1(s * 0.14) + ' ' + f1(s * 0.85) + ' 0 ' + f1(s * 0.95) + 'Z" fill="#ef4d68"/>' + seeds +
-      '<path d="M0 ' + f1(-s * 0.55) + 'L' + f1(-s * 0.75) + ' ' + f1(-s * 1.0) + 'L' + f1(-s * 0.3) + ' ' + f1(-s * 0.78) + 'L' + f1(-s * 0.08) + ' ' + f1(-s * 1.18) +
-      'L' + f1(s * 0.16) + ' ' + f1(-s * 0.8) + 'L' + f1(s * 0.62) + ' ' + f1(-s * 1.05) + 'L' + f1(s * 0.55) + ' ' + f1(-s * 0.55) +
-      'C' + f1(s * 0.25) + ' ' + f1(-s * 0.4) + ' ' + f1(-s * 0.25) + ' ' + f1(-s * 0.4) + ' 0 ' + f1(-s * 0.55) + 'Z" fill="#4c9153"/></g>';
+      PT(leafPath(s), 'url(#' + uid + (light ? '-leafL)' : '-leaf)')) +
+      '<path d="M0 ' + f1(-s * 0.94) + 'C' + f1(s * 0.1) + ' ' + f1(-s * 0.3) + ' ' + f1(s * 0.08) + ' ' + f1(s * 0.4) + ' 0 ' + f1(s * 0.96) +
+      '" fill="none" stroke="rgba(225,248,210,.75)" stroke-width="' + f1(Math.max(1, s * 0.07)) + '" stroke-linecap="round"/>' + veins +
+      '<path d="M0 ' + f1(s) + 'C' + f1(-s * 0.64) + ' ' + f1(s * 0.34) + ' ' + f1(-s * 0.58) + ' ' + f1(-s * 0.62) + ' 0 ' + f1(-s) +
+      'C' + f1(-s * 0.2) + ' ' + f1(-s * 0.3) + ' ' + f1(-s * 0.16) + ' ' + f1(s * 0.4) + ' 0 ' + f1(s) + 'Z" fill="#ffffff" opacity=".14"/></g>';
   }
-  function drawDonut(x, y, r, rot, icing) {
+  function drawMint(x, y, s, rot, uid) {
+    return drawLeaf(x - s * 0.42, y + s * 0.1, s * 0.92, rot - 42, uid) +
+      drawLeaf(x + s * 0.42, y + s * 0.06, s * 0.86, rot + 40, uid) +
+      drawLeaf(x, y - s * 0.22, s, rot, uid, true);
+  }
+
+  /* ---------- 水果（每种都按真实切面/表皮画，v 是第几个，用来换姿态） ---------- */
+  function fruitStrawberry(s, uid, v) {
+    var body = 'M0 ' + f1(s * 1.12) + 'C' + f1(-s * 0.98) + ' ' + f1(s * 0.52) + ' ' + f1(-s * 0.96) + ' ' + f1(-s * 0.42) + ' ' + f1(-s * 0.52) + ' ' + f1(-s * 0.66) +
+      'C' + f1(-s * 0.24) + ' ' + f1(-s * 0.8) + ' ' + f1(s * 0.24) + ' ' + f1(-s * 0.8) + ' ' + f1(s * 0.52) + ' ' + f1(-s * 0.66) +
+      'C' + f1(s * 0.96) + ' ' + f1(-s * 0.42) + ' ' + f1(s * 0.98) + ' ' + f1(s * 0.52) + ' 0 ' + f1(s * 1.12) + 'Z';
+    var calyx = '', k, a;
+    for (k = 0; k < 5; k++) {
+      a = -72 + k * 36;
+      calyx += '<g transform="translate(' + f1(Math.sin(a * Math.PI / 180) * s * 0.34) + ' ' + f1(-s * 0.72 - Math.cos(a * Math.PI / 180) * s * 0.06) +
+        ') rotate(' + a + ')">' + PT(leafPath(s * 0.42), 'url(#' + uid + (k % 2 ? '-leafL)' : '-leaf)')) + '</g>';
+    }
+    var stem = '<path d="M0 ' + f1(-s * 0.78) + 'Q' + f1(s * 0.1) + ' ' + f1(-s * 1.12) + ' ' + f1(s * 0.3) + ' ' + f1(-s * 1.24) +
+      '" fill="none" stroke="#3f7a44" stroke-width="' + f1(s * 0.11) + '" stroke-linecap="round"/>';
+    if (v % 2 === 1) {   /* 对半切开：果芯、放射纹、籽 */
+      var inner = '', rnd = seeded(31 + v), i, t, yy, w, sx;
+      for (i = 0; i < 9; i++) {
+        a = (-70 + i * 17.5) * Math.PI / 180;
+        inner += '<path d="M0 ' + f1(s * 0.05) + 'L' + f1(Math.sin(a) * s * 0.78) + ' ' + f1(s * 0.05 + Math.cos(a) * s * 0.86 * (Math.cos(a) > 0 ? 1 : -0.6)) +
+          '" stroke="rgba(255,225,210,.55)" stroke-width="' + f1(s * 0.07) + '" stroke-linecap="round"/>';
+      }
+      for (i = 0; i < 20; i++) {
+        t = rnd(); yy = -s * 0.5 + t * s * 1.42; w = s * (0.82 - Math.pow(t, 1.6) * 0.72);
+        sx = (i % 2 ? 1 : -1) * w * (0.62 + rnd() * 0.3);
+        inner += EL(sx, yy, s * 0.06, s * 0.11, '#ffe9c4', ' transform="rotate(' + f1(sx / s * 26) + ' ' + f1(sx) + ' ' + f1(yy) + ')"');
+      }
+      return PT(body, '#a8132a') +
+        '<g transform="scale(.88 .92)">' + PT(body, 'url(#' + uid + '-strawCut)') + '</g>' + inner +
+        PT('M0 ' + f1(s * 0.78) + 'C' + f1(-s * 0.3) + ' ' + f1(s * 0.34) + ' ' + f1(-s * 0.22) + ' ' + f1(-s * 0.3) + ' 0 ' + f1(-s * 0.52) +
+          'C' + f1(s * 0.22) + ' ' + f1(-s * 0.3) + ' ' + f1(s * 0.3) + ' ' + f1(s * 0.34) + ' 0 ' + f1(s * 0.78) + 'Z', '#ffecdc', ' opacity=".95"') +
+        gloss(uid, -s * 0.42, -s * 0.1, s * 0.34, s * 0.62, -18, 0.55) + calyx + stem;
+    }
+    var seeds = '', r = seeded(17 + v * 7), i2, row, n, u2, px, py;
+    for (row = 0; row < 7; row++) {
+      var tt = row / 6; py = -s * 0.48 + tt * s * 1.36;
+      var half = s * (0.86 - Math.pow(tt, 1.7) * 0.8);
+      n = Math.max(1, Math.round(5 - tt * 3.4));
+      for (i2 = 0; i2 < n; i2++) {
+        u2 = n === 1 ? 0 : -0.78 + i2 / (n - 1) * 1.56 + (row % 2 ? 0.1 : -0.06);
+        px = u2 * half + (r() - 0.5) * s * 0.08;
+        seeds += EL(px, py + s * 0.025, s * 0.07, s * 0.11, '#7d0e22', ' opacity=".55"') +
+          EL(px, py, s * 0.048, s * 0.088, '#f7cf9a', ' transform="rotate(' + f1(u2 * 20) + ' ' + f1(px) + ' ' + f1(py) + ')"');
+      }
+    }
+    return PT(body, 'url(#' + uid + '-straw)') + seeds +
+      gloss(uid, -s * 0.44, -s * 0.16, s * 0.3, s * 0.66, -16, 0.85) +
+      gloss(uid, s * 0.52, s * 0.52, s * 0.16, s * 0.34, -24, 0.35) + calyx + stem;
+  }
+  function berry(uid, x, y, r, grad, crown) {
+    var out = CI(x, y, r, 'url(#' + uid + '-' + grad + ')');
+    if (crown) {   /* 蓝莓果脐 */
+      var star = '', i, a, rr;
+      for (i = 0; i < 10; i++) {
+        a = i * Math.PI / 5 + 0.4; rr = i % 2 ? r * 0.2 : r * 0.34;
+        star += (i ? 'L' : 'M') + f1(x + r * 0.12 + Math.cos(a) * rr) + ' ' + f1(y - r * 0.52 + Math.sin(a) * rr * 0.78);
+      }
+      out += EL(x + r * 0.12, y - r * 0.52, r * 0.4, r * 0.3, '#aebad8', ' opacity=".8"') + PT(star + 'Z', '#2a3358');
+    }
+    return out + gloss(uid, x - r * 0.4, y - r * 0.46, r * 0.32, r * 0.19, -32, 0.85) +
+      CI(x - r * 0.44, y - r * 0.5, r * 0.08, '#ffffff', ' opacity=".95"') +
+      gloss(uid, x + r * 0.5, y + r * 0.58, r * 0.34, r * 0.16, -30, 0.3);
+  }
+  function drupelets(s, uid, grad, v, dark) {   /* 树莓 / 黑莓：一颗颗小核果堆出来 */
+    var pts = [], row, i, rows = dark ? 6 : 7;
+    for (row = 0; row < rows; row++) {
+      var t = row / (rows - 1), y = -s * 0.92 + t * s * 1.8;
+      var half = s * (dark ? 0.5 + Math.sin(Math.min(1, t * 1.15) * Math.PI) * 0.34 : 0.34 + Math.sin(Math.pow(t, 0.8) * Math.PI * 0.92) * 0.52);
+      var n = Math.max(2, Math.round(half / (s * 0.235)));
+      for (i = 0; i < n; i++) {
+        var u = n === 1 ? 0 : -1 + i / (n - 1) * 2;
+        pts.push({ x: u * half * 0.86 + (row % 2 ? s * 0.07 : -s * 0.05), y: y + Math.abs(u) * s * 0.1, r: s * (dark ? 0.3 : 0.265) * (1 - Math.abs(u) * 0.12), u: u });
+      }
+    }
+    pts.sort(function (a, b) { return a.y - b.y; });
+    var out = EL(0, s * 0.05, s * 0.82, s * 1.02, dark ? '#150d26' : '#7d1230');
+    pts.forEach(function (p) {
+      out += CI(p.x, p.y, p.r, 'url(#' + uid + '-' + grad + ')') +
+        gloss(uid, p.x - p.r * 0.36, p.y - p.r * 0.42, p.r * 0.4, p.r * 0.24, -32, dark ? 1 : 0.85) +
+        CI(p.x - p.r * 0.4, p.y - p.r * 0.46, p.r * 0.1, '#ffffff', ' opacity=".9"');
+    });
+    return out;
+  }
+  function citrus(s, uid, rind, rindDark, flesh, vesicle, v) {
+    var out = CI(0, 0, s, rindDark) + CI(-s * 0.02, -s * 0.03, s * 0.99, rind) + CI(0, 0, s * 0.88, '#fff3dc');
+    var n = 9, i, rnd = seeded(61 + v * 13);
+    for (i = 0; i < n; i++) {
+      var a1 = (i + 0.045) / n * Math.PI * 2 + v * 0.4, a2 = (i + 0.955) / n * Math.PI * 2 + v * 0.4;
+      var ri = s * 0.1, ro = s * 0.845;
+      function pol(r, a) { return f1(Math.cos(a) * r) + ' ' + f1(Math.sin(a) * r); }
+      out += PT('M' + pol(ri, a1) + 'L' + pol(ro * 0.94, a1 + 0.03) + 'Q' + pol(ro, (a1 + a2) / 2) + ' ' + pol(ro * 0.94, a2 - 0.03) +
+        'L' + pol(ri, a2) + 'Q0 0 ' + pol(ri, a1) + 'Z', 'url(#' + uid + '-' + flesh + ')');
+      var j;
+      for (j = 0; j < 7; j++) {
+        var a = a1 + (a2 - a1) * (0.18 + rnd() * 0.64), r = s * (0.3 + rnd() * 0.48);
+        out += EL(Math.cos(a) * r, Math.sin(a) * r, s * 0.075, s * 0.032, vesicle,
+          ' opacity="' + f1(0.4 + rnd() * 0.45) + '" transform="rotate(' + f1(a * 180 / Math.PI) + ' ' + f1(Math.cos(a) * r) + ' ' + f1(Math.sin(a) * r) + ')"');
+      }
+    }
+    out += CI(0, 0, s * 0.09, '#fff3dc');
+    var pores = '', k;
+    for (k = 0; k < 26; k++) {
+      var aa = rnd() * Math.PI * 2, rr = s * (0.91 + rnd() * 0.07);
+      pores += CI(Math.cos(aa) * rr, Math.sin(aa) * rr, s * 0.022, rindDark, ' opacity=".55"');
+    }
+    return out + pores + gloss(uid, -s * 0.4, -s * 0.48, s * 0.52, s * 0.3, -32, 0.6) +
+      EL(s * 0.3, s * 0.72, s * 0.66, s * 0.3, '#3a1408', ' opacity=".13"');
+  }
+  function pomSeed(s, uid, x, y, rot) {
+    return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ') rotate(' + rot + ')">' +
+      PT('M0 ' + f1(-s) + 'C' + f1(s * 0.78) + ' ' + f1(-s * 0.5) + ' ' + f1(s * 0.72) + ' ' + f1(s * 0.6) + ' 0 ' + f1(s) +
+        'C' + f1(-s * 0.72) + ' ' + f1(s * 0.6) + ' ' + f1(-s * 0.78) + ' ' + f1(-s * 0.5) + ' 0 ' + f1(-s) + 'Z', 'url(#' + uid + '-pom)') +
+      PT('M0 ' + f1(-s * 0.86) + 'L' + f1(s * 0.4) + ' ' + f1(s * 0.1) + 'L0 ' + f1(s * 0.86) + 'L' + f1(-s * 0.34) + ' 0Z', '#ffffff', ' opacity=".2"') +
+      EL(-s * 0.26, -s * 0.4, s * 0.2, s * 0.34, '#ffffff', ' opacity=".9" transform="rotate(-18 ' + f1(-s * 0.26) + ' ' + f1(-s * 0.4) + ')"') + '</g>';
+  }
+  function fruitInner(id, s, uid, v) {
+    var i, rnd;
+    if (id === 'strawberry') return fruitStrawberry(s, uid, v);
+    if (id === 'cherry') {
+      var dir = v % 2 ? -1 : 1;
+      return '<path d="M' + f1(s * 0.06) + ' ' + f1(-s * 0.82) + 'C' + f1(dir * s * 0.2) + ' ' + f1(-s * 1.5) + ' ' + f1(dir * s * 0.72) + ' ' + f1(-s * 1.86) + ' ' + f1(dir * s * 1.14) + ' ' + f1(-s * 1.92) +
+        '" fill="none" stroke="#4e5c2e" stroke-width="' + f1(s * 0.1) + '" stroke-linecap="round"/>' +
+        '<path d="M' + f1(s * 0.02) + ' ' + f1(-s * 0.84) + 'C' + f1(dir * s * 0.16) + ' ' + f1(-s * 1.5) + ' ' + f1(dir * s * 0.68) + ' ' + f1(-s * 1.88) + ' ' + f1(dir * s * 1.1) + ' ' + f1(-s * 1.96) +
+        '" fill="none" stroke="#8a9a58" stroke-width="' + f1(s * 0.045) + '" stroke-linecap="round"/>' +
+        (v % 3 === 0 ? drawLeaf(dir * s * 1.02, -s * 1.78, s * 0.72, dir * 68, uid) : '') +
+        CI(0, 0, s, 'url(#' + uid + '-cherry)') +
+        EL(s * 0.06, -s * 0.86, s * 0.3, s * 0.13, '#4d0616', ' opacity=".8"') +
+        '<path d="M' + f1(-s * 0.72) + ' ' + f1(s * 0.62) + 'A' + f1(s * 0.94) + ' ' + f1(s * 0.94) + ' 0 0 0 ' + f1(s * 0.6) + ' ' + f1(s * 0.78) +
+        '" fill="none" stroke="#ff8a9a" stroke-width="' + f1(s * 0.09) + '" stroke-linecap="round" opacity=".45"/>' +
+        gloss(uid, -s * 0.42, -s * 0.48, s * 0.34, s * 0.2, -34, 0.95) +
+        CI(-s * 0.46, -s * 0.5, s * 0.12, '#ffffff') +
+        gloss(uid, s * 0.54, s * 0.4, s * 0.18, s * 0.1, -30, 0.55);
+    }
+    if (id === 'blueberry') {
+      return berry(uid, -s * 0.62, s * 0.28, s * 0.66, 'blueberry', v % 2 === 0) +
+        berry(uid, s * 0.66, s * 0.36, s * 0.6, 'blueberry', v % 2 === 1) +
+        berry(uid, s * 0.04, -s * 0.3, s * 0.74, 'blueberry', true);
+    }
+    if (id === 'raspberry') return drupelets(s * 0.92, uid, 'rasp', v, false);
+    if (id === 'blackberry') return drupelets(s * 0.94, uid, 'blackberry', v, true) +
+      drawLeaf(s * 0.5, -s * 1.02, s * 0.5, 52, uid);
+    if (id === 'grape' || id === 'greengrape') {
+      var g = id === 'grape' ? 'grapeP' : 'grapeG';
+      return '<path d="M0 ' + f1(-s * 0.7) + 'Q' + f1(s * 0.14) + ' ' + f1(-s * 1.3) + ' ' + f1(s * 0.44) + ' ' + f1(-s * 1.5) +
+        '" fill="none" stroke="#6a5a34" stroke-width="' + f1(s * 0.1) + '" stroke-linecap="round"/>' +
+        berry(uid, -s * 0.66, -s * 0.28, s * 0.68, g) + berry(uid, s * 0.68, -s * 0.2, s * 0.64, g) +
+        berry(uid, -s * 0.36, s * 0.52, s * 0.72, g) + berry(uid, s * 0.44, s * 0.58, s * 0.68, g) +
+        berry(uid, s * 0.02, -s * 0.52, s * 0.6, g);
+    }
+    if (id === 'mango') {   /* 芒果丁：带顶面和侧面的方块 */
+      function cube(x, y, c, rot) {
+        return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ') rotate(' + rot + ')">' +
+          PT('M' + f1(-c) + ' ' + f1(-c * 0.62) + 'L' + f1(-c * 0.62) + ' ' + f1(-c * 1.02) + 'L' + f1(c * 1.08) + ' ' + f1(-c * 1.02) + 'L' + f1(c * 0.72) + ' ' + f1(-c * 0.62) + 'Z', '#ffd76e') +
+          PT('M' + f1(c * 0.72) + ' ' + f1(-c * 0.62) + 'L' + f1(c * 1.08) + ' ' + f1(-c * 1.02) + 'L' + f1(c * 1.08) + ' ' + f1(c * 0.6) + 'L' + f1(c * 0.72) + ' ' + f1(c) + 'Z', '#e07c0a') +
+          '<rect x="' + f1(-c) + '" y="' + f1(-c * 0.62) + '" width="' + f1(c * 1.72) + '" height="' + f1(c * 1.62) + '" rx="' + f1(c * 0.2) + '" fill="url(#' + uid + '-mango)"/>' +
+          gloss(uid, -c * 0.5, -c * 0.28, c * 0.5, c * 0.26, -26, 0.8) +
+          '<path d="M' + f1(-c * 0.7) + ' ' + f1(c * 0.5) + 'Q0 ' + f1(c * 0.34) + ' ' + f1(c * 0.5) + ' ' + f1(c * 0.56) +
+          '" fill="none" stroke="rgba(255,230,160,.6)" stroke-width="' + f1(c * 0.09) + '" stroke-linecap="round"/></g>';
+      }
+      return cube(-s * 0.72, s * 0.3, s * 0.62, -8) + cube(s * 0.78, s * 0.42, s * 0.56, 10) + cube(s * 0.02, -s * 0.34, s * 0.7, 3);
+    }
+    if (id === 'kiwi') {
+      var out = CI(0, 0, s, '#5e4026') + CI(-s * 0.02, -s * 0.03, s * 0.98, '#7a5a36') + CI(0, 0, s * 0.92, 'url(#' + uid + '-kiwi)');
+      rnd = seeded(83 + v);
+      for (i = 0; i < 34; i++) {   /* 放射果肉纹 */
+        var a = i / 34 * Math.PI * 2 + rnd() * 0.1;
+        out += '<path d="M' + f1(Math.cos(a) * s * 0.3) + ' ' + f1(Math.sin(a) * s * 0.3) + 'L' + f1(Math.cos(a) * s * 0.88) + ' ' + f1(Math.sin(a) * s * 0.88) +
+          '" stroke="' + (i % 2 ? 'rgba(235,245,190,.55)' : 'rgba(90,140,50,.35)') + '" stroke-width="' + f1(s * 0.045) + '" stroke-linecap="round"/>';
+      }
+      out += EL(0, 0, s * 0.34, s * 0.29, '#eef2c4') + EL(0, 0, s * 0.24, s * 0.2, '#f7f9dc');
+      for (i = 0; i < 26; i++) {
+        var a2 = i / 26 * Math.PI * 2 + (i % 2) * 0.06, rr = s * (0.46 + (i % 2) * 0.07);
+        out += EL(Math.cos(a2) * rr, Math.sin(a2) * rr, s * 0.075, s * 0.038, '#1e2412',
+          ' transform="rotate(' + f1(a2 * 180 / Math.PI) + ' ' + f1(Math.cos(a2) * rr) + ' ' + f1(Math.sin(a2) * rr) + ')"');
+      }
+      for (i = 0; i < 30; i++) {   /* 果皮绒毛 */
+        var a3 = rnd() * Math.PI * 2;
+        out += '<path d="M' + f1(Math.cos(a3) * s * 0.97) + ' ' + f1(Math.sin(a3) * s * 0.97) + 'L' + f1(Math.cos(a3) * s * 1.06) + ' ' + f1(Math.sin(a3) * s * 1.06) +
+          '" stroke="rgba(160,125,85,.8)" stroke-width="' + f1(s * 0.03) + '" stroke-linecap="round"/>';
+      }
+      return out + gloss(uid, -s * 0.42, -s * 0.5, s * 0.52, s * 0.28, -32, 0.55);
+    }
+    if (id === 'orange') return citrus(s, uid, '#f28c14', '#c96a08', 'orangeF', '#ffd9a0', v);
+    if (id === 'grapefruit') return citrus(s, uid, '#f2a03a', '#d67c1e', 'grapefruitF', '#ffd0c0', v);
+    if (id === 'lemon') return citrus(s * 0.94, uid, '#f2d03a', '#d4ae14', 'lemonF', '#fff6c8', v);
+    if (id === 'fig') {   /* 对半无花果 */
+      function tear(k) {
+        return 'M0 ' + f1(s * 1.06 * k) + 'C' + f1(-s * 0.92 * k) + ' ' + f1(s * 0.86 * k) + ' ' + f1(-s * 0.88 * k) + ' ' + f1(-s * 0.1 * k) + ' ' + f1(-s * 0.4 * k) + ' ' + f1(-s * 0.72 * k) +
+          'C' + f1(-s * 0.18 * k) + ' ' + f1(-s * 1.0 * k) + ' ' + f1(s * 0.18 * k) + ' ' + f1(-s * 1.0 * k) + ' ' + f1(s * 0.4 * k) + ' ' + f1(-s * 0.72 * k) +
+          'C' + f1(s * 0.88 * k) + ' ' + f1(-s * 0.1 * k) + ' ' + f1(s * 0.92 * k) + ' ' + f1(s * 0.86 * k) + ' 0 ' + f1(s * 1.06 * k) + 'Z';
+      }
+      var seeds = ''; rnd = seeded(101 + v * 3);
+      for (i = 0; i < 64; i++) {
+        var a = rnd() * Math.PI * 2, rr = Math.pow(rnd(), 0.62);
+        var x = Math.cos(a) * rr * s * 0.66, y = s * 0.08 + Math.sin(a) * rr * s * 0.78;
+        if (y < -s * 0.72) y = -s * 0.72 + rnd() * s * 0.2;
+        seeds += EL(x, y, s * 0.045, s * 0.07, i % 3 ? '#f7d9b8' : '#8c1430',
+          ' opacity="' + f1(0.65 + rnd() * 0.35) + '" transform="rotate(' + f1(a * 180 / Math.PI + 90) + ' ' + f1(x) + ' ' + f1(y) + ')"');
+      }
+      var fibers = '';
+      for (i = 0; i < 18; i++) {
+        var a2 = i / 18 * Math.PI * 2;
+        fibers += '<path d="M0 ' + f1(s * 0.08) + 'Q' + f1(Math.cos(a2) * s * 0.36) + ' ' + f1(s * 0.08 + Math.sin(a2) * s * 0.44) + ' ' +
+          f1(Math.cos(a2) * s * 0.68) + ' ' + f1(s * 0.08 + Math.sin(a2) * s * 0.8) +
+          '" fill="none" stroke="rgba(247,196,174,.5)" stroke-width="' + f1(s * 0.04) + '"/>';
+      }
+      return '<path d="M0 ' + f1(-s * 0.96) + 'Q' + f1(s * 0.08) + ' ' + f1(-s * 1.3) + ' ' + f1(s * 0.3) + ' ' + f1(-s * 1.42) +
+        '" fill="none" stroke="#7a8a4e" stroke-width="' + f1(s * 0.14) + '" stroke-linecap="round"/>' +
+        PT(tear(1), 'url(#' + uid + '-figSkin)') +
+        '<g transform="translate(0 ' + f1(s * 0.04) + ')">' + PT(tear(0.88), '#f2e3c2') + '</g>' +
+        '<g transform="translate(0 ' + f1(s * 0.07) + ')">' + PT(tear(0.78), 'url(#' + uid + '-figIn)') + '</g>' +
+        fibers + seeds + gloss(uid, -s * 0.4, -s * 0.3, s * 0.3, s * 0.58, -18, 0.5);
+    }
+    if (id === 'pomegranate') {
+      var out2 = '', spots = [[-0.66, 0.3, -24], [0.62, 0.42, 30], [-0.2, 0.62, 8], [0.34, -0.06, -12], [-0.42, -0.2, 40], [0.02, -0.52, -36], [0.78, -0.3, 14], [-0.86, -0.34, -6]];
+      spots.forEach(function (p, j) { out2 += pomSeed(s * (0.4 + (j % 3) * 0.05), uid, p[0] * s, p[1] * s, p[2] + v * 17); });
+      return out2;
+    }
+    if (id === 'peach') {   /* 三片桃子扇形排开 */
+      function slice(rot) {
+        var outer = 'M0 ' + f1(s * 0.92) + 'C' + f1(-s * 0.46) + ' ' + f1(s * 0.42) + ' ' + f1(-s * 0.44) + ' ' + f1(-s * 0.58) + ' 0 ' + f1(-s * 1.02) +
+          'C' + f1(s * 0.44) + ' ' + f1(-s * 0.58) + ' ' + f1(s * 0.46) + ' ' + f1(s * 0.42) + ' 0 ' + f1(s * 0.92) + 'Z';
+        return '<g transform="rotate(' + rot + ' 0 ' + f1(s * 0.85) + ')">' +
+          PT(outer, '#d94a3e') +
+          '<g transform="translate(0 ' + f1(s * 0.05) + ') scale(.84 .92)">' + PT(outer, 'url(#' + uid + '-peach)') + '</g>' +
+          EL(0, s * 0.42, s * 0.15, s * 0.42, '#e05a4e', ' opacity=".55"') +
+          '<path d="M0 ' + f1(s * 0.8) + 'C' + f1(-s * 0.1) + ' ' + f1(s * 0.2) + ' ' + f1(-s * 0.08) + ' ' + f1(-s * 0.4) + ' 0 ' + f1(-s * 0.84) +
+          '" fill="none" stroke="rgba(255,235,210,.7)" stroke-width="' + f1(s * 0.06) + '" stroke-linecap="round"/>' +
+          gloss(uid, -s * 0.18, -s * 0.3, s * 0.14, s * 0.5, -8, 0.75) + '</g>';
+      }
+      return slice(-34) + slice(30) + slice(-2) + drawLeaf(s * 0.62, -s * 0.86, s * 0.56, 58, uid);
+    }
+    if (id === 'pineapple') {   /* 菠萝圆片：菱形果皮 + 纤维果肉 */
+      var out3 = CI(0, 0, s * 1.02, '#6e5e28'), k;
+      for (k = 0; k < 18; k++) {
+        var a = k / 18 * Math.PI * 2;
+        out3 += '<g transform="translate(' + f1(Math.cos(a) * s * 0.99) + ' ' + f1(Math.sin(a) * s * 0.99) + ') rotate(' + f1(a * 180 / Math.PI + 90) + ')">' +
+          PT('M0 ' + f1(-s * 0.17) + 'L' + f1(s * 0.14) + ' 0L0 ' + f1(s * 0.17) + 'L' + f1(-s * 0.14) + ' 0Z', k % 2 ? '#8a7434' : '#5c6e30') +
+          CI(0, 0, s * 0.045, '#3e4a1e') + '</g>';
+      }
+      out3 += CI(0, 0, s * 0.92, 'url(#' + uid + '-pine)');
+      rnd = seeded(47 + v);
+      for (i = 0; i < 36; i++) {
+        var a2 = i / 36 * Math.PI * 2 + rnd() * 0.08;
+        out3 += '<path d="M' + f1(Math.cos(a2) * s * 0.22) + ' ' + f1(Math.sin(a2) * s * 0.22) + 'L' +
+          f1(Math.cos(a2) * s * 0.88) + ' ' + f1(Math.sin(a2) * s * 0.88) +
+          '" stroke="' + (i % 2 ? 'rgba(255,240,180,.65)' : 'rgba(200,140,30,.38)') + '" stroke-width="' + f1(s * 0.045) + '" stroke-linecap="round"/>';
+      }
+      for (i = 0; i < 26; i++) {
+        var a3 = rnd() * Math.PI * 2, rr = s * (0.34 + rnd() * 0.52);
+        out3 += EL(Math.cos(a3) * rr, Math.sin(a3) * rr, s * 0.07, s * 0.045, '#fff0b8', ' opacity=".7"');
+      }
+      return out3 + CI(0, 0, s * 0.21, '#f7e3a0') + CI(0, 0, s * 0.15, '#fbeec0') +
+        gloss(uid, -s * 0.44, -s * 0.5, s * 0.5, s * 0.26, -32, 0.6);
+    }
+    if (id === 'dragonfruit') {   /* 火龙果楔形块 */
+      function wedgePath(k) {
+        return 'M0 ' + f1(s * 0.98 * k) + 'C' + f1(-s * 0.5 * k) + ' ' + f1(s * 0.5 * k) + ' ' + f1(-s * 0.96 * k) + ' ' + f1(-s * 0.28 * k) + ' ' + f1(-s * 0.9 * k) + ' ' + f1(-s * 0.82 * k) +
+          'C' + f1(-s * 0.3 * k) + ' ' + f1(-s * 1.08 * k) + ' ' + f1(s * 0.42 * k) + ' ' + f1(-s * 1.04 * k) + ' ' + f1(s * 0.9 * k) + ' ' + f1(-s * 0.78 * k) +
+          'C' + f1(s * 0.94 * k) + ' ' + f1(-s * 0.2 * k) + ' ' + f1(s * 0.48 * k) + ' ' + f1(s * 0.52 * k) + ' 0 ' + f1(s * 0.98 * k) + 'Z';
+      }
+      var scales = '', k2;
+      [[-0.88, -0.72, -52], [-0.42, -1.0, -18], [0.12, -1.06, 6], [0.62, -0.96, 34], [0.92, -0.66, 60]].forEach(function (p) {
+        scales += '<g transform="translate(' + f1(p[0] * s) + ' ' + f1(p[1] * s) + ') rotate(' + p[2] + ')">' +
+          PT(leafPath(s * 0.34), 'url(#' + uid + '-dragon)') +
+          PT(leafPath(s * 0.2), '#7ab04e', ' transform="translate(0 ' + f1(-s * 0.16) + ')"') + '</g>';
+      });
+      var seeds2 = ''; rnd = seeded(71 + v * 5);
+      for (i = 0; i < 52; i++) {
+        var t = rnd(), y = -s * 0.78 + t * s * 1.56, w = s * (0.8 - Math.pow(Math.abs(t - 0.36) * 1.5, 2) * 0.7);
+        if (w < s * 0.08) continue;
+        var x = (rnd() * 2 - 1) * w * 0.88;
+        seeds2 += EL(x, y, s * 0.042, s * 0.068, '#241626', ' transform="rotate(' + Math.round(rnd() * 90 - 45) + ' ' + f1(x) + ' ' + f1(y) + ')"');
+      }
+      return scales + PT(wedgePath(1), 'url(#' + uid + '-dragon)') +
+        '<g transform="translate(0 ' + f1(s * 0.05) + ')">' + PT(wedgePath(0.86), '#fdf6f8') + '</g>' +
+        EL(0, -s * 0.1, s * 0.7, s * 0.8, '#f6dbe6', ' opacity=".45"') + seeds2 +
+        gloss(uid, -s * 0.4, -s * 0.36, s * 0.3, s * 0.56, -18, 0.5);
+    }
+    return '';
+  }
+  function drawFruit(id, x, y, s, rot, uid, v) {
+    return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ') rotate(' + f1(rot || 0) + ')">' +
+      fruitInner(id, s, uid, v || 0) + '</g>';
+  }
+  function drawDonut(x, y, r, rot, icing, uid) {
     var sprinkles = '', rnd = seeded(Math.round(x * 3 + r * 11)), cols = ['#ffd98a', '#7fd8f2', '#fff', '#a9e6b0', '#ff9ec7'];
-    for (var i = 0; i < 16; i++) {
-      var a = rnd() * Math.PI * 2, d = r * (0.48 + rnd() * 0.4);
+    for (var i = 0; i < 20; i++) {
+      var a = rnd() * Math.PI * 2, d = r * (0.5 + rnd() * 0.38);
       var px = Math.cos(a) * d, py = Math.sin(a) * d;
       sprinkles += '<rect x="' + f1(px - r * 0.1) + '" y="' + f1(py - r * 0.035) + '" width="' + f1(r * 0.2) + '" height="' + f1(r * 0.07) + '" rx="' + f1(r * 0.035) +
         '" fill="' + cols[i % cols.length] + '" transform="rotate(' + Math.round(rnd() * 160) + ' ' + f1(px) + ' ' + f1(py) + ')"/>';
     }
     var wob = '', k;
-    for (k = 0; k <= 24; k++) {
-      var aa = k / 24 * Math.PI * 2, rr = r * (0.9 + Math.sin(aa * 6 + 1.3) * 0.07);
+    for (k = 0; k <= 36; k++) {
+      var aa = k / 36 * Math.PI * 2, rr = r * (0.9 + Math.sin(aa * 5 + 1.3) * 0.055 + Math.sin(aa * 9) * 0.03);
       wob += (k ? 'L' : 'M') + f1(Math.cos(aa) * rr) + ' ' + f1(Math.sin(aa) * rr);
     }
     return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ') rotate(' + (rot || 0) + ')">' +
-      '<circle r="' + f1(r) + '" fill="#c98d54"/><circle r="' + f1(r * 0.96) + '" cx="' + f1(-r * 0.04) + '" cy="' + f1(-r * 0.05) + '" fill="#e3ac6e"/>' +
-      '<path d="' + wob + 'Z" fill="' + icing + '"/>' + sprinkles +
-      '<circle r="' + f1(r * 0.34) + '" fill="#b57c44"/><circle r="' + f1(r * 0.3) + '" cy="' + f1(r * 0.05) + '" fill="#8f5f30"/></g>';
+      CI(0, r * 0.05, r, '#9a6630') + CI(0, 0, r, uid ? 'url(#' + uid + '-dough)' : '#e3ac6e') +
+      '<path d="' + wob + 'Z" fill="' + icing + '" transform="translate(0 ' + f1(r * 0.05) + ')" opacity=".45"/>' +
+      PT(wob + 'Z', icing) +
+      (uid ? gloss(uid, -r * 0.44, -r * 0.52, r * 0.52, r * 0.26, -32, 0.75) : '') + sprinkles +
+      CI(0, 0, r * 0.36, '#a87034') + CI(0, r * 0.06, r * 0.31, '#7a4e20') +
+      '<path d="M' + f1(-r * 0.3) + ' ' + f1(r * 0.16) + 'A' + f1(r * 0.33) + ' ' + f1(r * 0.33) + ' 0 0 0 ' + f1(r * 0.3) + ' ' + f1(r * 0.16) +
+      '" fill="none" stroke="rgba(255,220,180,.7)" stroke-width="' + f1(r * 0.07) + '" stroke-linecap="round"/></g>';
   }
-  function drawPick(x, yBase, h, kind, s, lean) {
+  function drawPick(x, yBase, h, kind, s, lean, uid) {
     var tx = x + (lean || 0), ty = yBase - h, top = '';
     if (kind === 'star') {
-      top = '<path d="' + starPath(tx, ty, s) + '" fill="#f2c14e"/>' +
-        '<path d="' + starPath(tx, ty, s * 0.78) + '" fill="#ffd98a"/>' +
-        '<path d="' + sparklePath(tx - s * 0.25, ty - s * 0.25, s * 0.3) + '" fill="#fff3d0"/>';
+      top = PT(starPath(tx, ty + s * 0.08, s), '#b9822e') +
+        PT(starPath(tx, ty, s), uid ? 'url(#' + uid + '-gold)' : '#f2c14e') +
+        PT(starPath(tx, ty, s * 0.72), '#ffe1a0', ' opacity=".85"') +
+        PT(sparklePath(tx - s * 0.28, ty - s * 0.3, s * 0.32), '#fff8e0');
     } else if (kind === 'heart') {
-      top = '<path d="' + heartPath(tx, ty, s * 0.92) + '" fill="#e7546f"/>' +
-        '<path d="' + heartPath(tx - s * 0.07, ty - s * 0.07, s * 0.78) + '" fill="#ff8fab"/>' +
-        '<ellipse cx="' + f1(tx - s * 0.36) + '" cy="' + f1(ty - s * 0.42) + '" rx="' + f1(s * 0.2) + '" ry="' + f1(s * 0.12) + '" fill="#fff" opacity=".9" transform="rotate(-30 ' + f1(tx - s * 0.36) + ' ' + f1(ty - s * 0.42) + ')"/>';
+      top = PT(heartPath(tx, ty + s * 0.07, s * 0.94), '#a81c40') +
+        PT(heartPath(tx, ty, s * 0.92), uid ? 'url(#' + uid + '-cherry)' : '#e7546f') +
+        (uid ? gloss(uid, tx - s * 0.38, ty - s * 0.44, s * 0.3, s * 0.18, -32, 0.95) : '');
     }
-    return '<g><path d="M' + f1(x) + ' ' + f1(yBase) + 'L' + f1(tx) + ' ' + f1(ty + s * 0.4) + '" stroke="#d9b98a" stroke-width="3.4" stroke-linecap="round"/>' + top + '</g>';
+    return '<g><path d="M' + f1(x) + ' ' + f1(yBase) + 'L' + f1(tx) + ' ' + f1(ty + s * 0.4) + '" stroke="#c9a06a" stroke-width="3.6" stroke-linecap="round"/>' +
+      '<path d="M' + f1(x - 1) + ' ' + f1(yBase) + 'L' + f1(tx - 1) + ' ' + f1(ty + s * 0.4) + '" stroke="#e8cba0" stroke-width="1.4" stroke-linecap="round"/>' + top + '</g>';
   }
-  function drawMoonTopper(x, yBase, h, s) {
+  function drawMoonTopper(x, yBase, h, s, uid) {
     var cy = yBase - h;
     return '<g>' +
-      '<path d="M' + f1(x - s * 0.55) + ' ' + f1(yBase) + 'L' + f1(x - s * 0.55) + ' ' + f1(cy + s * 0.72) + 'M' + f1(x + s * 0.55) + ' ' + f1(yBase) + 'L' + f1(x + s * 0.55) + ' ' + f1(cy + s * 0.72) + '" stroke="#d9b98a" stroke-width="3.2" stroke-linecap="round"/>' +
-      '<circle cx="' + f1(x) + '" cy="' + f1(cy) + '" r="' + f1(s) + '" fill="none" stroke="#f2c14e" stroke-width="4"/>' +
-      '<circle cx="' + f1(x) + '" cy="' + f1(cy) + '" r="' + f1(s) + '" fill="none" stroke="#ffe9ad" stroke-width="1.6" stroke-dasharray="2 7" stroke-linecap="round"/>' +
-      '<path d="M' + f1(x + s * 0.42) + ' ' + f1(cy - s * 0.62) + 'A' + f1(s * 0.72) + ' ' + f1(s * 0.72) + ' 0 1 0 ' + f1(x + s * 0.42) + ' ' + f1(cy + s * 0.62) +
-      'A' + f1(s * 0.56) + ' ' + f1(s * 0.56) + ' 0 1 1 ' + f1(x + s * 0.42) + ' ' + f1(cy - s * 0.62) + 'Z" fill="#ffd98a"/>' +
-      '<path d="' + sparklePath(x + s * 0.52, cy - s * 0.28, s * 0.24) + '" fill="#fff3d0"/>' +
-      '<path d="' + starPath(x + s * 0.34, cy + s * 0.34, s * 0.18) + '" fill="#f2c14e"/>' +
-      '<circle cx="' + f1(x - s) + '" cy="' + f1(cy + s * 0.2) + '" r="4.5" fill="#ffd98a"/>' +
-      '<circle cx="' + f1(x + s * 0.86) + '" cy="' + f1(cy - s * 0.52) + '" r="4" fill="#ffb3d1"/></g>';
+      '<path d="M' + f1(x - s * 0.55) + ' ' + f1(yBase) + 'L' + f1(x - s * 0.55) + ' ' + f1(cy + s * 0.72) + 'M' + f1(x + s * 0.55) + ' ' + f1(yBase) + 'L' + f1(x + s * 0.55) + ' ' + f1(cy + s * 0.72) + '" stroke="#c9a06a" stroke-width="3.2" stroke-linecap="round"/>' +
+      CI(x, cy + 3, s, 'none', ' stroke="#a87424" stroke-width="4.4"') +
+      CI(x, cy, s, 'none', ' stroke="' + (uid ? 'url(#' + uid + '-gold)' : '#f2c14e') + '" stroke-width="4.4"') +
+      CI(x, cy, s, 'none', ' stroke="#fff0c4" stroke-width="1.6" stroke-dasharray="2 7" stroke-linecap="round"') +
+      PT('M' + f1(x + s * 0.42) + ' ' + f1(cy - s * 0.62) + 'A' + f1(s * 0.72) + ' ' + f1(s * 0.72) + ' 0 1 0 ' + f1(x + s * 0.42) + ' ' + f1(cy + s * 0.62) +
+        'A' + f1(s * 0.56) + ' ' + f1(s * 0.56) + ' 0 1 1 ' + f1(x + s * 0.42) + ' ' + f1(cy - s * 0.62) + 'Z', uid ? 'url(#' + uid + '-gold)' : '#ffd98a') +
+      PT(sparklePath(x + s * 0.52, cy - s * 0.28, s * 0.24), '#fff3d0') +
+      PT(starPath(x + s * 0.34, cy + s * 0.34, s * 0.18), '#f2c14e') +
+      CI(x - s, cy + s * 0.2, 4.5, '#ffd98a') + CI(x + s * 0.86, cy - s * 0.52, 4, '#ffb3d1') + '</g>';
   }
-  function drawDollop(x, y, r, cream) {
-    return '<g>' +
-      '<ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="' + f1(r) + '" ry="' + f1(r * 0.72) + '" fill="' + cream.shade + '"/>' +
-      '<ellipse cx="' + f1(x - r * 0.08) + '" cy="' + f1(y - r * 0.22) + '" rx="' + f1(r * 0.88) + '" ry="' + f1(r * 0.66) + '" fill="' + cream.c + '"/>' +
-      '<path d="M' + f1(x - r * 0.52) + ' ' + f1(y - r * 0.55) + 'Q' + f1(x) + ' ' + f1(y - r * 1.55) + ' ' + f1(x + r * 0.34) + ' ' + f1(y - r * 1.05) +
-      'Q' + f1(x + r * 0.62) + ' ' + f1(y - r * 0.72) + ' ' + f1(x + r * 0.5) + ' ' + f1(y - r * 0.5) + 'Q' + f1(x) + ' ' + f1(y - r * 0.28) + ' ' + f1(x - r * 0.52) + ' ' + f1(y - r * 0.55) + 'Z" fill="' + cream.hi + '"/></g>';
+  /* 裱花奶油旋：层层收小的波浪圈 + 卷尖 */
+  function drawDollop(x, y, r, cream, uid) {
+    var out = softShadow(uid, x + r * 0.1, y + r * 0.66, r * 1.08, r * 0.38, 0.7);
+    function wavy(cy, rx, ry, waves, phase) {
+      var d = '', k, a, m;
+      for (k = 0; k <= 26; k++) {
+        a = k / 26 * Math.PI * 2;
+        m = 1 + Math.sin(a * waves + phase) * 0.07;
+        d += (k ? 'L' : 'M') + f1(x + Math.cos(a) * rx * m) + ' ' + f1(cy + Math.sin(a) * ry * m);
+      }
+      return d + 'Z';
+    }
+    var layers = [[0.42, 1.02, 0.44], [0.1, 0.84, 0.4], [-0.2, 0.62, 0.35], [-0.46, 0.4, 0.29]];
+    layers.forEach(function (L, i) {
+      var cy = y + r * L[0];
+      out += PT(wavy(cy + r * 0.1, r * L[1], r * L[2], 7, i * 1.3), cream.shade, ' opacity=".85"');
+      out += PT(wavy(cy, r * L[1], r * L[2], 7, i * 1.3), 'url(#' + uid + '-creamBall)');
+      out += '<path d="M' + f1(x - r * L[1] * 0.78) + ' ' + f1(cy - r * L[2] * 0.42) + 'A' + f1(r * L[1] * 0.86) + ' ' + f1(r * L[2] * 0.9) +
+        ' 0 0 1 ' + f1(x - r * L[1] * 0.08) + ' ' + f1(cy - r * L[2] * 0.96) +
+        '" fill="none" stroke="' + cream.hi + '" stroke-width="' + f1(r * 0.11) + '" stroke-linecap="round" opacity=".9"/>';
+    });
+    out += PT('M' + f1(x - r * 0.18) + ' ' + f1(y - r * 0.6) + 'Q' + f1(x + r * 0.04) + ' ' + f1(y - r * 1.08) + ' ' + f1(x + r * 0.36) + ' ' + f1(y - r * 1.0) +
+      'Q' + f1(x + r * 0.18) + ' ' + f1(y - r * 0.78) + ' ' + f1(x + r * 0.26) + ' ' + f1(y - r * 0.58) +
+      'Q' + f1(x) + ' ' + f1(y - r * 0.42) + ' ' + f1(x - r * 0.18) + ' ' + f1(y - r * 0.6) + 'Z', cream.hi);
+    return out;
+  }
+  /* 侧面奶油花环：垂下来的裱花串 + 锚点小玫瑰 */
+  function swagBorder(t, cx, cream, uid) {
+    var n = Math.max(3, Math.round(t.w / 118)), out = '', i, k;
+    function anchor(u) {
+      return [cx + u * t.rx, t.topY + t.ry * Math.sqrt(Math.max(0, 1 - u * u)) + 15];
+    }
+    var anchors = [];
+    for (i = 0; i <= n; i++) anchors.push(-0.93 + i / n * 1.86);
+    for (i = 0; i < n; i++) {
+      var p0 = anchor(anchors[i]), p1 = anchor(anchors[i + 1]);
+      var mx = (p0[0] + p1[0]) / 2, sag = Math.min(46, t.h * 0.44);
+      var my = Math.max(p0[1], p1[1]) + sag * 1.7;
+      function q(tt) {
+        return [(1 - tt) * (1 - tt) * p0[0] + 2 * (1 - tt) * tt * mx + tt * tt * p1[0],
+                (1 - tt) * (1 - tt) * p0[1] + 2 * (1 - tt) * tt * my + tt * tt * p1[1]];
+      }
+      var d = '';
+      for (k = 0; k <= 20; k++) { var pt = q(k / 20); d += (k ? 'L' : 'M') + f1(pt[0]) + ' ' + f1(pt[1]); }
+      out += '<g transform="translate(0 4)"><path d="' + d + '" fill="none" stroke="#1c0a2e" stroke-width="8" stroke-linecap="round" opacity=".18"/></g>';
+      out += '<path d="' + d + '" fill="none" stroke="' + cream.shade + '" stroke-width="8.5" stroke-linecap="round"/>';
+      out += '<g transform="translate(0 -2.4)"><path d="' + d + '" fill="none" stroke="' + cream.c + '" stroke-width="7" stroke-linecap="round"/></g>';
+      for (k = 1; k < 12; k++) {
+        var p = q(k / 12), rr = 3.4 + Math.sin(k / 12 * Math.PI) * 2.2;
+        out += CI(p[0], p[1] + 7, rr, 'url(#' + uid + '-creamBall)');
+      }
+    }
+    anchors.forEach(function (u) {
+      var p = anchor(u), arc = Math.sqrt(Math.max(0, 1 - u * u));
+      out += drawDollop(p[0], p[1] - 4, 12.5 * (0.7 + 0.3 * arc), cream, uid);
+    });
+    return out;
   }
 
   /* ---------- 蛋糕本体 ---------- */
   function cakeGeometry(cfg) {
-    var specs = cfg.layers === 1 ? [{ w:424, h:136 }]
-      : cfg.layers === 2 ? [{ w:408, h:104 }, { w:304, h:98 }]
-      : [{ w:404, h:94 }, { w:322, h:88 }, { w:244, h:84 }];
-    var tiers = [], base = 498;
+    var specs = cfg.layers === 1 ? [{ w:424, h:148 }]
+      : cfg.layers === 2 ? [{ w:404, h:112 }, { w:304, h:104 }]
+      : [{ w:412, h:94 }, { w:328, h:88 }, { w:250, h:84 }];
+    var tiers = [], base = 496;
     specs.forEach(function (sp, i) {
-      var ry = sp.w * 0.094;
-      var bottomC = i === 0 ? base : tiers[i - 1].topY - 3;
+      var ry = sp.w * 0.118;
+      var bottomC = i === 0 ? base : tiers[i - 1].topY - 2;
       tiers.push({ w: sp.w, h: sp.h, rx: sp.w / 2, ry: ry, bottomC: bottomC, topY: bottomC - sp.h, i: i });
     });
     return tiers;
@@ -1943,297 +2381,498 @@
       'A' + f1(t.rx) + ' ' + f1(t.ry) + ' 0 0 0 ' + f1(cx + t.rx) + ' ' + f1(t.bottomC) +
       'L' + f1(cx + t.rx) + ' ' + f1(t.topY) + 'Z';
   }
-  function dripPath(t, cx) {
-    var centers = [[-0.88,22],[-0.66,38],[-0.44,26],[-0.2,44],[0.02,30],[0.24,46],[0.48,28],[0.7,40],[0.9,20]];
+  var DRIPS = [
+    [-0.94,16,.045],[-0.8,34,.055],[-0.68,14,.04],[-0.56,44,.06],[-0.43,20,.045],[-0.31,30,.05],
+    [-0.18,52,.062],[-0.05,22,.045],[0.07,38,.055],[0.19,16,.04],[0.3,48,.06],[0.43,24,.048],
+    [0.55,34,.052],[0.67,15,.04],[0.78,42,.056],[0.9,18,.045]
+  ];
+  function dripPath(t, cx, yShift) {
     var ptsTop = [], ptsBot = [], i, u, arc, yArc, len;
-    for (i = 0; i <= 56; i++) {
-      u = -1 + i / 56 * 2;
+    var shift = (t.i % 2 ? 0.045 : -0.02);
+    for (i = 0; i <= 150; i++) {
+      u = -1 + i / 150 * 2;
       arc = Math.sqrt(Math.max(0, 1 - u * u));
       yArc = t.topY + t.ry * arc;
-      len = 9;
-      centers.forEach(function (c) {
-        var d = (u - c[0]) / 0.105;
-        len += c[1] * Math.exp(-d * d) * (t.h / 94);
+      len = 6.5;
+      DRIPS.forEach(function (c) {
+        var d = (u - c[0] - shift) / c[2];
+        len += c[1] * Math.exp(-d * d * d * d) * (t.h / 104);
       });
-      len *= 0.25 + 0.75 * Math.pow(arc, 0.35);
-      ptsTop.push([cx + u * t.rx, yArc - 2]);
-      ptsBot.push([cx + u * t.rx, yArc + len]);
+      len *= 0.3 + 0.7 * Math.pow(arc, 0.4);
+      ptsTop.push([cx + u * (t.rx + 1.5), yArc - 3 + (yShift || 0)]);
+      ptsBot.push([cx + u * (t.rx + 1.5), yArc + len + (yShift || 0)]);
     }
     var d = 'M' + ptsTop.map(function (p) { return f1(p[0]) + ' ' + f1(p[1]); }).join('L');
     d += 'L' + ptsBot.reverse().map(function (p) { return f1(p[0]) + ' ' + f1(p[1]); }).join('L') + 'Z';
     return d;
   }
-  function tierTexture(t, cx, fl, cfg) {
+  function tierTexture(t, cx, fl, cfg, uid) {
     var out = '', rnd = seeded(97 + t.i * 131 + fl.id.length * 17), i, x, y, u;
     function frontY(uu, frac) {
       var arc = Math.sqrt(Math.max(0, 1 - uu * uu));
-      return t.topY + t.ry * arc + (t.h - 6) * frac;
+      return t.topY + t.ry * arc + (t.h - 4) * frac;
     }
     if (fl.starry) {
-      out += '<ellipse cx="' + f1(cx - t.rx * 0.4) + '" cy="' + f1(t.topY + t.h * 0.62) + '" rx="' + f1(t.rx * 0.55) + '" ry="' + f1(t.h * 0.34) + '" fill="#7a5fd0" opacity=".35"/>' +
-        '<ellipse cx="' + f1(cx + t.rx * 0.46) + '" cy="' + f1(t.topY + t.h * 0.4) + '" rx="' + f1(t.rx * 0.42) + '" ry="' + f1(t.h * 0.28) + '" fill="#d05f9e" opacity=".26"/>' +
-        '<ellipse cx="' + f1(cx + t.rx * 0.05) + '" cy="' + f1(t.topY + t.h * 0.85) + '" rx="' + f1(t.rx * 0.6) + '" ry="' + f1(t.h * 0.24) + '" fill="#3f7fd0" opacity=".3"/>';
-      for (i = 0; i < 46; i++) {
-        u = rnd() * 1.9 - 0.95; x = cx + u * t.rx; y = frontY(u, 0.12 + rnd() * 0.82);
-        if (i % 5 === 0) out += '<path d="' + sparklePath(x, y, 4 + rnd() * 5) + '" fill="' + (i % 10 === 0 ? '#ffd98a' : '#ffffff') + '" opacity=".95"/>';
-        else out += '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(1.2 + rnd() * 1.9) + '" fill="' + (rnd() > 0.75 ? '#ffd98a' : '#dfe6ff') + '" opacity="' + f1(0.55 + rnd() * 0.45) + '"/>';
+      out += '<g filter="url(#' + uid + '-b7)">' +
+        EL(cx - t.rx * 0.4, t.topY + t.h * 0.66, t.rx * 0.52, t.h * 0.32, '#7a5fd0', ' opacity=".5"') +
+        EL(cx + t.rx * 0.46, t.topY + t.h * 0.44, t.rx * 0.4, t.h * 0.26, '#d05f9e', ' opacity=".38"') +
+        EL(cx + t.rx * 0.05, t.topY + t.h * 0.9, t.rx * 0.58, t.h * 0.22, '#3f7fd0', ' opacity=".42"') + '</g>';
+      for (i = 0; i < 52; i++) {
+        u = rnd() * 1.92 - 0.96; x = cx + u * t.rx; y = frontY(u, 0.08 + rnd() * 0.86);
+        if (i % 6 === 0) out += PT(sparklePath(x, y, 4 + rnd() * 5), i % 12 === 0 ? '#ffd98a' : '#ffffff', ' opacity=".95"');
+        else out += CI(x, y, 1.1 + rnd() * 1.8, rnd() > 0.75 ? '#ffd98a' : '#dfe6ff', ' opacity="' + f1(0.5 + rnd() * 0.5) + '"');
       }
     } else {
+      /* 抹刀横纹：奶油被刮平的痕迹 */
+      var streaks = '';
       for (i = 0; i < 30; i++) {
-        u = rnd() * 1.9 - 0.95; x = cx + u * t.rx; y = frontY(u, 0.16 + rnd() * 0.78);
-        out += '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(1.6 + rnd() * 2.4) + '" fill="' + (rnd() > 0.5 ? fl.dot : fl.hi) + '" opacity="' + f1(0.3 + rnd() * 0.4) + '"/>';
+        var frac = 0.06 + rnd() * 0.9, u0 = rnd() * 1.5 - 0.95, len = 0.24 + rnd() * 0.62;
+        var d = '', k;
+        for (k = 0; k <= 8; k++) {
+          var uu = Math.max(-0.99, Math.min(0.99, u0 + len * k / 8));
+          d += (k ? 'L' : 'M') + f1(cx + uu * t.rx) + ' ' + f1(frontY(uu, frac) + Math.sin(k * 1.7 + i) * 1.6);
+        }
+        streaks += '<path d="' + d + '" fill="none" stroke="' + (i % 2 ? '#ffffff' : fl.dark) +
+          '" stroke-width="' + f1(3 + rnd() * 6) + '" stroke-linecap="round" opacity="' + f1(0.08 + rnd() * 0.11) + '"/>';
+      }
+      out += '<g filter="url(#' + uid + '-b3)">' + streaks + '</g>';
+      for (i = 0; i < 46; i++) {   /* 细气孔与口味颗粒 */
+        u = rnd() * 1.92 - 0.96; x = cx + u * t.rx; y = frontY(u, 0.08 + rnd() * 0.88);
+        out += CI(x, y, 0.9 + rnd() * 1.7, rnd() > 0.42 ? fl.dot : '#ffffff', ' opacity="' + f1(0.14 + rnd() * 0.3) + '"');
       }
     }
     if (cfg.decor.sprinkles) {
       var cols = ['#ff8fab', '#ffd98a', '#7fd8f2', '#a9e6b0', '#c9aeee', '#ffffff'], r2 = seeded(555 + t.i * 71);
-      for (i = 0; i < 42; i++) {
-        u = r2() * 1.88 - 0.94; x = cx + u * t.rx; y = frontY(u, 0.1 + r2() * 0.85);
-        out += '<rect x="' + f1(x - 5) + '" y="' + f1(y - 1.8) + '" width="10" height="3.6" rx="1.8" fill="' + cols[i % cols.length] +
-          '" transform="rotate(' + Math.round(r2() * 170 - 85) + ' ' + f1(x) + ' ' + f1(y) + ')"/>';
+      for (i = 0; i < 56; i++) {
+        u = r2() * 1.9 - 0.95; x = cx + u * t.rx; y = frontY(u, 0.34 + Math.pow(r2(), 0.7) * 0.62);
+        var rot = Math.round(r2() * 170 - 85);
+        out += '<rect x="' + f1(x - 4.6) + '" y="' + f1(y - 0.6) + '" width="9.2" height="3.4" rx="1.7" fill="#1c0a2e" opacity=".22" transform="rotate(' + rot + ' ' + f1(x) + ' ' + f1(y) + ')"/>' +
+          '<rect x="' + f1(x - 4.6) + '" y="' + f1(y - 1.7) + '" width="9.2" height="3.4" rx="1.7" fill="' + cols[i % cols.length] +
+          '" transform="rotate(' + rot + ' ' + f1(x) + ' ' + f1(y) + ')"/>';
       }
     }
     return out;
   }
-  function pearlRow(t, cx, yOff, r) {
-    var out = '', n = Math.max(9, Math.round(t.w / 30)), i, u, x, y;
+  function shellBorder(t, cx, cream, uid) {
+    var out = '', n = Math.round(t.w / 27), i, u, arc, x, y, r;
     for (i = 0; i <= n; i++) {
-      u = -0.96 + i / n * 1.92;
-      x = cx + u * t.rx;
-      y = t.bottomC + t.ry * Math.sqrt(Math.max(0, 1 - u * u)) + yOff;
-      var rr = r * (0.72 + 0.28 * Math.sqrt(Math.max(0, 1 - u * u)));
-      out += '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + f1(rr) + '" fill="#e9dcc8"/>' +
-        '<circle cx="' + f1(x - rr * 0.18) + '" cy="' + f1(y - rr * 0.2) + '" r="' + f1(rr * 0.8) + '" fill="#fff8ec"/>' +
-        '<circle cx="' + f1(x - rr * 0.34) + '" cy="' + f1(y - rr * 0.4) + '" r="' + f1(rr * 0.26) + '" fill="#ffffff"/>';
+      u = -0.97 + i / n * 1.94;
+      arc = Math.sqrt(Math.max(0, 1 - u * u));
+      x = cx + u * t.rx; y = t.bottomC + t.ry * arc - 4;
+      r = 13.5 * (0.62 + 0.38 * arc);
+      out += '<g transform="translate(' + f1(x) + ' ' + f1(y) + ') scale(' + f1(0.72 + 0.28 * arc) + ' 0.66) translate(' + f1(-x) + ' ' + f1(-y) + ')">' +
+        drawDollop(x, y - r * 0.32, r, cream, uid) + '</g>';
+    }
+    return out;
+  }
+  function pearlArc(t, cx, uid, depth, r) {
+    var out = '', n = Math.round(t.w / 24), i, u, arc;
+    for (i = 0; i <= n; i++) {
+      u = -0.95 + i / n * 1.9; arc = Math.sqrt(Math.max(0, 1 - u * u));
+      var x = cx + u * (t.rx - 6), y = t.topY + (t.ry - 2) * arc * depth + 2;
+      var rr = r * (0.7 + 0.3 * arc);
+      out += CI(x + 1, y + rr * 0.5, rr * 0.92, '#1c0a2e', ' opacity=".2"') +
+        CI(x, y, rr, 'url(#' + uid + '-pearl)') + CI(x - rr * 0.36, y - rr * 0.42, rr * 0.2, '#ffffff');
     }
     return out;
   }
   function drawTier(t, cx, cfg, uid, isTop) {
     var fl = byId(FLAVORS, cfg.flavors[t.i]), cream = byId(CREAMS, cfg.cream);
     var g = '';
-    if (t.i > 0) g += '<ellipse cx="' + cx + '" cy="' + f1(t.bottomC + t.ry * 0.55) + '" rx="' + f1(t.rx * 1.02) + '" ry="' + f1(t.ry * 0.9) + '" fill="#1c0f38" opacity=".22"/>';
-    g += '<path d="' + sidePath(t, cx) + '" fill="url(#' + uid + '-fl' + t.i + ')"/>';
-    g += '<g clip-path="url(#' + uid + '-clip' + t.i + ')">' + tierTexture(t, cx, fl, cfg) +
-      '<ellipse cx="' + f1(cx - t.rx * 0.42) + '" cy="' + f1(t.topY + t.h * 0.55) + '" rx="' + f1(t.rx * 0.2) + '" ry="' + f1(t.h * 0.62) + '" fill="#ffffff" opacity=".14"/>' +
-      '<rect x="' + f1(cx + t.rx * 0.78) + '" y="' + f1(t.topY) + '" width="' + f1(t.rx * 0.24) + '" height="' + f1(t.h + t.ry) + '" fill="#160a30" opacity=".13"/></g>';
+    if (t.i > 0) {   /* 上层压在下层顶面上的接触阴影 */
+      g += EL(cx, t.bottomC + t.ry * 0.34, t.rx * 1.1, t.ry * 1.02, '#1c0a2e', ' opacity=".3" filter="url(#' + uid + '-b7)"');
+    }
+    g += PT(sidePath(t, cx), 'url(#' + uid + '-fl' + t.i + ')');
+    g += '<g clip-path="url(#' + uid + '-clip' + t.i + ')">' + tierTexture(t, cx, fl, cfg, uid) +
+      '<rect x="' + f1(cx - t.rx) + '" y="' + f1(t.topY - 4) + '" width="' + f1(t.w) + '" height="' + f1(t.h + t.ry + 8) + '" fill="url(#' + uid + '-vshade)"/>' +
+      EL(cx - t.rx * 0.46, t.topY + t.h * 0.52, t.rx * 0.13, t.h * 0.6, '#ffffff', ' opacity=".2" filter="url(#' + uid + '-b7)"') +
+      EL(cx + t.rx * 0.94, t.topY + t.h * 0.55, t.rx * 0.1, t.h * 0.62, '#140826', ' opacity=".3" filter="url(#' + uid + '-b7)"') +
+      EL(cx - t.rx * 0.97, t.topY + t.h * 0.55, t.rx * 0.07, t.h * 0.6, '#140826', ' opacity=".22" filter="url(#' + uid + '-b7)"') + '</g>';
     /* 顶面 */
-    g += '<ellipse cx="' + cx + '" cy="' + f1(t.topY) + '" rx="' + f1(t.rx) + '" ry="' + f1(t.ry) + '" fill="' + fl.light + '"/>';
+    g += EL(cx, t.topY, t.rx, t.ry, fl.light);
     if (cfg.creamStyle === 'drip') {
-      g += '<path d="' + dripPath(t, cx) + '" fill="url(#' + uid + '-cream)"/>';
-      g += '<ellipse cx="' + cx + '" cy="' + f1(t.topY - 1) + '" rx="' + f1(t.rx + 1.5) + '" ry="' + f1(t.ry + 1) + '" fill="url(#' + uid + '-creamTop)"/>';
-      g += '<ellipse cx="' + f1(cx - t.rx * 0.34) + '" cy="' + f1(t.topY - t.ry * 0.3) + '" rx="' + f1(t.rx * 0.4) + '" ry="' + f1(t.ry * 0.42) + '" fill="#ffffff" opacity=".38"/>';
-    } else if (cfg.creamStyle === 'piping') {
-      g += '<ellipse cx="' + cx + '" cy="' + f1(t.topY - 1) + '" rx="' + f1(t.rx - 4) + '" ry="' + f1(t.ry - 1) + '" fill="url(#' + uid + '-creamTop)"/>';
-      var n = Math.round(t.w / 34), i, a, x, y, dollops = [];
-      for (i = 0; i < n; i++) {
-        a = i / n * Math.PI * 2;
-        x = cx + Math.cos(a) * (t.rx - 10); y = t.topY + Math.sin(a) * (t.ry - 3);
-        dollops.push({ x: x, y: y, s: Math.sin(a) });
-      }
-      dollops.sort(function (p, q) { return p.y - q.y; });
-      dollops.forEach(function (d) { g += drawDollop(d.x, d.y, 13.5 + d.s * 2.4, cream); });
-      var n2 = Math.round(t.w / 36), j, u;
-      for (j = 0; j <= n2; j++) {
-        u = -0.94 + j / n2 * 1.88;
-        g += drawDollop(cx + u * t.rx, t.bottomC + t.ry * Math.sqrt(Math.max(0, 1 - u * u)) - 3, 11.5, cream);
-      }
-    } else {   /* 云朵 */
-      g += '<ellipse cx="' + cx + '" cy="' + f1(t.topY - 2) + '" rx="' + f1(t.rx - 2) + '" ry="' + f1(t.ry) + '" fill="url(#' + uid + '-creamTop)"/>';
-      var puffs = [], n3 = Math.round(t.w / 30), k, aa;
-      for (k = 0; k < n3; k++) {
-        aa = k / n3 * Math.PI * 2;
-        puffs.push({ x: cx + Math.cos(aa) * (t.rx - 8), y: t.topY + Math.sin(aa) * t.ry - 4, s: Math.sin(aa), k: k });
-      }
-      puffs.sort(function (p, q) { return p.y - q.y; });
-      puffs.forEach(function (p) {
-        var r = 16.5 + (p.k % 3) * 3 + p.s * 2;
-        g += '<circle cx="' + f1(p.x) + '" cy="' + f1(p.y + 4) + '" r="' + f1(r) + '" fill="' + cream.shade + '"/>' +
-          '<circle cx="' + f1(p.x - 2) + '" cy="' + f1(p.y) + '" r="' + f1(r * 0.94) + '" fill="' + cream.c + '"/>' +
-          '<circle cx="' + f1(p.x - r * 0.3) + '" cy="' + f1(p.y - r * 0.34) + '" r="' + f1(r * 0.42) + '" fill="' + cream.hi + '" opacity=".9"/>';
+      g += PT(dripPath(t, cx, 6), '#1c0a2e', ' opacity=".28" filter="url(#' + uid + '-b3)"');
+      g += PT(dripPath(t, cx, 0), 'url(#' + uid + '-cream)');
+      /* 滴落尖端的高光，让淋面看起来是湿的 */
+      var shift = (t.i % 2 ? 0.045 : -0.02);
+      DRIPS.forEach(function (c) {
+        if (c[1] < 24) return;
+        var u = c[0] + shift, arc = Math.sqrt(Math.max(0, 1 - u * u));
+        var y = t.topY + t.ry * arc + (6.5 + c[1] * (t.h / 104)) * (0.3 + 0.7 * Math.pow(arc, 0.4));
+        g += gloss(uid, cx + u * t.rx - 4, y - c[1] * 0.32, 2.8, c[1] * 0.28, 4, 0.4);
       });
-    }
-    if (cfg.decor.pearls && cfg.creamStyle !== 'piping') g += pearlRow(t, cx, -4, 7);
-    if (cfg.decor.pearls && isTop && cfg.creamStyle === 'drip') {
-      var out = '', m = 13, q, uu;
-      for (q = 0; q <= m; q++) {
-        uu = -0.9 + q / m * 1.8;
-        var px = cx + uu * t.rx, py = t.topY + t.ry * Math.sqrt(Math.max(0, 1 - uu * uu)) + 3;
-        out += '<circle cx="' + f1(px) + '" cy="' + f1(py) + '" r="5" fill="#fff8ec"/><circle cx="' + f1(px - 1.6) + '" cy="' + f1(py - 1.8) + '" r="1.7" fill="#fff"/>';
+      g += EL(cx, t.topY - 2, t.rx + 1.5, t.ry + 1, 'url(#' + uid + '-creamTop)');
+      g += EL(cx, t.topY - 2, t.rx - 3, t.ry - 2, 'none', ' stroke="' + cream.shade + '" stroke-width="2" opacity=".35"');
+      g += EL(cx - t.rx * 0.36, t.topY - t.ry * 0.34, t.rx * 0.42, t.ry * 0.44, '#ffffff', ' opacity=".5" filter="url(#' + uid + '-b7)"');
+      g += '<path d="M' + f1(cx - t.rx * 0.82) + ' ' + f1(t.topY - t.ry * 0.52) + 'A' + f1(t.rx * 0.9) + ' ' + f1(t.ry * 0.92) + ' 0 0 1 ' +
+        f1(cx - t.rx * 0.1) + ' ' + f1(t.topY - t.ry * 0.98) + '" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity=".65"/>';
+    } else {
+      g += EL(cx, t.topY - 1, t.rx - 2, t.ry - 1, 'url(#' + uid + '-creamTop)');
+      /* 顶面抹刀旋纹 */
+      var swirls = '', k;
+      for (k = 0; k < 5; k++) {
+        var rr = 0.86 - k * 0.16;
+        swirls += EL(cx + (k % 2 ? 6 : -5), t.topY - 1, t.rx * rr, t.ry * rr, 'none',
+          ' stroke="' + (k % 2 ? cream.shade : cream.hi) + '" stroke-width="' + f1(4.5 - k * 0.5) +
+          '" stroke-dasharray="' + f1(t.rx * (1.1 + k * 0.3)) + ' ' + f1(t.rx * 2.4) + '" stroke-dashoffset="' + f1(k * t.rx * 0.9) + '" opacity=".5" stroke-linecap="round"');
       }
-      g += out;
+      g += '<g filter="url(#' + uid + '-b3)">' + swirls + '</g>';
+      g += EL(cx - t.rx * 0.34, t.topY - t.ry * 0.36, t.rx * 0.4, t.ry * 0.42, '#ffffff', ' opacity=".4" filter="url(#' + uid + '-b7)"');
+      if (cfg.creamStyle === 'piping') {
+        var n = Math.round(t.w / 36), i, a, dollops = [];
+        for (i = 0; i < n; i++) {
+          a = i / n * Math.PI * 2;
+          dollops.push({ x: cx + Math.cos(a) * (t.rx - 12), y: t.topY + Math.sin(a) * (t.ry - 4) - 3, s: Math.sin(a) });
+        }
+        dollops.sort(function (p, q) { return p.y - q.y; });
+        dollops.forEach(function (d) { g += drawDollop(d.x, d.y, 15 + d.s * 2.6, cream, uid); });
+      } else {   /* 云朵奶油 */
+        var puffs = [], n3 = Math.round(t.w / 30), k2, aa;
+        for (k2 = 0; k2 < n3; k2++) {
+          aa = k2 / n3 * Math.PI * 2;
+          puffs.push({ x: cx + Math.cos(aa) * (t.rx - 13), y: t.topY + Math.sin(aa) * (t.ry - 4) - 4, s: Math.sin(aa), k: k2 });
+        }
+        puffs.sort(function (p, q) { return p.y - q.y; });
+        puffs.forEach(function (p) {
+          var r = 13.5 + (p.k % 3) * 2.6 + p.s * 1.8;
+          g += softShadow(uid, p.x + 2, p.y + r * 0.72, r * 1.02, r * 0.38, 0.7) +
+            CI(p.x, p.y, r, 'url(#' + uid + '-creamBall)') +
+            CI(p.x - r * 0.52, p.y + r * 0.3, r * 0.62, 'url(#' + uid + '-creamBall)') +
+            CI(p.x + r * 0.54, p.y + r * 0.34, r * 0.58, 'url(#' + uid + '-creamBall)') +
+            gloss(uid, p.x - r * 0.34, p.y - r * 0.44, r * 0.44, r * 0.24, -30, 0.7);
+        });
+      }
     }
+    if (cfg.creamStyle === 'piping') g += swagBorder(t, cx, cream, uid);
+    if (cfg.decor.pearls && cfg.creamStyle === 'drip') g += pearlArc(t, cx, uid, 1, 5.4);
+    g += shellBorder(t, cx, cream, uid);
     return g;
   }
-  function drawPlaque(t, cx, cfg) {
+  /* 拆开视图里的胚 + 夹心圆盘 */
+  function drawFilling(t, cx, cfg, uid) {
+    var fl = byId(FLAVORS, cfg.flavors[t.i]), fi = FILLINGS[fl.id] || FILLINGS.milk, cream = byId(CREAMS, cfg.cream);
+    var rx = t.rx - 14, ry = t.ry - 3, y = t.bottomC + 2, out = '';
+    function disc(cy, thick, side, top) {
+      return PT('M' + f1(cx - rx) + ' ' + f1(cy) + 'L' + f1(cx - rx) + ' ' + f1(cy + thick) +
+        'A' + f1(rx) + ' ' + f1(ry) + ' 0 0 0 ' + f1(cx + rx) + ' ' + f1(cy + thick) +
+        'L' + f1(cx + rx) + ' ' + f1(cy) + 'Z', side) + EL(cx, cy, rx, ry, top);
+    }
+    out += disc(y + 21, 10, fi.crumb, fi.sponge);
+    var rnd = seeded(300 + t.i * 41), i, a, rr;
+    for (i = 0; i < 70; i++) {   /* 蛋糕胚气孔 */
+      a = rnd() * Math.PI * 2; rr = Math.sqrt(rnd());
+      out += EL(cx + Math.cos(a) * rr * rx * 0.94, y + 21 + Math.sin(a) * rr * ry * 0.9, 2.6 + rnd() * 3.4, 1.6 + rnd() * 2, fi.crumb, ' opacity="' + f1(0.35 + rnd() * 0.4) + '"');
+    }
+    out += disc(y + 14, 7, cream.shade, cream.c);
+    out += disc(y + 7, 7, fi.jam, fi.jamHi);
+    for (i = 0; i < 26; i++) {   /* 果酱里的果肉 */
+      a = rnd() * Math.PI * 2; rr = Math.sqrt(rnd());
+      out += EL(cx + Math.cos(a) * rr * rx * 0.9, y + 7 + Math.sin(a) * rr * ry * 0.86, 4 + rnd() * 6, 2.6 + rnd() * 3, fi.jam, ' opacity=".75"');
+    }
+    out += EL(cx - rx * 0.36, y + 7 - ry * 0.36, rx * 0.4, ry * 0.42, '#ffffff', ' opacity=".45" filter="url(#' + uid + '-b7)"');
+    out += disc(y, 8, fi.crumb, fi.sponge);
+    for (i = 0; i < 60; i++) {
+      a = rnd() * Math.PI * 2; rr = Math.sqrt(rnd());
+      out += EL(cx + Math.cos(a) * rr * rx * 0.94, y + Math.sin(a) * rr * ry * 0.9, 2.4 + rnd() * 3.2, 1.5 + rnd() * 1.8, fi.crumb, ' opacity="' + f1(0.35 + rnd() * 0.4) + '"');
+    }
+    return out;
+  }
+  function drawPlaque(t, cx, cfg, uid) {
     var text = (cfg.text || '').trim();
     if (!text) return '';
     var col = byId(TEXT_COLORS, cfg.textColor).c;
     var len = text.length;
-    var fs = len <= 4 ? 31 : len <= 6 ? 27 : len <= 8 ? 23 : 20;
-    var w = Math.min(t.w * 0.74, Math.max(168, len * (fs * 1.14) + 56));
-    var h = 52, cy = t.bottomC + t.ry - h / 2 - 12;
-    if (cfg.layers === 1) cy = t.topY + t.h * 0.68 + t.ry * 0.6;
+    var fs = len <= 4 ? 30 : len <= 6 ? 26 : len <= 8 ? 22 : 19;
+    var w = Math.min(t.w * 0.7, Math.max(172, len * (fs * 1.16) + 62));
+    var h = 54, cy = t.topY + t.h * 0.6 + t.ry * 0.72;
+    var dots = '', i, a;
+    for (i = 0; i < 34; i++) {   /* 白巧克力牌的裱花点边 */
+      a = i / 34 * Math.PI * 2;
+      dots += CI(cx + Math.cos(a) * (w / 2 - 6), cy + Math.sin(a) * (h / 2 - 5), 3.1, 'url(#' + uid + '-pearl)');
+    }
     return '<g>' +
-      '<ellipse cx="' + cx + '" cy="' + f1(cy + 4) + '" rx="' + f1(w / 2) + '" ry="' + f1(h / 2) + '" fill="#1c0f38" opacity=".25"/>' +
-      '<ellipse cx="' + cx + '" cy="' + f1(cy) + '" rx="' + f1(w / 2) + '" ry="' + f1(h / 2) + '" fill="#fff8ec"/>' +
-      '<ellipse cx="' + cx + '" cy="' + f1(cy) + '" rx="' + f1(w / 2 - 5) + '" ry="' + f1(h / 2 - 5) + '" fill="none" stroke="#e5b8c8" stroke-width="1.8" stroke-dasharray="4 5" stroke-linecap="round"/>' +
-      '<path d="' + heartPath(cx - w / 2 + 20, cy, 7) + '" fill="#ff8fab"/>' +
-      '<path d="' + heartPath(cx + w / 2 - 20, cy, 7) + '" fill="#ff8fab"/>' +
+      EL(cx, cy + 7, w / 2, h / 2, '#1c0a2e', ' opacity=".3" filter="url(#' + uid + '-b3)"') +
+      EL(cx, cy + 3, w / 2, h / 2, '#d9b98a') +
+      EL(cx, cy, w / 2, h / 2, '#fff9ee') +
+      EL(cx, cy, w / 2, h / 2, 'none', ' stroke="url(#' + uid + '-gold)" stroke-width="2.6"') +
+      EL(cx - w * 0.18, cy - h * 0.24, w * 0.3, h * 0.26, '#ffffff', ' opacity=".8" filter="url(#' + uid + '-b3)"') + dots +
+      PT(heartPath(cx - w / 2 + 22, cy, 7), 'url(#' + uid + '-cherry)') +
+      PT(heartPath(cx + w / 2 - 22, cy, 7), 'url(#' + uid + '-cherry)') +
       '<text x="' + cx + '" y="' + f1(cy + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="700" letter-spacing="3" fill="' + col +
       '" font-family="STKaiti, KaiTi, PingFang SC, Microsoft YaHei, serif">' + escHtml(text) + '</text></g>';
   }
   function drawPlate(cfg, cx, uid) {
-    var y = 506, out = '';
+    var y = 500, out = '', i, a;
     if (cfg.plate === 'none') {
-      return '<ellipse cx="' + cx + '" cy="548" rx="238" ry="26" fill="#000" opacity=".34"/><ellipse cx="' + cx + '" cy="544" rx="196" ry="19" fill="#000" opacity=".3"/>';
+      return EL(cx, 556, 246, 26, '#000', ' opacity=".36" filter="url(#' + uid + '-b7)"') +
+        EL(cx, 548, 198, 19, '#000', ' opacity=".32" filter="url(#' + uid + '-b3)"');
     }
-    out += '<ellipse cx="' + cx + '" cy="' + (cfg.plate === 'gold' ? 628 : 566) + '" rx="240" ry="22" fill="#000" opacity=".32"/>';
+    out += EL(cx, cfg.plate === 'gold' ? 636 : 584, 248, 22, '#000', ' opacity=".4" filter="url(#' + uid + '-b7)"');
     if (cfg.plate === 'gold') {
-      out += '<path d="M' + (cx - 26) + ' 532C' + (cx - 22) + ' 566 ' + (cx - 34) + ' 582 ' + (cx - 92) + ' 606L' + (cx + 92) + ' 606C' + (cx + 34) + ' 582 ' + (cx + 22) + ' 566 ' + (cx + 26) + ' 532Z" fill="url(#' + uid + '-goldV)"/>' +
-        '<ellipse cx="' + cx + '" cy="608" rx="112" ry="15" fill="#b9822e"/><ellipse cx="' + cx + '" cy="604" rx="112" ry="15" fill="url(#' + uid + '-gold)"/>' +
-        '<ellipse cx="' + cx + '" cy="540" rx="46" ry="9" fill="#c99634"/>' +
-        '<ellipse cx="' + cx + '" cy="' + (y + 12) + '" rx="272" ry="44" fill="#a87424"/>' +
-        '<ellipse cx="' + cx + '" cy="' + y + '" rx="272" ry="44" fill="url(#' + uid + '-gold)"/>' +
-        '<ellipse cx="' + cx + '" cy="' + (y - 2) + '" rx="238" ry="36" fill="#e9bc62"/>' +
-        '<ellipse cx="' + cx + '" cy="' + (y - 2) + '" rx="238" ry="36" fill="none" stroke="#fff0c4" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/>';
-      for (var i = 0; i < 18; i++) {
-        var a = i / 18 * Math.PI * 2;
-        out += '<circle cx="' + f1(cx + Math.cos(a) * 262) + '" cy="' + f1(y + Math.sin(a) * 42) + '" r="4.4" fill="#ffe9ad"/>';
-      }
+      out += PT('M' + (cx - 30) + ' 540C' + (cx - 24) + ' 574 ' + (cx - 40) + ' 590 ' + (cx - 98) + ' 612L' + (cx + 98) + ' 612C' +
+        (cx + 40) + ' 590 ' + (cx + 24) + ' 574 ' + (cx + 30) + ' 540Z', 'url(#' + uid + '-goldV)') +
+        EL(cx, 616, 118, 16, '#8c5f18') + EL(cx, 611, 118, 16, 'url(#' + uid + '-gold)') +
+        EL(cx, 609, 96, 12, 'none', ' stroke="#fff0c4" stroke-width="2" opacity=".7"') +
+        EL(cx, 546, 52, 10, '#a87424') + EL(cx, 542, 52, 10, 'url(#' + uid + '-gold)') +
+        EL(cx, y + 10, 272, 63, '#8c5f18') +
+        EL(cx, y, 272, 63, 'url(#' + uid + '-gold)') +
+        EL(cx, y - 2, 246, 57, '#e9bc62') +
+        EL(cx, y - 2, 246, 57, 'none', ' stroke="#fff0c4" stroke-width="2.2" opacity=".8"') +
+        EL(cx, y - 2, 218, 49, 'none', ' stroke="#c99634" stroke-width="2" opacity=".6"');
+      out += EL(cx, y, 272, 63, 'none', ' stroke="#fff0c4" stroke-width="2.6" opacity=".85"');
+      out += '<path d="M' + (cx - 238) + ' ' + (y + 34) + 'A278 66 0 0 0 ' + (cx - 60) + ' ' + (y + 64) +
+        '" fill="none" stroke="#fff6d8" stroke-width="5" stroke-linecap="round" opacity=".8" filter="url(#' + uid + '-b3)"/>' +
+        EL(cx - 150, y + 40, 110, 16, '#ffffff', ' opacity=".4" filter="url(#' + uid + '-b7)"') +
+        EL(cx + 170, y + 44, 80, 13, '#7a5210', ' opacity=".35" filter="url(#' + uid + '-b7)"');
     } else if (cfg.plate === 'porcelain') {
       var scallop = '', k;
-      for (k = 0; k < 28; k++) {
-        var aa = k / 28 * Math.PI * 2;
-        scallop += '<circle cx="' + f1(cx + Math.cos(aa) * 266) + '" cy="' + f1(y + 8 + Math.sin(aa) * 42) + '" r="17" fill="#e58cae"/>';
+      for (k = 0; k < 30; k++) {
+        a = k / 30 * Math.PI * 2;
+        scallop += CI(cx + Math.cos(a) * 268, y + 10 + Math.sin(a) * 62, 18, '#d97aa0');
       }
-      out += scallop;
-      scallop = '';
-      for (k = 0; k < 28; k++) {
-        var ab = k / 28 * Math.PI * 2;
-        scallop += '<circle cx="' + f1(cx + Math.cos(ab) * 266) + '" cy="' + f1(y + Math.sin(ab) * 42) + '" r="17" fill="#f7bfd4"/>';
+      out += scallop; scallop = '';
+      for (k = 0; k < 30; k++) {
+        a = k / 30 * Math.PI * 2;
+        scallop += CI(cx + Math.cos(a) * 268, y + Math.sin(a) * 62, 18, k % 2 ? '#f7bfd4' : '#f2a9c4');
       }
       out += scallop +
-        '<ellipse cx="' + cx + '" cy="' + y + '" rx="268" ry="43" fill="#fbd7e5"/>' +
-        '<ellipse cx="' + cx + '" cy="' + (y - 2) + '" rx="232" ry="35" fill="#fff4f8"/>' +
-        '<ellipse cx="' + cx + '" cy="' + (y - 2) + '" rx="246" ry="38" fill="none" stroke="#e58cae" stroke-width="2.4" stroke-dasharray="1 10" stroke-linecap="round"/>';
+        EL(cx, y, 270, 63, '#fbd7e5') +
+        EL(cx, y - 2, 236, 53, '#fff4f8') +
+        EL(cx, y - 2, 250, 57, 'none', ' stroke="#e58cae" stroke-width="2.6" stroke-dasharray="1 11" stroke-linecap="round"') +
+        EL(cx, y - 2, 212, 46, 'none', ' stroke="url(#' + uid + '-gold)" stroke-width="2.4" opacity=".9"') +
+        EL(cx - 140, y + 38, 120, 15, '#ffffff', ' opacity=".75" filter="url(#' + uid + '-b7)"');
     } else {   /* 星光盘 */
-      out += '<ellipse cx="' + cx + '" cy="' + (y + 22) + '" rx="282" ry="40" fill="#4a5fd0" opacity=".28"/>' +
-        '<ellipse cx="' + cx + '" cy="' + (y + 13) + '" rx="272" ry="44" fill="#171a4d"/>' +
-        '<ellipse cx="' + cx + '" cy="' + y + '" rx="272" ry="44" fill="url(#' + uid + '-starPlate)"/>' +
-        '<ellipse cx="' + cx + '" cy="' + y + '" rx="272" ry="44" fill="none" stroke="#f2c14e" stroke-width="3"/>' +
-        '<ellipse cx="' + cx + '" cy="' + (y - 1) + '" rx="236" ry="36" fill="none" stroke="rgba(255,217,138,.65)" stroke-width="1.8" stroke-dasharray="2 8" stroke-linecap="round"/>';
+      out += EL(cx, y + 26, 288, 58, '#4a5fd0', ' opacity=".3" filter="url(#' + uid + '-b7)"') +
+        EL(cx, y + 14, 278, 66, '#10123a') +
+        EL(cx, y, 278, 66, 'url(#' + uid + '-starPlate)') +
+        EL(cx, y, 278, 66, 'none', ' stroke="url(#' + uid + '-gold)" stroke-width="3.4"') +
+        EL(cx, y - 1, 240, 55, 'none', ' stroke="rgba(255,217,138,.65)" stroke-width="1.8" stroke-dasharray="2 8" stroke-linecap="round"');
       var rnd = seeded(2026), j;
-      for (j = 0; j < 34; j++) {
-        var ang = rnd() * Math.PI * 2, rr = 0.8 + rnd() * 0.18;
-        var px = cx + Math.cos(ang) * 262 * rr, py = y + Math.sin(ang) * 42 * rr;
-        if (j % 6 === 0) out += '<path d="' + sparklePath(px, py, 6.5) + '" fill="#ffd98a"/>';
-        else out += '<circle cx="' + f1(px) + '" cy="' + f1(py) + '" r="' + f1(1.4 + rnd() * 1.8) + '" fill="' + (rnd() > 0.6 ? '#ffd98a' : '#dfe6ff') + '"/>';
+      for (j = 0; j < 40; j++) {
+        var ang = rnd() * Math.PI * 2, rr = 0.78 + rnd() * 0.2;
+        var px = cx + Math.cos(ang) * 268 * rr, py = y + Math.sin(ang) * 62 * rr;
+        if (j % 6 === 0) out += PT(sparklePath(px, py, 7), '#ffd98a');
+        else out += CI(px, py, 1.4 + rnd() * 1.9, rnd() > 0.6 ? '#ffd98a' : '#dfe6ff');
       }
-      out += '<path d="M' + (cx - 252) + ' ' + (y + 18) + 'A272 44 0 0 0 ' + (cx + 252) + ' ' + (y + 18) + '" fill="none" stroke="rgba(150,220,255,.55)" stroke-width="2.4" stroke-linecap="round"/>';
+      out += EL(cx - 130, y + 36, 130, 15, '#9adcff', ' opacity=".3" filter="url(#' + uid + '-b7)"') +
+        '<path d="M' + (cx - 252) + ' ' + (y + 28) + 'A278 66 0 0 0 ' + (cx + 252) + ' ' + (y + 28) +
+        '" fill="none" stroke="rgba(150,220,255,.55)" stroke-width="2.4" stroke-linecap="round"/>';
     }
+    /* 蛋糕落在盘面上的阴影 */
+    out += EL(cx, 502, 226, 52, '#1c0a2e', ' opacity=".34" filter="url(#' + uid + '-b7)"');
     return out;
   }
   function drawCandle(x, yBase, h, style, uid, idx) {
-    var w = style.id === 'gold' ? 9 : 14, top = yBase - h, body = '';
+    var w = style.id === 'gold' ? 10 : 15, top = yBase - h, body = '';
     if (style.id === 'galaxy') {
       body = '<rect x="' + f1(x - w / 2) + '" y="' + f1(top) + '" width="' + w + '" height="' + f1(h) + '" rx="5" fill="#2c2f74"/>';
       var rnd = seeded(88 + idx * 13);
-      for (var i = 0; i < 9; i++) body += '<circle cx="' + f1(x - w / 2 + 2.5 + rnd() * (w - 5)) + '" cy="' + f1(top + 6 + rnd() * (h - 12)) + '" r="' + f1(1 + rnd() * 1.3) + '" fill="#ffd98a"/>';
+      for (var i = 0; i < 10; i++) body += CI(x - w / 2 + 2.5 + rnd() * (w - 5), top + 6 + rnd() * (h - 12), 1 + rnd() * 1.3, '#ffd98a');
     } else if (style.id === 'gold') {
-      body = '<rect x="' + f1(x - w / 2) + '" y="' + f1(top) + '" width="' + w + '" height="' + f1(h) + '" rx="4.5" fill="url(#' + uid + '-gold)"/>' +
-        '<circle cx="' + f1(x) + '" cy="' + f1(yBase - 2) + '" r="9" fill="#e9bc62"/>';
+      body = '<rect x="' + f1(x - w / 2) + '" y="' + f1(top) + '" width="' + w + '" height="' + f1(h) + '" rx="5" fill="url(#' + uid + '-goldV)"/>';
     } else {
-      body = '<rect x="' + f1(x - w / 2) + '" y="' + f1(top) + '" width="' + w + '" height="' + f1(h) + '" rx="5" fill="url(#' + uid + '-candlePat)"/>' +
-        '<rect x="' + f1(x + w * 0.16) + '" y="' + f1(top) + '" width="' + f1(w * 0.34) + '" height="' + f1(h) + '" fill="#2a1245" opacity=".13"/>';
+      body = '<rect x="' + f1(x - w / 2) + '" y="' + f1(top) + '" width="' + w + '" height="' + f1(h) + '" rx="5" fill="url(#' + uid + '-candlePat)"/>';
     }
-    var fx = x, fy = top - 4;
-    return '<g>' + body +
-      '<ellipse cx="' + f1(x) + '" cy="' + f1(top + 2) + '" rx="' + f1(w / 2) + '" ry="3.6" fill="#fff6ea"/>' +
-      '<path d="M' + f1(x) + ' ' + f1(top + 2) + 'L' + f1(x) + ' ' + f1(top - 7) + '" stroke="#4a3220" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<path class="smoke" opacity="0" d="M' + f1(x) + ' ' + f1(top - 10) + 'q10 -14 -2 -26q-11 -11 0 -26" fill="none" stroke="#cfd2e8" stroke-width="3" stroke-linecap="round"/>' +
-      '<g class="flame-wrap"><circle cx="' + f1(fx) + '" cy="' + f1(fy - 15) + '" r="27" fill="url(#' + uid + '-glow)"/>' +
+    body += '<rect x="' + f1(x - w / 2) + '" y="' + f1(top) + '" width="' + w + '" height="' + f1(h) + '" rx="5" fill="url(#' + uid + '-cyl)"/>';
+    /* 融化的蜡 */
+    var wax = style.id === 'gold' ? '#f7dd96' : '#fff6ea';
+    body += EL(x, top + 2, w / 2 + 1, 4, wax) +
+      PT('M' + f1(x - w * 0.42) + ' ' + f1(top + 2) + 'q' + f1(w * 0.1) + ' ' + f1(14 + idx * 5) + ' ' + f1(w * 0.26) + ' ' + f1(15 + idx * 5) +
+        'q' + f1(w * 0.14) + ' ' + f1(-2 - idx * 2) + ' ' + f1(w * 0.1) + ' ' + f1(-13 - idx * 3) + 'Z', wax, ' opacity=".95"') +
+      PT('M' + f1(x + w * 0.2) + ' ' + f1(top + 2) + 'q' + f1(w * 0.08) + ' 9 ' + f1(w * 0.2) + ' 10q' + f1(w * 0.1) + ' -2 ' + f1(w * 0.06) + ' -10Z', wax, ' opacity=".9"');
+    if (style.id === 'gold') body = EL(x, yBase - 1, 13, 5, '#a87424') + EL(x, yBase - 4, 13, 5, 'url(#' + uid + '-gold)') + body;
+    var fx = x, fy = top - 5;
+    return '<g>' + softShadow(uid, x + 3, yBase + 3, 16, 6, 0.8) + body +
+      '<path d="M' + f1(x) + ' ' + f1(top + 2) + 'Q' + f1(x + 2) + ' ' + f1(top - 5) + ' ' + f1(x + 1) + ' ' + f1(top - 9) + '" fill="none" stroke="#3a2616" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path class="smoke" opacity="0" d="M' + f1(x) + ' ' + f1(top - 12) + 'q10 -14 -2 -26q-11 -11 0 -26" fill="none" stroke="#cfd2e8" stroke-width="3" stroke-linecap="round"/>' +
+      '<g class="flame-wrap"><circle cx="' + f1(fx) + '" cy="' + f1(fy - 17) + '" r="38" fill="url(#' + uid + '-glow)"/>' +
       '<g class="flame" style="transform-origin:' + f1(fx) + 'px ' + f1(fy) + 'px;animation-delay:' + (idx * 0.17) + 's">' +
-      '<path d="M' + f1(fx) + ' ' + f1(fy - 38) + 'C' + f1(fx + 11) + ' ' + f1(fy - 20) + ' ' + f1(fx + 10) + ' ' + f1(fy - 8) + ' ' + f1(fx) + ' ' + f1(fy) +
-      'C' + f1(fx - 10) + ' ' + f1(fy - 8) + ' ' + f1(fx - 11) + ' ' + f1(fy - 20) + ' ' + f1(fx) + ' ' + f1(fy - 38) + 'Z" fill="url(#' + uid + '-flame)"/>' +
-      '<path d="M' + f1(fx) + ' ' + f1(fy - 22) + 'C' + f1(fx + 5.5) + ' ' + f1(fy - 13) + ' ' + f1(fx + 5) + ' ' + f1(fy - 5) + ' ' + f1(fx) + ' ' + f1(fy - 1) +
-      'C' + f1(fx - 5) + ' ' + f1(fy - 5) + ' ' + f1(fx - 5.5) + ' ' + f1(fy - 13) + ' ' + f1(fx) + ' ' + f1(fy - 22) + 'Z" fill="#fff3c4"/></g></g></g>';
+      PT('M' + f1(fx) + ' ' + f1(fy - 42) + 'C' + f1(fx + 12) + ' ' + f1(fy - 22) + ' ' + f1(fx + 11) + ' ' + f1(fy - 8) + ' ' + f1(fx) + ' ' + f1(fy) +
+        'C' + f1(fx - 11) + ' ' + f1(fy - 8) + ' ' + f1(fx - 12) + ' ' + f1(fy - 22) + ' ' + f1(fx) + ' ' + f1(fy - 42) + 'Z', 'url(#' + uid + '-flame)') +
+      PT('M' + f1(fx) + ' ' + f1(fy - 26) + 'C' + f1(fx + 6) + ' ' + f1(fy - 15) + ' ' + f1(fx + 5.5) + ' ' + f1(fy - 5) + ' ' + f1(fx) + ' ' + f1(fy - 1) +
+        'C' + f1(fx - 5.5) + ' ' + f1(fy - 5) + ' ' + f1(fx - 6) + ' ' + f1(fy - 15) + ' ' + f1(fx) + ' ' + f1(fy - 26) + 'Z', '#fff6cf') +
+      EL(fx, fy - 2, 3.2, 5, '#6db9ff', ' opacity=".6"') + '</g></g></g>';
   }
-  function drawToppings(t, cx, cfg) {
-    var rx = t.rx, ry = t.ry, top = t.topY, s = Math.max(0.88, Math.min(1.22, t.w / 258));
+
+  /* ---------- 水果堆：立片在后、主果居中、浆果填缝并溢到前沿 ---------- */
+  function selectedFruits(cfg) { return FRUITS.filter(function (f) { return cfg.decor[f.id]; }); }
+  function fruitPicker(cfg) {
+    var sel = selectedFruits(cfg), used = {}, variants = {};
+    sel.forEach(function (f) { used[f.id] = 0; variants[f.id] = 0; });
+    return {
+      sel: sel,
+      pick: function (kinds, avoid) {
+        var pool = sel.filter(function (f) { return kinds.indexOf(f.kind) >= 0; });
+        if (!pool.length) pool = sel;
+        if (!pool.length) return null;
+        var best = null;
+        pool.forEach(function (f) {
+          var score = used[f.id] + (f.id === avoid && pool.length > 1 ? 2.5 : 0) + kinds.indexOf(f.kind) * 1.3;
+          if (!best || score < best.score) best = { f: f, score: score };
+        });
+        used[best.f.id]++;
+        return best.f.id;
+      },
+      variant: function (id) { return variants[id]++; }
+    };
+  }
+  function placeFruit(pk, id, x, y, s, rot, uid, shadowY) {
+    if (!id) return '';
+    var kind = byId(FRUITS, id).kind;
+    var SC = { strawberry:1.06, cherry:0.78, grape:0.88, greengrape:0.88, mango:0.92, peach:1.0,
+      blueberry:0.84, raspberry:0.76, blackberry:0.8, kiwi:1.06, orange:1.06, grapefruit:1.06,
+      lemon:1.0, fig:1.02, pineapple:1.04, dragonfruit:1.02, pomegranate:0.9 };
+    var sc = SC[id] || 1;
+    return softShadow(uid, x + s * 0.14, shadowY !== undefined ? shadowY : y + s * 0.92, s * 1.05, s * 0.34, 0.85) +
+      drawFruit(id, x, y, s * sc, rot, uid, pk.variant(id));
+  }
+  function drawToppings(t, cx, cfg, uid, pk) {
+    var rx = t.rx, ry = t.ry, top = t.topY, cream = byId(CREAMS, cfg.cream);
+    var s = Math.max(0.86, Math.min(1.2, t.w / 270));
     var back = '', mid = '', front = '';
-    if (cfg.decor.moon) back += drawMoonTopper(cx, top - ry * 0.35, 128 * s, 46 * s);
+    if (cfg.decor.moon) back += drawMoonTopper(cx, top - ry * 0.5, 138 * s, 48 * s, uid);
     if (cfg.decor.stars) {
-      back += drawPick(cx - rx * 0.7, top - ry * 0.1, 104 * s, 'star', 21 * s, -10);
-      back += drawPick(cx + rx * 0.72, top - ry * 0.16, 118 * s, 'star', 24 * s, 12);
-      if (!cfg.decor.moon) back += drawPick(cx + rx * 0.08, top - ry * 0.55, 132 * s, 'star', 18 * s, 4);
+      back += drawPick(cx - rx * 0.74, top - ry * 0.2, 112 * s, 'star', 22 * s, -10, uid);
+      back += drawPick(cx + rx * 0.76, top - ry * 0.26, 126 * s, 'star', 25 * s, 12, uid);
+      if (!cfg.decor.moon) back += drawPick(cx + rx * 0.06, top - ry * 0.66, 142 * s, 'star', 19 * s, 4, uid);
     }
     if (cfg.decor.hearts) {
-      back += drawPick(cx - rx * 0.4, top - ry * 0.42, 116 * s, 'heart', 20 * s, -7);
-      back += drawPick(cx + rx * 0.42, top - ry * 0.38, 102 * s, 'heart', 17 * s, 8);
+      back += drawPick(cx - rx * 0.42, top - ry * 0.52, 124 * s, 'heart', 21 * s, -7, uid);
+      back += drawPick(cx + rx * 0.44, top - ry * 0.48, 110 * s, 'heart', 18 * s, 8, uid);
     }
     if (cfg.decor.donut) {
-      mid += drawDonut(cx - rx * 0.66, top + ry * 0.28 - 26 * s, 34 * s, -12, '#ff9ec7');
-      mid += drawDonut(cx + rx * 0.68, top + ry * 0.12 - 22 * s, 29 * s, 14, '#7fd8f2');
+      back += softShadow(uid, cx - rx * 0.7, top + ry * 0.3, 40 * s, 12 * s) +
+        drawDonut(cx - rx * 0.7, top + ry * 0.1 - 30 * s, 36 * s, -12, '#f78fb8', uid);
+      back += softShadow(uid, cx + rx * 0.72, top + ry * 0.16, 34 * s, 11 * s) +
+        drawDonut(cx + rx * 0.72, top - 26 * s, 30 * s, 14, '#6fc4e0', uid);
     }
-    if (cfg.decor.strawberry) {
-      [[-0.52, 0.42, -10], [-0.17, 0.62, 4], [0.2, 0.6, -4], [0.54, 0.38, 11]].forEach(function (p) {
-        front += drawStrawberry(cx + rx * p[0], top + ry * p[1] - 12 * s, 19 * s, p[2]);
+    if (!pk.sel.length) return { back: back, mid: mid, front: front };
+
+    var s0 = Math.max(18, Math.min(27, rx * 0.152));
+    function surfY(u, depth) { return top + depth * ry * Math.sqrt(Math.max(0, 1 - u * u)); }
+    /* 水果底下的奶油堆，让整堆有高度 */
+    if (cfg.creamStyle === 'drip') {
+      [[-0.55, -0.2], [-0.18, -0.42], [0.2, -0.4], [0.56, -0.16], [-0.36, 0.34], [0.02, 0.2], [0.4, 0.36]].forEach(function (p) {
+        back += drawDollop(cx + p[0] * rx, surfY(p[0], p[1]) - 4, 19 * s, cream, uid);
       });
     }
-    if (cfg.decor.cherry) {
-      var spots = cfg.decor.strawberry
-        ? [[-0.78, 0.5], [-0.34, 0.86], [0.02, 0.92], [0.38, 0.84], [0.8, 0.44]]
-        : [[-0.74, 0.36], [-0.4, 0.72], [0, 0.86], [0.42, 0.7], [0.76, 0.32]];
-      spots.forEach(function (p, i) {
-        front += drawCherry(cx + rx * p[0], top + ry * p[1] - 8 * s, 14.5 * s, i % 2 === 0);
+    var zones = [
+      { into: 'back', kinds: ['slice', 'main'], lift: 13, slots: [
+        [-0.74, -0.62, 0.96, -14], [-0.4, -0.8, 1.06, -6], [-0.03, -0.86, 1.12, 3], [0.34, -0.8, 1.04, 9], [0.7, -0.6, 0.95, 16]] },
+      { into: 'mid', kinds: ['main', 'berry', 'slice'], lift: 7, slots: [
+        [-0.82, -0.08, 0.94, -18], [-0.52, -0.3, 1.02, -8], [-0.18, -0.42, 1.1, 5], [0.17, -0.4, 1.06, -4],
+        [0.5, -0.28, 1.0, 10], [0.82, -0.04, 0.92, 18]] },
+      { into: 'front', kinds: ['main', 'berry'], lift: 3, slots: [
+        [-0.7, 0.42, 1.0, -12], [-0.38, 0.16, 1.1, 6], [-0.02, 0.08, 1.14, -3], [0.34, 0.14, 1.08, 8], [0.68, 0.4, 0.98, 14]] },
+      { into: 'front', kinds: ['berry', 'main'], lift: 0, slots: [
+        [-0.88, 0.62, 0.8, -20], [-0.56, 0.82, 0.86, 10], [-0.2, 0.66, 0.9, -6], [0.15, 0.7, 0.88, 12],
+        [0.5, 0.84, 0.84, -10], [0.86, 0.6, 0.78, 18]] }
+    ];
+    var mintSpots = { mid: [[-0.68, -0.44, -30], [0.66, -0.42, 28], [-0.02, -0.62, -6]],
+      front: [[-0.84, 0.2, -46], [0.84, 0.18, 44], [-0.2, 0.44, -18], [0.52, 0.46, 20]] };
+    var out = { back: back, mid: '', front: '' };
+    zones.forEach(function (zone, zi) {
+      if (mintSpots[zone.into] && zi !== 3) {
+        mintSpots[zone.into].forEach(function (p) {
+          out[zone.into] += drawMint(cx + p[0] * rx, surfY(p[0], p[1]) - s0 * 0.5, s0 * 0.74, p[2], uid);
+        });
+      }
+      var prev = null;
+      zone.slots.forEach(function (slot) {
+        var u = slot[0], depth = slot[1];
+        var lift = ((1 - u * u) * 11 + (zone.lift || 0)) * s;
+        var y = surfY(u, depth) - s0 * slot[2] * 0.62 - lift;
+        var id = pk.pick(zone.kinds, prev); prev = id;
+        out[zone.into] += placeFruit(pk, id, cx + u * rx, y, s0 * slot[2], slot[3], uid, surfY(u, depth) - lift * 0.4 + 4);
       });
+    });
+    if (cfg.decor.pomegranate) {   /* 撒开的石榴籽 */
+      var rnd = seeded(909), i;
+      for (i = 0; i < 16; i++) {
+        var u = rnd() * 1.7 - 0.85, depth = -0.3 + rnd() * 1.2;
+        out.front += pomSeed(6.5 + rnd() * 3, uid, cx + u * rx, surfY(u, Math.min(0.98, depth)) - 6 - rnd() * 16, Math.round(rnd() * 140 - 70));
+      }
     }
-    return { back: back, mid: mid, front: front };
+    if (cfg.decor.pearls) {   /* 果堆里点缀糖珠和金箔 */
+      var r2 = seeded(707), j;
+      for (j = 0; j < 14; j++) {
+        var u2 = r2() * 1.74 - 0.87, d2 = -0.4 + r2() * 1.3;
+        var x = cx + u2 * rx, y = surfY(u2, Math.min(0.98, d2)) - 4 - r2() * 18;
+        if (j % 4 === 0) out.front += PT('M' + f1(x - 7) + ' ' + f1(y) + 'L' + f1(x - 1) + ' ' + f1(y - 6) + 'L' + f1(x + 8) + ' ' + f1(y - 2) + 'L' + f1(x + 2) + ' ' + f1(y + 5) + 'Z', 'url(#' + uid + '-gold)', ' opacity=".95"');
+        else out.front += CI(x, y, 4.6, 'url(#' + uid + '-pearl)') + CI(x - 1.6, y - 1.9, 1.2, '#ffffff');
+      }
+    }
+    return out;
+  }
+  /* 层与层之间台阶上的小簇水果 */
+  function drawLedgeFruit(t, cx, cfg, uid, pk) {
+    if (!pk.sel.length) return '';
+    var rx = t.rx, ry = t.ry, top = t.topY;
+    var s0 = Math.max(16, Math.min(23, rx * 0.105));
+    var out = '';
+    [[-1, 0.5], [1, 0.38]].forEach(function (side) {
+      var dir = side[0], u = dir * 0.88;
+      var baseY = top + side[1] * ry * Math.sqrt(Math.max(0, 1 - u * u));
+      out += drawMint(cx + dir * rx * 0.9, baseY - s0 * 0.7, s0 * 0.66, dir * 38, uid);
+      out += placeFruit(pk, pk.pick(['slice', 'main'], null), cx + dir * rx * 0.86, baseY - s0 * 0.72, s0, dir * 14, uid, baseY + 4);
+      out += placeFruit(pk, pk.pick(['main', 'berry'], null), cx + dir * rx * 0.74, baseY + ry * 0.34 - s0 * 0.5, s0 * 0.9, dir * -8, uid, baseY + ry * 0.36);
+      out += placeFruit(pk, pk.pick(['berry', 'main'], null), cx + dir * rx * 0.93, baseY + ry * 0.22 - s0 * 0.3, s0 * 0.76, dir * 20, uid, baseY + ry * 0.34);
+      if (cfg.decor.pomegranate) {
+        out += pomSeed(6, uid, cx + dir * rx * 0.8, baseY + ry * 0.5, dir * 30) + pomSeed(5.4, uid, cx + dir * rx * 0.68, baseY + ry * 0.62, dir * -20);
+      }
+    });
+    return out;
+  }
+  /* 盘边散落的水果 */
+  function drawPlateFruit(cfg, cx, uid, pk) {
+    if (!pk.sel.length || cfg.plate === 'none') return '';
+    var out = '';
+    [[-1, 230, 516], [1, 234, 510]].forEach(function (p) {
+      var dir = p[0], x = cx + dir * p[1], y = p[2];
+      out += drawMint(x + dir * 12, y - 12, 15, dir * 52, uid);
+      out += placeFruit(pk, pk.pick(['main', 'berry'], null), x, y - 12, 19, dir * 18, uid, y + 6);
+      out += placeFruit(pk, pk.pick(['berry', 'main'], null), x - dir * 30, y + 10, 14.5, dir * -12, uid, y + 20);
+      if (cfg.decor.pomegranate) out += pomSeed(6, uid, x - dir * 12, y + 14, 24) + pomSeed(5, uid, x + dir * 22, y + 10, -30);
+    });
+    return out;
   }
   function drawCandles(t, cx, cfg, uid) {
     var n = cfg.candles; if (!n) return '';
     var style = byId(CANDLE_STYLES, cfg.candleStyle);
-    var s = Math.max(0.88, Math.min(1.18, t.w / 258));
-    var spreads = { 1: [0], 2: [-0.3, 0.3], 3: [-0.42, 0, 0.42], 5: [-0.62, -0.32, 0, 0.32, 0.62] };
-    var heights = { 1: [96], 2: [92, 84], 3: [86, 100, 88], 5: [80, 94, 104, 92, 82] };
+    var s = Math.max(0.88, Math.min(1.16, t.w / 270));
+    var spreads = { 1: [0], 2: [-0.3, 0.3], 3: [-0.44, 0, 0.44], 5: [-0.64, -0.33, 0, 0.33, 0.64] };
+    var heights = { 1: [118], 2: [112, 102], 3: [104, 122, 108], 5: [96, 112, 124, 110, 98] };
     var out = '';
     spreads[n].forEach(function (u, i) {
       var x = cx + u * t.rx;
-      var y = t.topY + t.ry * (Math.sqrt(Math.max(0, 1 - u * u)) * 0.32 - 0.12);
-      out += drawCandle(x, y + 6, heights[n][i] * s, style, uid, i);
+      var y = t.topY + t.ry * (Math.sqrt(Math.max(0, 1 - u * u)) * 0.1 - 0.28);
+      out += drawCandle(x, y + 10, heights[n][i] * s, style, uid, i);
     });
     return out;
   }
   function renderCakeSVG(cfg, uid, withLabels) {
     var cx = 320, tiers = cakeGeometry(cfg), cream = byId(CREAMS, cfg.cream);
     var cStyle = byId(CANDLE_STYLES, cfg.candleStyle);
-    var defs = '<defs>';
+    var defs = '<defs>' + sharedDefs(uid);
     tiers.forEach(function (t) {
       var fl = byId(FLAVORS, cfg.flavors[t.i]);
       defs += '<linearGradient id="' + uid + '-fl' + t.i + '" x1="0" y1="0" x2="1" y2="0">' +
-        '<stop offset="0" stop-color="' + fl.dark + '"/><stop offset=".2" stop-color="' + fl.base + '"/>' +
-        '<stop offset=".42" stop-color="' + fl.light + '"/><stop offset=".72" stop-color="' + fl.base + '"/>' +
+        '<stop offset="0" stop-color="' + fl.dark + '"/><stop offset=".14" stop-color="' + fl.base + '"/>' +
+        '<stop offset=".32" stop-color="' + fl.light + '"/><stop offset=".42" stop-color="' + fl.hi + '"/>' +
+        '<stop offset=".58" stop-color="' + fl.light + '"/><stop offset=".8" stop-color="' + fl.base + '"/>' +
         '<stop offset="1" stop-color="' + fl.dark + '"/></linearGradient>' +
         '<clipPath id="' + uid + '-clip' + t.i + '"><path d="' + sidePath(t, cx) + '"/></clipPath>';
     });
     defs += '<linearGradient id="' + uid + '-cream" x1="0" y1="0" x2="1" y2="0">' +
-      '<stop offset="0" stop-color="' + cream.shade + '"/><stop offset=".24" stop-color="' + cream.c + '"/>' +
-      '<stop offset=".46" stop-color="' + cream.hi + '"/><stop offset=".78" stop-color="' + cream.c + '"/>' +
+      '<stop offset="0" stop-color="' + cream.shade + '"/><stop offset=".2" stop-color="' + cream.c + '"/>' +
+      '<stop offset=".4" stop-color="' + cream.hi + '"/><stop offset=".62" stop-color="' + cream.c + '"/>' +
       '<stop offset="1" stop-color="' + cream.shade + '"/></linearGradient>' +
-      '<radialGradient id="' + uid + '-creamTop" cx=".4" cy=".32" r=".85">' +
-      '<stop offset="0" stop-color="' + cream.hi + '"/><stop offset=".62" stop-color="' + cream.c + '"/>' +
+      '<radialGradient id="' + uid + '-creamTop" cx=".4" cy=".3" r=".88">' +
+      '<stop offset="0" stop-color="' + cream.hi + '"/><stop offset=".6" stop-color="' + cream.c + '"/>' +
       '<stop offset="1" stop-color="' + cream.shade + '"/></radialGradient>' +
-      '<linearGradient id="' + uid + '-gold" x1="0" y1="0" x2="1" y2="0">' +
-      '<stop offset="0" stop-color="#c99634"/><stop offset=".3" stop-color="#f2d07e"/>' +
-      '<stop offset=".55" stop-color="#ffeeb8"/><stop offset=".8" stop-color="#e3b357"/>' +
-      '<stop offset="1" stop-color="#b9822e"/></linearGradient>' +
-      '<linearGradient id="' + uid + '-goldV" x1="0" y1="0" x2="1" y2="0">' +
-      '<stop offset="0" stop-color="#a87424"/><stop offset=".42" stop-color="#f2d07e"/><stop offset="1" stop-color="#a87424"/></linearGradient>' +
-      '<radialGradient id="' + uid + '-starPlate" cx=".5" cy=".38" r=".8">' +
-      '<stop offset="0" stop-color="#3a4096"/><stop offset=".6" stop-color="#262862"/><stop offset="1" stop-color="#171a4d"/></radialGradient>' +
-      '<radialGradient id="' + uid + '-flame" cx=".5" cy=".78" r=".75">' +
-      '<stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#ffc94d"/><stop offset="1" stop-color="#f07f1e"/></radialGradient>' +
-      '<radialGradient id="' + uid + '-glow"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".75"/>' +
-      '<stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>';
+      '<radialGradient id="' + uid + '-creamBall" cx=".36" cy=".28" r="1">' +
+      '<stop offset="0" stop-color="' + cream.hi + '"/><stop offset=".52" stop-color="' + cream.c + '"/>' +
+      '<stop offset="1" stop-color="' + cream.shade + '"/></radialGradient>';
     if (cStyle.id === 'rainbow') {
       defs += '<pattern id="' + uid + '-candlePat" width="16" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">' +
         '<rect width="16" height="30" fill="#fff2f7"/><rect y="0" width="16" height="6" fill="#ff8fab"/>' +
@@ -2245,16 +2884,21 @@
     defs += '</defs>';
 
     var top = tiers[tiers.length - 1];
-    var toppings = drawToppings(top, cx, cfg);
-    var gap = 54;
+    var pk = fruitPicker(cfg);
+    var toppings = drawToppings(top, cx, cfg, uid, pk);
+    var ledges = tiers.slice(0, -1).map(function (t) { return drawLedgeFruit(t, cx, cfg, uid, pk); });
+    var plateFruit = drawPlateFruit(cfg, cx, uid, pk);
+    var gap = cfg.layers === 3 ? 68 : 78;
     var tierOff = function (i) { return -i * gap; };
-    var topOff = tierOff(top.i) - gap * 0.92;
-    var body = '<line class="guide" opacity="0" x1="' + cx + '" y1="86" x2="' + cx + '" y2="596" stroke="rgba(255,217,138,.7)" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/>';
-    body += '<g class="part" style="--off:26px">' + drawPlate(cfg, cx, uid) + '</g>';
+    var topOff = tierOff(top.i) - gap * 0.94;
+    var body = '<line class="guide" opacity="0" x1="' + cx + '" y1="70" x2="' + cx + '" y2="620" stroke="rgba(255,217,138,.7)" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/>';
+    body += '<g class="part" style="--off:48px">' + drawPlate(cfg, cx, uid) + plateFruit + '</g>';
     var labelNames = cfg.layers === 1 ? ['蛋糕'] : cfg.layers === 2 ? ['下层', '上层'] : ['下层', '中层', '上层'];
     tiers.forEach(function (t) {
+      /* 夹心盘只在拆开时浮出来 */
+      body += '<g class="part filling" opacity="0" style="--off:' + (tierOff(t.i) + 36) + 'px">' + drawFilling(t, cx, cfg, uid) + '</g>';
       var inner = drawTier(t, cx, cfg, uid, t.i === top.i);
-      if (t.i === 0) inner += drawPlaque(t, cx, cfg);
+      if (t.i === 0) inner += drawPlaque(t, cx, cfg, uid);
       if (withLabels) {
         var fl = byId(FLAVORS, cfg.flavors[t.i]);
         inner += '<g class="part-label" opacity="0"><line x1="' + f1(cx - t.rx - 8) + '" y1="' + f1(t.topY + t.h / 2) + '" x2="' + f1(cx - t.rx - 28) + '" y2="' + f1(t.topY + t.h / 2) + '" stroke="rgba(220,212,255,.7)" stroke-width="1.6"/>' +
@@ -2262,10 +2906,14 @@
       }
       body += '<g class="part" style="--off:' + tierOff(t.i) + 'px">' + inner + '</g>';
     });
-    body += '<g class="part" style="--off:' + topOff + 'px">' + toppings.back + toppings.mid + '</g>';
-    body += '<g class="part" style="--off:' + (topOff - 16) + 'px">' + drawCandles(top, cx, cfg, uid) + '</g>';
-    body += '<g class="part" style="--off:' + topOff + 'px">' + toppings.front + '</g>';
-    return '<svg class="cake-svg" viewBox="0 0 640 668" xmlns="http://www.w3.org/2000/svg" role="img">' + defs +
+    ledges.forEach(function (g, i) {
+      if (g) body += '<g class="part" style="--off:' + (tierOff(i) - 14) + 'px">' + g + '</g>';
+    });
+    body += '<g class="part" style="--off:' + topOff + 'px">' + toppings.back + '</g>';
+    body += '<g class="part" style="--off:' + (topOff - 18) + 'px">' + drawCandles(top, cx, cfg, uid) + '</g>';
+    body += '<g class="part" style="--off:' + topOff + 'px">' + toppings.mid + toppings.front + '</g>';
+    var minY = Math.max(0, Math.round(top.topY - 212));
+    return '<svg class="cake-svg" viewBox="0 ' + minY + ' 640 ' + (668 - minY) + '" xmlns="http://www.w3.org/2000/svg" role="img">' + defs +
       '<g class="cake-root">' + body + '</g></svg>';
   }
   function orbitSVG() {
@@ -2399,25 +3047,29 @@
   ];
   var CHECK = '<span class="tick"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5.5 5.5L20 7"/></svg></span>';
   function decorIcon(id) {
-    var inner = '';
-    if (id === 'cherry') inner = drawCherry(-4, 10, 13, false);
-    else if (id === 'strawberry') inner = drawStrawberry(0, 3, 17, -6);
-    else if (id === 'donut') inner = drawDonut(0, 0, 25, -10, '#ff9ec7');
-    else if (id === 'stars') inner = drawPick(-8, 27, 40, 'star', 14, -5) + drawPick(12, 27, 48, 'star', 16, 6);
-    else if (id === 'hearts') inner = drawPick(-9, 27, 42, 'heart', 14, -5) + drawPick(12, 27, 36, 'heart', 12, 6);
-    else if (id === 'moon') inner = drawMoonTopper(0, 28, 34, 23);
+    var uid = 'ic-' + id, inner = '';
+    if (FRUITS.some(function (f) { return f.id === id; })) {
+      var P = { cherry:[0, 12, 18], fig:[0, 6, 21], strawberry:[0, 4, 21], grape:[0, 5, 21], greengrape:[0, 5, 21],
+        dragonfruit:[0, 5, 22], peach:[0, 4, 22], blackberry:[0, 4, 22] };
+      var q = P[id] || [0, 1, 25];
+      inner = drawFruit(id, q[0], q[1], q[2], id === 'strawberry' ? -6 : 0, uid, id === 'strawberry' ? 0 : 1);
+    }
+    else if (id === 'donut') inner = drawDonut(0, 0, 27, -10, '#f78fb8', uid);
+    else if (id === 'stars') inner = drawPick(-9, 29, 42, 'star', 15, -5, uid) + drawPick(13, 29, 50, 'star', 17, 6, uid);
+    else if (id === 'hearts') inner = drawPick(-10, 29, 44, 'heart', 15, -5, uid) + drawPick(13, 29, 38, 'heart', 13, 6, uid);
+    else if (id === 'moon') inner = drawMoonTopper(0, 30, 36, 24, uid);
     else if (id === 'sprinkles') {
       var cols = ['#ff8fab', '#ffd98a', '#7fd8f2', '#a9e6b0', '#c9aeee'], r = seeded(42);
-      for (var i = 0; i < 15; i++) {
-        var x = -22 + r() * 44, y = -20 + r() * 40;
+      for (var i = 0; i < 17; i++) {
+        var x = -23 + r() * 46, y = -21 + r() * 42;
         inner += '<rect x="' + f1(x - 6) + '" y="' + f1(y - 2.2) + '" width="12" height="4.4" rx="2.2" fill="' + cols[i % 5] + '" transform="rotate(' + Math.round(r() * 160 - 80) + ' ' + f1(x) + ' ' + f1(y) + ')"/>';
       }
     } else if (id === 'pearls') {
-      [[-18, 8, 8], [-6, -4, 10], [8, 4, 9], [18, -8, 7], [2, 14, 7], [-14, -14, 6]].forEach(function (p) {
-        inner += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="#e9dcc8"/><circle cx="' + (p[0] - 2) + '" cy="' + (p[1] - 2) + '" r="' + (p[2] * 0.78) + '" fill="#fff8ec"/><circle cx="' + (p[0] - 3) + '" cy="' + (p[1] - 3.5) + '" r="' + (p[2] * 0.28) + '" fill="#fff"/>';
+      [[-18, 9, 8.5], [-6, -5, 10.5], [9, 5, 9.5], [19, -9, 7.5], [2, 16, 7.5], [-15, -15, 6.5]].forEach(function (q2) {
+        inner += CI(q2[0], q2[1], q2[2], 'url(#' + uid + '-pearl)') + CI(q2[0] - q2[2] * 0.36, q2[1] - q2[2] * 0.42, q2[2] * 0.2, '#ffffff');
       });
     }
-    return '<svg viewBox="-32 -32 64 64" aria-hidden="true">' + inner + '</svg>';
+    return '<svg viewBox="-34 -34 68 68" aria-hidden="true"><defs>' + sharedDefs(uid) + '</defs>' + inner + '</svg>';
   }
   function plateIcon(id) {
     if (id === 'none') return '<svg viewBox="-32 -32 64 64"><ellipse cx="0" cy="8" rx="26" ry="7" fill="none" stroke="rgba(210,200,255,.65)" stroke-width="2.4" stroke-dasharray="5 6"/><path d="M-14 -16L14 18" stroke="rgba(255,170,200,.9)" stroke-width="3" stroke-linecap="round"/></svg>';
@@ -2471,8 +3123,13 @@
           return '<button type="button" class="seg-btn" data-act="cream-style" data-val="' + s.id + '" aria-pressed="' + (cakeCfg.creamStyle === s.id) + '">' + s.name + '</button>';
         }).join('') + '</div>';
     } else if (activeTab === 'decor') {
-      html += '<div class="opt-label">想放什么就点什么，可以多选</div><div class="chip-grid four">' +
-        DECORS.map(function (d) {
+      var fruitCount = FRUITS.filter(function (f) { return cakeCfg.decor[f.id]; }).length;
+      html += '<div class="opt-label">新鲜水果 · 已堆了 ' + fruitCount + ' 种，想加多少都可以</div><div class="chip-grid four">' +
+        FRUITS.map(function (d) {
+          return chipHTML('decor', d.id, cakeCfg.decor[d.id], '<span class="sw">' + decorIcon(d.id) + '</span>', d.name, true);
+        }).join('') + '</div>' +
+        '<div class="opt-label">其他装饰</div><div class="chip-grid four">' +
+        EXTRAS.map(function (d) {
           return chipHTML('decor', d.id, cakeCfg.decor[d.id], '<span class="sw">' + decorIcon(d.id) + '</span>', d.name, true);
         }).join('') + '</div>';
     } else if (activeTab === 'text') {
@@ -2583,7 +3240,10 @@
     { f:['straw','milk','straw'], cream:'pink' },
     { f:['galaxy','sea','galaxy'], cream:'white' },
     { f:['cocoa','milk','cocoa'], cream:'white' },
-    { f:['matcha','lemon','milk'], cream:'matcha' }
+    { f:['matcha','lemon','milk'], cream:'matcha' },
+    { f:['milk','straw','milk'], cream:'white' },
+    { f:['milk','milk','straw'], cream:'white' },
+    { f:['cocoa','cocoa','cocoa'], cream:'choco' }
   ];
   document.getElementById('randomBtn').addEventListener('click', function () {
     ensureAudio();
@@ -2595,14 +3255,33 @@
     if (cakeCfg.layers === 2) cakeCfg.flavors = [combo.f[0], combo.f[2], combo.f[2]];
     cakeCfg.cream = Math.random() < 0.72 ? combo.cream : CREAMS[Math.floor(Math.random() * CREAMS.length)].id;
     cakeCfg.creamStyle = CREAM_STYLES[Math.floor(Math.random() * 3)].id;
-    var decorIds = DECORS.map(function (d) { return d.id; });
-    decorIds.forEach(function (id) { cakeCfg.decor[id] = false; });
-    var shuffled = decorIds.sort(function () { return Math.random() - 0.5; });
-    var count = 2 + Math.floor(Math.random() * 3);
-    shuffled.slice(0, count).forEach(function (id) { cakeCfg.decor[id] = true; });
+    DECORS.forEach(function (d) { cakeCfg.decor[d.id] = false; });
+    var themes = [
+      ['strawberry', 'blueberry', 'raspberry', 'blackberry', 'cherry', 'pomegranate'],
+      ['strawberry', 'kiwi', 'orange', 'blueberry', 'greengrape', 'fig', 'pomegranate'],
+      ['mango', 'pineapple', 'dragonfruit', 'kiwi', 'strawberry', 'blueberry'],
+      ['orange', 'grapefruit', 'lemon', 'kiwi', 'raspberry', 'blueberry', 'pomegranate'],
+      ['fig', 'blackberry', 'grape', 'raspberry', 'strawberry', 'pomegranate'],
+      ['peach', 'strawberry', 'raspberry', 'greengrape', 'blueberry'],
+      ['cherry', 'strawberry', 'blueberry', 'blackberry', 'greengrape', 'kiwi'],
+      ['strawberry', 'mango', 'kiwi', 'dragonfruit', 'blueberry', 'raspberry', 'pomegranate']
+    ];
+    var fruitIds;
+    if (Math.random() < 0.78) fruitIds = themes[Math.floor(Math.random() * themes.length)].slice();
+    else {
+      fruitIds = FRUITS.map(function (f) { return f.id; }).sort(function () { return Math.random() - 0.5; })
+        .slice(0, 5 + Math.floor(Math.random() * 4));
+    }
+    if (Math.random() < 0.4) fruitIds.push(FRUITS[Math.floor(Math.random() * FRUITS.length)].id);
+    fruitIds.forEach(function (id) { cakeCfg.decor[id] = true; });
+    cakeCfg.decor.pearls = Math.random() < 0.45;
+    cakeCfg.decor.donut = Math.random() < 0.16;
+    cakeCfg.decor.sprinkles = Math.random() < 0.14;
+    var topper = ['none', 'none', 'stars', 'hearts', 'moon'][Math.floor(Math.random() * 5)];
+    if (topper !== 'none') cakeCfg.decor[topper] = true;
     cakeCfg.candles = [1, 2, 3, 3, 5][Math.floor(Math.random() * 5)];
     cakeCfg.candleStyle = CANDLE_STYLES[Math.floor(Math.random() * CANDLE_STYLES.length)].id;
-    cakeCfg.plate = ['star', 'star', 'gold', 'porcelain', 'none'][Math.floor(Math.random() * 5)];
+    cakeCfg.plate = ['gold', 'gold', 'star', 'porcelain', 'gold'][Math.floor(Math.random() * 5)];
     editingLayer = Math.min(editingLayer, cakeCfg.layers - 1);
     renderPreview(true);
     renderOptions();
