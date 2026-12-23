@@ -2,6 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>商家 AI 内容运营后台 · 演示版</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
 <style>
 :root{--ink:#1c2733;--muted:#475569;--faint:#52657c;--blue:#1d4ed8;--teal:#0f766e;--danger:#b91c1c;--amber:#92400e;--ok:#065f46;--line:#dbe3ef;--bg:#f4f6fa}
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;overflow-x:hidden}
@@ -28,7 +29,7 @@ nav button.on{background:#e8efff;color:var(--blue);font-weight:600}
 .side-note{background:var(--bg);border-radius:12px;padding:12px;color:var(--muted);font-size:13px;line-height:1.7;margin-top:18px}
 main{margin-left:212px;padding:20px 26px 60px;max-width:1180px;min-width:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
-.top .who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.top select{width:auto;padding:7px 9px}
+.top .who{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}.top select{width:auto;max-width:190px;padding:7px 9px}
 .avatar{width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
 h2{font-size:22px;margin-bottom:4px}.sub{color:var(--faint);margin-bottom:16px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:14px}
@@ -58,7 +59,7 @@ th{color:var(--faint);font-weight:600;font-size:13px;white-space:nowrap}td .acts
 .plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .plan .price{font-size:28px;font-weight:700;margin:8px 0}.plan li{margin:7px 0 7px 18px;color:#33465e}
 .navhint{display:none;color:var(--faint);font-size:13px;padding:0 4px 6px}
-@media(max-width:760px){aside{position:static;width:100%;border-right:0;border-bottom:1px solid var(--line);padding:12px;overflow:visible}
+@media(max-width:760px){.idlabel{display:none}.top select{max-width:150px}aside{position:static;width:100%;border-right:0;border-bottom:1px solid var(--line);padding:12px;overflow:visible}
 nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px;-webkit-overflow-scrolling:touch}nav button{width:auto;white-space:nowrap;flex:none}
 .navhint{display:block}.side-note{display:none}main{margin-left:0;padding:16px 14px 50px}.grid2{grid-template-columns:1fr}
 .bar input,.bar select{flex:1 1 130px;min-width:0}
@@ -80,7 +81,7 @@ nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px;-webkit-overflow-scr
 </aside>
 <main>
 <div class="top"><span class="tag">● 演示数据</span>
-<div class="who"><label for="idSwitch">切换演示身份</label><select id="idSwitch" aria-label="切换演示身份"></select><span id="who"></span><div class="avatar" id="ava" aria-hidden="true">W</div><button class="ghost" data-act="logout">退出</button></div></div>
+<div class="who"><label for="idSwitch" class="idlabel">切换演示身份</label><select id="idSwitch" aria-label="切换演示身份"></select><div class="avatar" id="ava" aria-hidden="true">W</div><button class="ghost" data-act="logout">退出</button></div></div>
 <div id="page"></div>
 </main></div>
 <div class="modal" id="modal"><div class="box" id="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle"></div></div>
@@ -139,7 +140,8 @@ const state={stores:{q:'',pg:1},works:{q:'',f:'全部',sort:'new',pg:1},mats:{q:
 const head=(t,s)=>`<h2>${t}</h2><div class="sub">${s}</div>`;
 const stPill=s=>`<span class="pill ${['已完成','已发布','营业中'].includes(s)?'ok':s.includes('失败')?'bad':'wait'}">${esc(s)}</span>`;
 const empty=(t,btn)=>`<div class="empty">${t}${btn?`<br>${btn}`:''}</div>`;
-function pager(key,total){const pages=Math.max(1,Math.ceil(total/PAGE_SIZE));if(state[key].pg>pages)state[key].pg=pages;
+function clampPg(key,total){const pages=Math.max(1,Math.ceil(total/PAGE_SIZE));if(!state[key].pg||state[key].pg<1)state[key].pg=1;if(state[key].pg>pages)state[key].pg=pages;return pages}
+function pager(key,total){const pages=Math.max(1,Math.ceil(total/PAGE_SIZE));
  return total>PAGE_SIZE?`<div class="pager"><button class="ghost" data-act="pg" data-k="${key}" data-d="-1" ${state[key].pg<=1?'disabled':''}>上一页</button><span>第 ${state[key].pg} / ${pages} 页 · 共 ${total} 条</span><button class="ghost" data-act="pg" data-k="${key}" data-d="1" ${state[key].pg>=pages?'disabled':''}>下一页</button></div>`:''}
 const pageSlice=(key,arr)=>arr.slice((state[key].pg-1)*PAGE_SIZE,state[key].pg*PAGE_SIZE);
 /* modal */
@@ -162,7 +164,7 @@ function fieldErr(id,msg){const e=$('#'+id);if(e)e.textContent=msg;return !msg}
 function setUser(u){user=u;if(u)sessionStorage.setItem('bk_user',JSON.stringify(u));else sessionStorage.removeItem('bk_user')}
 function enter(u){setUser(u);$('#login').style.display='none';$('#app').style.display='block';renderNav();route()}
 function showLogin(){$('#app').style.display='none';$('#login').style.display='flex';const i=$('#li-name');if(i)i.focus()}
-function renderNav(){$('#who').textContent=user?`${user.name}（${user.role}）`:'';
+function renderNav(){$('#ava').title=user?`${user.name}（${user.role}）`:'';
  $('#ava').textContent=(user?.name||'W')[0].toUpperCase();
  $('#nav').innerHTML=PAGES.filter(p=>p[0]!=='members'||isAdmin()).map(p=>`<button data-act="nav" data-p="${p[0]}" class="${p[0]===page?'on':''}" ${p[0]===page?'aria-current="page"':''}>${p[1]}</button>`).join('');
  const ms=DB.get('members',[]).filter(m=>m.on);
@@ -228,7 +230,7 @@ function rStores(){$('#page').innerHTML=head('门店管理','管理你的全部�
  `<div class="bar"><label for="storeQ" class="sr" style="position:absolute;left:-9999px">搜索门店</label><input id="storeQ" placeholder="搜索门店 / 行业" value="${esc(state.stores.q)}" autocomplete="off">
  ${canEdit()?'<button data-act="store-new">+ 新增门店</button>':'<span class="tag">只读账号：仅可查看</span>'}</div><div id="storeList"></div>`;
  bindSearch('storeQ','stores',renderStoreList);renderStoreList()}
-function renderStoreList(){const q=state.stores.q;const all=stores().filter(x=>!q||x.name.includes(q)||x.ind.includes(q));
+function renderStoreList(){const q=state.stores.q;const all=stores().filter(x=>!q||x.name.includes(q)||x.ind.includes(q));clampPg('stores',all.length);
  const el=$('#storeList');if(!el)return;
  el.innerHTML=all.length?`<div class="tbl"><table><thead><tr><th scope="col">门店</th><th scope="col">行业</th><th scope="col">地址</th><th scope="col">状态</th><th scope="col">作品数</th>${canEdit()?'<th scope="col">操作</th>':''}</tr></thead><tbody>
  ${pageSlice('stores',all).map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.ind)}</td><td>${esc(x.addr)}</td><td>${stPill(x.st)}</td><td>${workCount(x.id)}</td>
@@ -271,7 +273,7 @@ function renderMatList(){const el=$('#matList');if(!el)return;const q=state.mats
  el.innerHTML=m.length?`<div class="mgrid">${m.map(x=>`<div class="card" style="padding:12px">
  ${x.img?`<img class="thumb" style="width:100%;height:110px;cursor:zoom-in" src="${x.img}" alt="${esc(x.n)}" title="点击看大图" data-act="mat-view" data-id="${x.id}" tabindex="0" role="button" aria-label="查看大图 ${esc(x.n)}">`:`<div class="thumb" style="width:100%;height:110px;font-size:40px" role="img" aria-label="${esc(x.n)} 示意图标">${esc(x.e||'🖼️')}</div>`}
  <b style="display:block;margin:10px 0 4px">${esc(x.n)}</b><span class="pill">${esc(x.c)}</span>
- ${canEdit()?`<div style="margin-top:10px;display:flex;gap:6px"><button class="ghost" data-act="mat-edit" data-id="${x.id}">改名/分类</button><button class="danger" data-act="mat-del" data-id="${x.id}">删除</button></div>`:''}
+ ${canEdit()?`<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:nowrap"><button class="ghost" style="white-space:nowrap;flex:1" data-act="mat-edit" data-id="${x.id}">编辑</button><button class="danger" style="white-space:nowrap;flex:1" data-act="mat-del" data-id="${x.id}">删除</button></div>`:''}
  </div>`).join('')}</div>`:empty(q||state.mats.f!=='全部'?'没有符合条件的素材，换个搜索或分类试试':'暂无素材，上传一张试试')}
 function compressImage(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();
  img.onload=()=>{URL.revokeObjectURL(url);let scale=Math.min(1,1280/Math.max(img.width,img.height)),q=.85,out='';
@@ -285,7 +287,7 @@ async function upMat(inp){const f=inp.files[0];inp.value='';if(!f)return;
  toast('正在压缩图片…');
  try{const data=await compressImage(f);const m=DB.get('mats',[]);
   m.unshift({id:Date.now(),n:f.name.replace(/\.[^.]+$/,'').slice(0,24)||'上传素材',c:'产品特写',img:data});
-  if(DB.set('mats',m)){toast(`素材已上传（压缩后约 ${fmtKB(data.length*0.75)}）`);rMats()}
+  if(DB.set('mats',m)){toast(`素材已上传（压缩后约 ${fmtKB(data.length*0.75)}），已归入产品特写，可点编辑调整`);rMats()}
  }catch(e){toast('图片读取失败，请换一张试试')}}
 function matView(id){const x=DB.get('mats',[]).find(v=>v.id===id);if(!x||!x.img)return;
  modal(`<h3 id="mtitle">${esc(x.n)}</h3><img src="${x.img}" alt="${esc(x.n)}" style="width:100%;border-radius:12px"><div class="row"><button data-act="close">关闭</button></div>`)}
@@ -308,7 +310,7 @@ function rWorks(){const w=works();const sts=['全部','已完成',...(w.some(x=>
  renderWorkList()}
 function renderWorkList(){const el=$('#workList');if(!el)return;finalizePending();const q=state.works.q;
  let w=works().filter(x=>(state.works.f==='全部'||x.st===state.works.f)&&(!q||x.t.includes(q)||storeName(x.storeId).includes(q)));
- w.sort((a,b)=>state.works.sort==='title'?a.t.localeCompare(b.t,'zh'):state.works.sort==='old'?(a.createdAt||0)-(b.createdAt||0):(b.createdAt||0)-(a.createdAt||0));
+ w.sort((a,b)=>state.works.sort==='title'?a.t.localeCompare(b.t,'zh'):state.works.sort==='old'?(a.createdAt||0)-(b.createdAt||0):(b.createdAt||0)-(a.createdAt||0));clampPg('works',w.length);
  el.innerHTML=w.length?`<div class="tbl"><table><thead><tr><th scope="col">作品</th><th scope="col">门店</th><th scope="col">模板</th><th scope="col">规格</th><th scope="col">状态</th>${canEdit()?'<th scope="col">操作</th>':''}</tr></thead><tbody>
  ${pageSlice('works',w).map(x=>`<tr><td><b>${esc(x.t)}</b>${x.copy?`<div style="color:var(--faint);font-size:13px;margin-top:4px">${esc(x.copy)}</div>`:''}
  ${x.st==='生成失败'&&x.failReason?`<div style="color:var(--danger);font-size:13px;margin-top:4px">失败原因：${esc(x.failReason)}</div>`:''}</td>
@@ -367,7 +369,7 @@ function renderPubList(){finalizePending();const all=DB.get('pubs',[]),ok=all.fi
  const avg=comp.length?Math.round(comp.reduce((a,x)=>a+x.completion,0)/comp.length)+'%':'—';
  const cards=$('#pubCards');if(cards)cards.innerHTML=`<div class="cards">${[['总播放',views.toLocaleString()],['总互动',inter.toLocaleString()],['平均完播率',avg],['已发布',ok.length+' 条']].map(c=>`<div class="card"><div class="k">${c[0]}</div><div class="v">${c[1]}</div><small>演示数据 · 由发布记录实时统计</small></div>`).join('')}</div>`;
  const el=$('#pubList');if(!el)return;const q=state.pubs.q,f=state.pubs.f;
- const p=all.filter(x=>(f==='全部'||x.pf===f||x.st===f)&&(!q||x.t.includes(q)||storeName(x.storeId).includes(q)));
+ const p=all.filter(x=>(f==='全部'||x.pf===f||x.st===f)&&(!q||x.t.includes(q)||storeName(x.storeId).includes(q)));clampPg('pubs',p.length);
  const num=v=>v==null?'—':Number(v).toLocaleString();
  el.innerHTML=p.length?`<div class="tbl"><table><thead><tr><th scope="col">作品</th><th scope="col">平台</th><th scope="col">时间</th><th scope="col">状态</th><th scope="col">播放</th><th scope="col">点赞</th><th scope="col">评论</th><th scope="col">分享</th><th scope="col">完播率</th>${canEdit()?'<th scope="col">操作</th>':''}</tr></thead><tbody>
  ${pageSlice('pubs',p).map(x=>`<tr><td><b>${esc(x.t)}</b><div style="color:var(--faint);font-size:13px">${esc(storeName(x.storeId))}</div>
@@ -410,8 +412,10 @@ function saveMember(id){const n=$('#mf-n').value.trim(),r=$('#mf-r').value,sid=+
   ms=ms.map(m=>m.id===id?{...m,n,role:r,storeId:sid}:m)}
  else ms.push({id:Date.now(),n,role:r,storeId:sid,on:true,last:'未登录'});
  if(!DB.set('members',ms))return;
- if(user&&id===user.memberId){setUser({...user,name:n,role:r});renderNav()}
- closeM();toast('成员已保存');renderMemList()}
+ const selfChanged=!!(user&&id===user.memberId);
+ if(selfChanged)setUser({...user,name:n,role:r});
+ closeM();toast('成员已保存');
+ if(selfChanged)route();else renderMemList()}
 function memberGuard(id,action){const ms=DB.get('members',[]),x=ms.find(m=>m.id===id);if(!x)return null;
  if(user&&id===user.memberId){toast(`不能${action}当前登录成员，请先切换演示身份`);return null}
  if(x.role==='管理员'&&x.on&&adminCount(ms)<=1){toast(`不能${action}最后一位管理员，管理员数量不能为 0`);return null}
@@ -444,10 +448,10 @@ function importData(inp){const f=inp.files[0];inp.value='';if(!f)return;
   DATA_KEYS.forEach(k=>{if(o[k]!=null)DB.set(k,o[k])});DB.set('ver',DB_VER);
   const m=DB.get('members',[]).find(x=>x.id===user.memberId);
   if(!m||!m.on){logout();toast('导入完成，请重新登录');return}
-  setUser({name:m.n,role:m.role,memberId:m.id});route();toast('演示数据已导入')}).catch(()=>toast('导入失败：文件读取出错'))}
+  ['stores','works','pubs'].forEach(k=>clampPg(k,DB.get(k==='stores'?'stores':k,[]).length));setUser({name:m.n,role:m.role,memberId:m.id});route();toast('演示数据已导入')}).catch(()=>toast('导入失败：文件读取出错'))}
 function resetData(){DATA_KEYS.forEach(k=>localStorage.removeItem('bk_'+k));
  const s=seedData();for(const k in s)DB.set(k,s[k]);DB.set('ver',DB_VER);
- closeM();logout();toast('演示数据已重置为初始种子，请重新登录')}
+ ['stores','works','pubs'].forEach(k=>state[k].pg=1);closeM();logout();toast('演示数据已重置为初始种子，请重新登录')}
 /* event delegation */
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
  const act=el.dataset.act,id=+el.dataset.id||0;
