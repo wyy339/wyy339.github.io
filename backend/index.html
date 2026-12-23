@@ -211,12 +211,25 @@ function bindSearch(inputId,key,renderList){const inp=$('#'+inputId);if(!inp)ret
 /* dashboard */
 function rDash(){const s=stores(),m=DB.get('mats',[]),w=works(),u=getUsage();
  const days=[...Array(7)].map((_,i)=>{const t=Date.now()-(6-i)*dayMs;return{key:isoDay(t),label:isoDay(t).slice(5),n:w.filter(x=>isoDay(x.createdAt||0)===isoDay(t)).length}});
- const mx=Math.max(1,...days.map(d=>d.n)),H=170,baseY=138,topY=30;
- const linePts=days.map((d,i)=>({x:38+i*61,y:Math.round(baseY-(d.n/mx)*(baseY-topY)),d}));
- const line=linePts.map(q=>q.x+','+q.y).join(' ');
- const area='38,'+baseY+' '+line+' '+linePts[6].x+','+baseY;
- const chart=`<line x1="38" y1="${topY}" x2="${linePts[6].x}" y2="${topY}" stroke="#e2e9f4"/><line x1="38" y1="${baseY}" x2="${linePts[6].x}" y2="${baseY}" stroke="#cbd5e1"/><polygon points="${area}" fill="#dbeafe" opacity="0.7"/><polyline points="${line}" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+
-  linePts.map(q=>`<g><title>${q.d.key}：生成 ${q.d.n} 条</title><circle cx="${q.x}" cy="${q.y}" r="4.5" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"><title>${q.d.key}：生成 ${q.d.n} 条</title></circle><text x="${q.x}" y="${q.y-11}" text-anchor="middle" font-size="13" font-weight="600" fill="#33465e">${q.d.n}</text><text x="${q.x}" y="${H-8}" text-anchor="middle" font-size="13" fill="#52657c">${q.d.label}</text></g>`).join('');
+ const dataMax=Math.max(0,...days.map(d=>d.n));
+ const yStep=dataMax<=4?1:dataMax<=8?2:dataMax<=20?5:Math.ceil(dataMax/4/5)*5;
+ const yMax=Math.max(2,Math.ceil((dataMax+yStep)/yStep)*yStep);
+ const H=196,baseY=156,topY=22,leftX=46,rightX=408;
+ const linePts=days.map((d,i)=>({x:Math.round(leftX+i*(rightX-leftX)/6),y:Math.round(baseY-(d.n/yMax)*(baseY-topY)),d}));
+ const clampY=y=>Math.max(topY,Math.min(baseY,y));
+ const smooth=pts=>pts.map((q,i)=>{if(!i)return `M ${q.x} ${q.y}`;
+  const p0=pts[i-2]||pts[i-1],p1=pts[i-1],p2=q,p3=pts[i+1]||q;
+  const c1x=p1.x+(p2.x-p0.x)/6,c1y=clampY(p1.y+(p2.y-p0.y)/6);
+  const c2x=p2.x-(p3.x-p1.x)/6,c2y=clampY(p2.y-(p3.y-p1.y)/6);
+  return `C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2.x} ${p2.y}`}).join(' ');
+ const curve=smooth(linePts);
+ const ticks=[];for(let v=0;v<=yMax;v+=yStep)ticks.push(v);
+ const chart=`<defs><linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb" stop-opacity="0.30"/><stop offset="100%" stop-color="#2563eb" stop-opacity="0.02"/></linearGradient></defs>`+
+  ticks.map(v=>{const y=Math.round(baseY-(v/yMax)*(baseY-topY));
+   return `<line x1="${leftX}" y1="${y}" x2="${rightX+14}" y2="${y}" stroke="#e3eaf4" stroke-dasharray="4 5"/><text x="${leftX-10}" y="${y+4}" text-anchor="end" font-size="13" fill="#52657c">${v}</text>`}).join('')+
+  `<path d="${curve} L ${rightX} ${baseY} L ${leftX} ${baseY} Z" fill="url(#trendGrad)"/>`+
+  `<path d="${curve}" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round"/>`+
+  linePts.map(q=>`<g><circle cx="${q.x}" cy="${q.y}" r="16" fill="transparent"><title>${q.d.key}：生成 ${q.d.n} 条</title></circle><text x="${q.x}" y="${H-10}" text-anchor="middle" font-size="13" fill="#52657c">${q.d.label}</text></g>`).join('');
  const indMap={};w.forEach(x=>{const st=s.find(v=>v.id===x.storeId);const ind=st?st.ind:'其他';indMap[ind]=(indMap[ind]||0)+1});
  const inds=Object.entries(indMap).sort((a,b)=>b[1]-a[1]),colors=['#1d4ed8','#0f766e','#b45309','#7c3aed','#be185d'];
  const CIRC=2*Math.PI*54;let acc=0;
@@ -227,7 +240,7 @@ function rDash(){const s=stores(),m=DB.get('mats',[]),w=works(),u=getUsage();
  $('#page').innerHTML=head('数据概览','门店、素材与 AI 作品的整体情况')+
  (failed?`<div class="card" style="background:#fffbeb;border-color:#e8c98a;margin-bottom:14px">⚠️ ${failed} 条作品生成失败，可重新生成 <a href="#/works" style="float:right;color:var(--blue)">去处理</a></div>`:'')+
  `<div class="cards">${[['门店总数',s.length,'家'],['素材总数',m.length,'张'],['AI 作品总数',w.length,'条'],['本月生成用量',u.used+' / '+FREE_LIMIT,'条']].map(c=>`<div class="card"><div class="k">${c[0]}</div><div class="v">${c[1]} <small>${c[2]}</small></div><small>演示数据 · 随增删实时变化</small></div>`).join('')}</div>
- <div class="grid2"><div class="card"><h3>近 7 天生成趋势 <span class="tag">按作品创建日期统计</span></h3>
+ <div class="grid2"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">近 7 天生成趋势 <span class="tag">● 演示数据</span></h3><span style="color:var(--faint);font-size:13px;white-space:nowrap">本月用量 ${u.used}/${FREE_LIMIT} 条 · 免费试用版</span></div>
  <svg viewBox="0 0 440 ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="近7天生成趋势折线图"><title>近 7 天生成趋势</title><desc>${days.map(d=>d.key+' 生成 '+d.n+' 条').join('；')}</desc>${chart}</svg></div>
  <div class="card"><h3>行业分布 <span class="tag">按作品所属门店统计</span></h3>
  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
