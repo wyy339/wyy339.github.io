@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>商家 AI 内容运营后台 · 演示版</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f6fa;color:#1c2733;font-size:14px}
+button{cursor:pointer;border:0;border-radius:8px;padding:8px 14px;background:#2563eb;color:#fff;font-size:14px}
+button.ghost{background:#fff;color:#2563eb;border:1px solid #c9d6f2}button.danger{background:#fff;color:#dc2626;border:1px solid #f3c2c2}
+button:disabled{opacity:.5}input,select,textarea{padding:9px 11px;border:1px solid #d5dce8;border-radius:8px;font-size:14px;width:100%;background:#fff}
+.tag{display:inline-block;background:#fff7e6;color:#b45309;border:1px solid #f5d9a8;border-radius:99px;padding:1px 9px;font-size:12px}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;background:#eef2ff;color:#2563eb}
+.pill.ok{background:#e6f7f0;color:#0a7d5c}.pill.bad{background:#fdecec;color:#dc2626}.pill.wait{background:#fff7e6;color:#b45309}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(140deg,#eaf1ff,#e6f7f2)}
+.lcard{background:#fff;border-radius:18px;padding:34px 30px;width:100%;max-width:400px;box-shadow:0 18px 50px rgba(30,60,120,.14)}
+.lcard h1{font-size:22px;margin-bottom:6px}.lcard p{color:#6b7a8d;margin-bottom:20px;line-height:1.6}
+.lcard .f{margin-bottom:12px}.lcard button{width:100%;padding:12px;margin-top:6px}
+.note{background:#fff7e6;border:1px solid #f5d9a8;color:#92400e;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;margin-top:16px}
+/* layout */
+#app{display:none;min-height:100vh}
+aside{position:fixed;inset:0 auto 0 0;width:212px;background:#fff;border-right:1px solid #e4eaf3;padding:18px 12px;overflow:auto;z-index:5}
+.logo{display:flex;gap:10px;align-items:center;padding:4px 8px 18px}.logo b{font-size:15px}.logo span{display:block;color:#8494a9;font-size:12px;font-weight:400}
+.logo i{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#0d9488);color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:18px}
+nav button{display:flex;width:100%;background:none;color:#42536a;padding:11px 12px;border-radius:10px;text-align:left;margin-bottom:2px}
+nav button.on{background:#e8efff;color:#2563eb;font-weight:600}
+.side-note{background:#f4f6fa;border-radius:12px;padding:12px;color:#6b7a8d;font-size:12px;line-height:1.7;margin-top:18px}
+main{margin-left:212px;padding:20px 26px 60px;max-width:1180px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.top .who{display:flex;align-items:center;gap:10px}.avatar{width:34px;height:34px;border-radius:50%;background:#0d9488;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+h2{font-size:22px;margin-bottom:4px}.sub{color:#8494a9;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:14px}
+.card{background:#fff;border:1px solid #e4eaf3;border-radius:14px;padding:18px}
+.card .k{color:#8494a9}.card .v{font-size:30px;font-weight:700;margin:6px 0 2px}.card small{color:#a3b0c2}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}.card h3{margin-bottom:12px;font-size:15px}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:12px 10px;border-bottom:1px solid #edf1f7;text-align:left;vertical-align:middle}
+th{color:#8494a9;font-weight:500;font-size:13px}.tbl{background:#fff;border:1px solid #e4eaf3;border-radius:14px;overflow-x:auto}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.bar input,.bar select{width:auto;min-width:150px;flex:0 1 220px}
+.thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;background:linear-gradient(135deg,#dbeafe,#ccfbf1);display:flex;align-items:center;justify-content:center;font-size:24px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.switch{width:44px;height:24px;border-radius:99px;background:#cbd5e1;position:relative;padding:0;flex:none}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:#0d9488}.switch.on:after{left:23px}
+.modal{position:fixed;inset:0;background:rgba(20,35,60,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal .box{background:#fff;border-radius:16px;padding:24px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+.modal h3{margin-bottom:14px}.modal .f{margin-bottom:12px}.modal label{display:block;color:#6b7a8d;margin-bottom:5px;font-size:13px}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.prog{height:10px;background:#e8eef7;border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#0d9488);transition:width .4s}
+.empty{text-align:center;color:#8494a9;padding:44px 16px;background:#fff;border:1px dashed #cfdaea;border-radius:14px;line-height:1.8}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1c2733;color:#fff;padding:11px 20px;border-radius:99px;display:none;z-index:50;max-width:90vw;text-align:center}
+.legend div{display:flex;align-items:center;gap:8px;margin:8px 0}.dot{width:11px;height:11px;border-radius:3px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.plan .price{font-size:28px;font-weight:700;margin:8px 0}.plan li{margin:7px 0 7px 18px;color:#42536a}
+@media(max-width:760px){aside{position:static;width:100%;border-right:0;border-bottom:1px solid #e4eaf3;padding:12px}
+nav{display:flex;overflow-x:auto;gap:4px}nav button{width:auto;white-space:nowrap}.side-note{display:none}
+main{margin-left:0;padding:16px 14px 50px}.grid2{grid-template-columns:1fr}.bar input,.bar select{flex:1 1 130px}}
+</style></head><body>
+<div id="login"><div class="lcard">
+<h1>商家 AI 内容运营后台</h1><p>门店、素材、AI 宣传视频、模板与发布效果，一站式管理。</p>
+<div class="f"><input id="li-name" placeholder="手机号 / 邮箱 / 商家名"></div>
+<div class="f"><input id="li-pass" type="password" placeholder="密码"></div>
+<button onclick="doLogin()">登录</button>
+<button class="ghost" onclick="demoLogin()">演示账号一键登录（博客乐）</button>
+<button class="ghost" onclick="doRegister()">注册新商家账号</button>
+<div class="note">演示版：账号与数据保存在本机浏览器，AI 生成为演示流程；AI 真生成在完整版。</div>
+</div></div>
+
+<div id="app">
+<aside><div class="logo"><i>✦</i><b>商家 AI 内容运营<span>运营后台 · 演示版</span></b></div>
+<nav id="nav"></nav>
+<div class="side-note">与「商家 AI 宣传视频」配套：商家生成作品，在这里统一管理门店、素材、模板、发布效果与成员权限。<br><br>演示版数据存本机浏览器，AI 真生成在完整版。</div>
+</aside>
+<main>
+<div class="top"><span class="tag">● 演示数据</span>
+<div class="who"><span id="who"></span><div class="avatar" id="ava">W</div><button class="ghost" onclick="logout()">退出</button></div></div>
+<div id="page"></div>
+</main></div>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2600)}
+const DB={get(k,d){try{return JSON.parse(localStorage.getItem('bk_'+k))??d}catch(e){return d}},set(k,v){localStorage.setItem('bk_'+k,JSON.stringify(v))}};
+let user=null,page='dash';
+const PAGES=[['dash','数据概览'],['stores','门店管理'],['mats','素材库'],['works','AI 视频作品'],['tpls','模板管理'],['pubs','发布记录'],['members','账号权限'],['plan','套餐与用量']];
+function seed(){
+ if(DB.get('seeded'))return;DB.set('seeded',1);
+ DB.set('stores',[{id:1,name:'晋阳街博客乐',ind:'美妆零售',addr:'晋阳街',st:'营业中',works:6},{id:2,name:'巷子口面馆（演示）',ind:'餐饮',addr:'演示地址',st:'营业中',works:4},{id:3,name:'活力健身房（演示）',ind:'健身',addr:'演示地址',st:'筹备中',works:2}]);
+ DB.set('works',[{id:1,t:'晋阳街博客乐，爱美姐妹快来逛！',store:'晋阳街博客乐',tpl:'新品上市',st:'已完成',dur:'15秒 · 竖屏'},{id:2,t:'巷子口面馆，热乎一碗下肚',store:'巷子口面馆（演示）',tpl:'探店种草',st:'已完成',dur:'15秒 · 竖屏'},{id:3,t:'活力健身房夏日开练',store:'活力健身房（演示）',tpl:'活动促销',st:'生成失败',dur:'15秒 · 竖屏'},{id:4,t:'博客乐会员日专场',store:'晋阳街博客乐',tpl:'活动促销',st:'已完成',dur:'15秒 · 竖屏'}]);
+ DB.set('mats',[{id:1,n:'门店门头',c:'门店环境',e:'🏪'},{id:2,n:'产品特写',c:'产品特写',e:'🧴'},{id:3,n:'店内陈列',c:'门店环境',e:'🛍️'},{id:4,n:'顾客体验',c:'人物场景',e:'💁'},{id:5,n:'招牌菜品',c:'产品特写',e:'🍜'},{id:6,n:'健身器械区',c:'门店环境',e:'🏋️'}]);
+ DB.set('tpls',[['探店种草','餐饮'],['新品上市','美妆零售'],['活动促销','通用'],['开业宣传','本地生活'],['课程招生','教育'],['家居焕新','家居'],['汽车保养','汽车'],['健身打卡','健身']].map((x,i)=>({id:i+1,n:x[0],ind:x[1],on:i<7})));
+ DB.set('pubs',[{id:1,t:'晋阳街博客乐，爱美姐妹快来逛！',store:'晋阳街博客乐',pf:'抖音',time:'12-22 19:30',st:'已发布',views:12800,likes:642,cm:58,sh:31},{id:2,t:'晋阳街博客乐，爱美姐妹快来逛！',store:'晋阳街博客乐',pf:'小红书',time:'12-22 20:05',st:'已发布',views:5300,likes:318,cm:42,sh:19},{id:3,t:'巷子口面馆，热乎一碗下肚',store:'巷子口面馆（演示）',pf:'抖音',time:'12-21 18:40',st:'审核中',views:0,likes:0,cm:0,sh:0},{id:4,t:'活力健身房夏日开练',store:'活力健身房（演示）',pf:'抖音',time:'12-20 19:10',st:'发布失败',views:0,likes:0,cm:0,sh:0}]);
+ DB.set('members',[{id:1,n:'wyy',role:'管理员',store:'全部',on:true,last:'今天'},{id:2,n:'店长小王（演示）',role:'运营',store:'晋阳街博客乐',on:true,last:'昨天'},{id:3,n:'兼职小李（演示）',role:'只读',store:'巷子口面馆（演示）',on:false,last:'12-18'}]);
+ DB.set('usage',4);
+}
+seed();
+function enter(name){user=name;$('#login').style.display='none';$('#app').style.display='block';$('#who').textContent=name;$('#ava').textContent=name[0].toUpperCase();
+ $('#nav').innerHTML=PAGES.map(p=>`<button data-p="${p[0]}" onclick="go('${p[0]}')">${p[1]}</button>`).join('');go('dash')}
+function demoLogin(){enter('博客乐演示账号')}
+function doLogin(){const n=$('#li-name').value.trim(),p=$('#li-pass').value;if(!n||!p)return toast('请填写账号和密码');
+ const a=DB.get('accounts',{});if(a[n]&&a[n]!==p)return toast('密码不正确');if(!a[n])return toast('账号不存在，请先注册');enter(n)}
+function doRegister(){const n=$('#li-name').value.trim(),p=$('#li-pass').value;if(!n||p.length<4)return toast('请填写账号，密码至少 4 位');
+ const a=DB.get('accounts',{});if(a[n])return toast('账号已存在，请直接登录');a[n]=p;DB.set('accounts',a);toast('注册成功，已登录');enter(n)}
+function logout(){location.reload()}
+function go(p){page=p;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));render()}
+function head(t,s){return `<h2>${t}</h2><div class="sub">${s}</div>`}
+function modal(html){$('#mbox').innerHTML=html;$('#modal').style.display='flex'}
+function closeM(){$('#modal').style.display='none'}
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeM()};
+const stPill=s=>`<span class="pill ${s==='已完成'||s==='已发布'||s==='营业中'?'ok':s.includes('失败')?'bad':'wait'}">${s}</span>`;
+let q='',f1='全部';
+function render(){q='';f1='全部';({dash:rDash,stores:rStores,mats:rMats,works:rWorks,tpls:rTpls,pubs:rPubs,members:rMembers,plan:rPlan})[page]()}
+function rDash(){const s=DB.get('stores',[]),m=DB.get('mats',[]),w=DB.get('works',[]);
+ const pts=[2,2,1,2,2,2,1],mx=4,line=pts.map((v,i)=>`${i*70+10},${110-v/mx*90}`).join(' ');
+ $('#page').innerHTML=head('数据概览','门店、素材与 AI 作品的整体情况')+
+ (w.some(x=>x.st==='生成失败')?`<div class="card" style="background:#fffbeb;border-color:#f5d9a8;margin-bottom:14px">⚠️ ${w.filter(x=>x.st==='生成失败').length} 条作品生成失败，可重新生成 <a href="#" onclick="go('works');return false" style="float:right">去处理</a></div>`:'')+
+ `<div class="cards">${[['门店总数',s.length,'家'],['素材总数',m.length,'张'],['AI 作品总数',w.length,'条'],['本周生成量',DB.get('usage',0),'条']].map(c=>`<div class="card"><div class="k">${c[0]}</div><div class="v">${c[1]} <small>${c[2]}</small></div><small>演示数据 · 随增删实时变化</small></div>`).join('')}</div>
+ <div class="grid2"><div class="card"><h3>近 7 天生成趋势 <span class="tag">演示数据</span></h3>
+ <svg viewBox="0 0 440 130" style="width:100%"><polyline points="${line}" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>${pts.map((v,i)=>`<circle cx="${i*70+10}" cy="${110-v/mx*90}" r="4" fill="#2563eb"/>`).join('')}</svg></div>
+ <div class="card"><h3>行业分布 <span class="tag">演示数据</span></h3><div class="legend">
+ ${[['健身',7,'#2563eb'],['美妆零售',3,'#0d9488'],['餐饮',2,'#f59e0b']].map(x=>`<div><span class="dot" style="background:${x[2]}"></span>${x[0]}<b style="margin-left:auto">${x[1]} 条</b></div>`).join('')}</div></div></div>
+ <div class="card" style="margin-top:14px"><h3>最近作品</h3>${w.slice(0,4).map(x=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #edf1f7"><span>${esc(x.t)}</span>${stPill(x.st)}</div>`).join('')}</div>`}
+function rStores(){const s=DB.get('stores',[]).filter(x=>!q||x.name.includes(q)||x.ind.includes(q));
+ $('#page').innerHTML=head('门店管理','管理你的全部门店')+`<div class="bar"><input placeholder="搜索门店 / 行业" value="${esc(q)}" oninput="q=this.value;rStores();this.focus();this.setSelectionRange(99,99)"><button onclick="storeForm()">+ 新增门店</button></div>`+
+ (s.length?`<div class="tbl"><table><tr><th>门店</th><th>行业</th><th>地址</th><th>状态</th><th>作品数</th><th>操作</th></tr>${s.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.ind)}</td><td>${esc(x.addr)}</td><td>${stPill(x.st)}</td><td>${x.works}</td><td><button class="ghost" onclick="storeForm(${x.id})">编辑</button> <button class="danger" onclick="delItem('stores',${x.id},'门店')">删除</button></td></tr>`).join('')}</table></div>`:`<div class="empty">暂无门店<br><button onclick="storeForm()">新增第一家门店</button></div>`)}
+function storeForm(id){const x=DB.get('stores',[]).find(v=>v.id===id)||{name:'',ind:'美妆零售',addr:'',st:'营业中'};
+ modal(`<h3>${id?'编辑':'新增'}门店</h3><div class="f"><label>门店名称</label><input id="sf-n" value="${esc(x.name)}"></div>
+ <div class="f"><label>行业</label><select id="sf-i">${['美妆零售','餐饮','健身','教育','家居','汽车','本地生活'].map(i=>`<option ${i===x.ind?'selected':''}>${i}</option>`).join('')}</select></div>
+ <div class="f"><label>地址</label><input id="sf-a" value="${esc(x.addr)}"></div>
+ <div class="row"><button class="ghost" onclick="closeM()">取消</button><button onclick="saveStore(${id||0})">保存</button></div>`)}
+function saveStore(id){const n=$('#sf-n').value.trim();if(!n)return toast('请填写门店名称');
+ let s=DB.get('stores',[]);if(id)s=s.map(x=>x.id===id?{...x,name:n,ind:$('#sf-i').value,addr:$('#sf-a').value}:x);
+ else s.push({id:Date.now(),name:n,ind:$('#sf-i').value,addr:$('#sf-a').value,st:'营业中',works:0});
+ DB.set('stores',s);closeM();toast('已保存');rStores()}
+function delItem(k,id,label){modal(`<h3>确认删除${label}？</h3><p style="color:#6b7a8d;line-height:1.7">删除后无法恢复。</p><div class="row"><button class="ghost" onclick="closeM()">取消</button><button class="danger" onclick="DB.set('${k}',DB.get('${k}',[]).filter(x=>x.id!==${id}));closeM();toast('已删除');render()">确认删除</button></div>`)}
+function rMats(){const cats=['全部','门店环境','产品特写','人物场景'];const m=DB.get('mats',[]).filter(x=>f1==='全部'||x.c===f1);
+ $('#page').innerHTML=head('素材库','商家上传的门店与产品素材')+`<div class="bar"><select onchange="f1=this.value;rMats()">${cats.map(c=>`<option ${c===f1?'selected':''}>${c}</option>`).join('')}</select>
+ <label style="background:#2563eb;color:#fff;padding:9px 14px;border-radius:8px;cursor:pointer">上传素材<input type="file" accept="image/*" hidden onchange="upMat(this)"></label></div>`+
+ (m.length?`<div class="mgrid">${m.map(x=>`<div class="card" style="padding:12px">${x.img?`<img class="thumb" style="width:100%;height:110px" src="${x.img}">`:`<div class="thumb" style="width:100%;height:110px;font-size:40px">${x.e||'🖼️'}</div>`}<b style="display:block;margin:10px 0 4px">${esc(x.n)}</b><span class="pill">${x.c}</span> <button class="danger" style="float:right;padding:4px 10px" onclick="delItem('mats',${x.id},'素材')">删除</button></div>`).join('')}</div>`:`<div class="empty">这个分类暂无素材，上传一张试试</div>`)}
+function upMat(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const m=DB.get('mats',[]);m.unshift({id:Date.now(),n:f.name.slice(0,16),c:'产品特写',img:r.result});try{DB.set('mats',m)}catch(e){return toast('图片太大，浏览器存不下')}toast('素材已上传');rMats()};r.readAsDataURL(f)}
+function rWorks(){const sts=['全部','已完成','生成中','生成失败'];const w=DB.get('works',[]).filter(x=>f1==='全部'||x.st===f1);
+ $('#page').innerHTML=head('AI 视频作品','AI 生成的商家宣传视频')+`<div class="bar"><select onchange="f1=this.value;rWorks()">${sts.map(c=>`<option ${c===f1?'selected':''}>${c}</option>`).join('')}</select><button onclick="createWork()">+ 创建 AI 视频</button></div>
+ <div class="note" style="margin:0 0 14px">演示版：创建流程为演示生成（文案模板拼装）；AI 真生成文案与分镜画面在完整版，真动态视频待接视频生成接口。</div>`+
+ (w.length?`<div class="tbl"><table><tr><th>作品</th><th>门店</th><th>模板</th><th>规格</th><th>状态</th><th>操作</th></tr>${w.map(x=>`<tr><td><b>${esc(x.t)}</b>${x.copy?`<div style="color:#8494a9;font-size:12px;margin-top:4px">${esc(x.copy)}</div>`:''}</td><td>${esc(x.store)}</td><td>${esc(x.tpl)}</td><td>${x.dur}</td><td>${stPill(x.st)}</td><td>${x.st==='生成失败'?`<button onclick="regen(${x.id})">重新生成</button> `:''}<button class="danger" onclick="delItem('works',${x.id},'作品')">删除</button></td></tr>`).join('')}</table></div>`:`<div class="empty">暂无该状态作品</div>`)}
+function regen(id){let w=DB.get('works',[]).map(x=>x.id===id?{...x,st:'生成中'}:x);DB.set('works',w);rWorks();toast('重新生成中…');
+ setTimeout(()=>{DB.set('works',DB.get('works',[]).map(x=>x.id===id?{...x,st:'已完成'}:x));toast('生成完成');if(page==='works')rWorks()},2200)}
+function createWork(){const s=DB.get('stores',[]),t=DB.get('tpls',[]).filter(x=>x.on);
+ if(!s.length)return toast('请先新增门店');
+ modal(`<h3>创建 AI 视频（演示流程）</h3><div class="f"><label>门店</label><select id="cw-s">${s.map(x=>`<option>${esc(x.name)}</option>`).join('')}</select></div>
+ <div class="f"><label>模板</label><select id="cw-t">${t.map(x=>`<option>${esc(x.n)}</option>`).join('')}</select></div>
+ <div class="f"><label>卖点 / 优惠</label><textarea id="cw-p" rows="3" placeholder="如：新品到店，会员价 8 折，满 200 减 30"></textarea></div>
+ <div class="row"><button class="ghost" onclick="closeM()">取消</button><button onclick="genWork()">开始生成</button></div>`)}
+function genWork(){const store=$('#cw-s').value,tpl=$('#cw-t').value,p=$('#cw-p').value.trim()||'好物推荐，欢迎到店体验';
+ if(DB.get('usage',0)>=10)return toast('本月免费额度已用完（演示）');
+ let sec=0;modal(`<h3>AI 生成中（演示）</h3><p style="color:#6b7a8d;margin-bottom:12px" id="gp-t">正在生成标题与口播文案… 已用时 0 秒</p><div class="prog"><i id="gp-b" style="width:5%"></i></div>`);
+ const steps=['正在生成标题与口播文案…','正在拆分镜字幕…','正在生成分镜画面（演示）…','正在整理发布文案…'];
+ const iv=setInterval(()=>{sec++;const b=$('#gp-b'),t=$('#gp-t');if(!b){clearInterval(iv);return}
+  b.style.width=Math.min(100,sec*22)+'%';t.textContent=steps[Math.min(3,sec-1)]+' 已用时 '+sec+' 秒';
+  if(sec>=5){clearInterval(iv);const title=`${store.replace(/（演示）/,'')}，${p.slice(0,14)}！`;
+   const w=DB.get('works',[]);w.unshift({id:Date.now(),t:title,store,tpl,st:'已完成',dur:'15秒 · 竖屏',copy:`口播：姐妹们看过来，${p}，就在${store}，快来逛！｜分镜：门头→产品特写→顾客体验→优惠收尾`});
+   DB.set('works',w);DB.set('usage',DB.get('usage',0)+1);closeM();toast('演示生成完成');go('works')}},800)}
+function rTpls(){const t=DB.get('tpls',[]);
+ $('#page').innerHTML=head('模板管理','8 个跨行业模板，停用后商家选不到')+`<div class="mgrid">${t.map(x=>`<div class="card"><b>${esc(x.n)}</b><div style="margin:8px 0"><span class="pill">${x.ind}</span></div>
+ <div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#8494a9">${x.on?'启用中':'已停用'}</span><button class="switch ${x.on?'on':''}" onclick="toggleTpl(${x.id})"></button></div></div>`).join('')}</div>`}
+function toggleTpl(id){DB.set('tpls',DB.get('tpls',[]).map(x=>x.id===id?{...x,on:!x.on}:x));rTpls();toast('已更新')}
+function rPubs(){const ps=['全部','抖音','小红书','发布失败'];let p=DB.get('pubs',[]).filter(x=>f1==='全部'||x.pf===f1||x.st===f1);
+ const ok=DB.get('pubs',[]).filter(x=>x.st==='已发布'),views=ok.reduce((a,x)=>a+x.views,0),inter=ok.reduce((a,x)=>a+x.likes+x.cm+x.sh,0);
+ $('#page').innerHTML=head('发布记录与效果数据','作品发布到抖音 / 小红书后的效果')+
+ `<div class="cards">${[['总播放',views.toLocaleString()],['总互动',inter.toLocaleString()],['平均完播率','46%'],['已发布',ok.length+' 条']].map(c=>`<div class="card"><div class="k">${c[0]}</div><div class="v">${c[1]}</div><small>演示数据</small></div>`).join('')}</div>
+ <div class="bar"><select onchange="f1=this.value;rPubs()">${ps.map(c=>`<option ${c===f1?'selected':''}>${c}</option>`).join('')}</select></div>
+ <div class="tbl"><table><tr><th>作品</th><th>平台</th><th>时间</th><th>状态</th><th>播放</th><th>点赞/评论/分享</th><th>操作</th></tr>
+ ${p.map(x=>`<tr><td><b>${esc(x.t)}</b><div style="color:#8494a9;font-size:12px">${esc(x.store)}</div></td><td>${x.pf}</td><td>${x.time}</td><td>${stPill(x.st)}</td><td>${x.views.toLocaleString()}</td><td>${x.likes}/${x.cm}/${x.sh}</td><td>${x.st==='发布失败'?`<button onclick="repub(${x.id})">重新发布</button>`:'—'}</td></tr>`).join('')}</table></div>`}
+function repub(id){DB.set('pubs',DB.get('pubs',[]).map(x=>x.id===id?{...x,st:'审核中'}:x));rPubs();toast('已重新提交发布，平台审核中')}
+function rMembers(){const m=DB.get('members',[]);
+ $('#page').innerHTML=head('账号权限','成员、角色与所属门店')+`<div class="bar"><button onclick="memberForm()">+ 新增成员</button></div>
+ <div class="tbl"><table><tr><th>成员</th><th>角色</th><th>所属门店</th><th>最后登录</th><th>启用</th><th>操作</th></tr>
+ ${m.map(x=>`<tr><td><b>${esc(x.n)}</b></td><td><span class="pill">${x.role}</span></td><td>${esc(x.store)}</td><td>${x.last}</td><td><button class="switch ${x.on?'on':''}" onclick="DB.set('members',DB.get('members',[]).map(v=>v.id===${x.id}?{...v,on:!v.on}:v));rMembers()"></button></td><td><button class="danger" onclick="delItem('members',${x.id},'成员')">删除</button></td></tr>`).join('')}</table></div>
+ <div class="card" style="margin-top:14px"><h3>角色权限说明</h3><p style="line-height:2;color:#42536a">管理员：全部功能与成员管理<br>运营：门店、素材、作品、发布，不可管成员<br>只读：仅查看数据与作品</p></div>`}
+function memberForm(){modal(`<h3>新增成员</h3><div class="f"><label>姓名</label><input id="mf-n" placeholder="成员姓名"></div>
+ <div class="f"><label>角色</label><select id="mf-r"><option>运营</option><option>管理员</option><option>只读</option></select></div>
+ <div class="row"><button class="ghost" onclick="closeM()">取消</button><button onclick="saveMember()">保存</button></div>`)}
+function saveMember(){const n=$('#mf-n').value.trim();if(!n)return toast('请填写成员姓名');
+ const m=DB.get('members',[]);m.push({id:Date.now(),n,role:$('#mf-r').value,store:'全部',on:true,last:'未登录'});DB.set('members',m);closeM();toast('成员已新增');rMembers()}
+function rPlan(){const u=DB.get('usage',0);
+ $('#page').innerHTML=head('套餐与用量','演示阶段暂不收费')+`<div class="card" style="margin-bottom:14px"><h3>本月生成用量</h3>
+ <div class="prog" style="margin:12px 0"><i style="width:${Math.min(100,u*10)}%"></i></div><p style="color:#6b7a8d">已用 ${u} / 10 条（免费试用版），剩余 ${Math.max(0,10-u)} 条</p></div>
+ <div class="plan"><div class="card"><b>免费试用版</b><div class="price">¥0</div><ul><li>每月生成 10 条</li><li>全行业模板</li><li>基础数据统计</li></ul><button class="ghost" disabled>当前套餐</button></div>
+ <div class="card"><b>专业版（演示占位）</b><div class="price">待定</div><ul><li>每月生成 100 条</li><li>多门店与成员权限</li><li>发布效果深度分析</li></ul><button onclick="toast('演示阶段暂不收费，正式版开通后通知')">敬请期待</button></div></div>`}
+</script>
+</body></html>
