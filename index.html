@@ -6010,7 +6010,7 @@ three/build/three.module.js:
   }
 
   /* ---------- 状态机 ---------- */
-  var state = 'idle';            /* idle | countdown | burst | cake | sphere */
+  var state = 'idle';            /* idle | countdown | fireworks | cake | sphere */
   var rotY = 0, rotX = 0.12, velY = 0, velX = 0, dragging = false;
   var spread = 1, spreadTarget = 1, gather = 1, gathering = false;
   var twist = 0, morphK = 2.2, groupY = 0, groupYTarget = 0;
@@ -6041,19 +6041,38 @@ three/build/three.module.js:
         spawnFirework(rnd(-2.6, 2.6), rnd(1.6, 2.8), -1, 36, 1.5);
       }, i * 1000);
     });
+    /* FIREWORKS_HOLD: 倒计时归零后先停留放烟花，约 3.8 秒再进蛋糕；点按可跳过 */
     later(function () {
-      state = 'burst'; morphK = 3.4;
+      state = 'fireworks'; morphK = 3.4;
       setShape(SHAPES.burst);
       tick(84);
-      for (var b = 0; b < 7; b++) {
-        (function (bb) {
+      /* 多轮烟花：开场密集，之后渐弱，留出火花飘落的时间 */
+      var waves = [
+        [0, 7, 190, 3.2], [420, 5, 170, 3.0], [900, 5, 150, 2.8],
+        [1450, 4, 130, 2.6], [2050, 3, 110, 2.4], [2650, 2, 90, 2.1]
+      ];
+      waves.forEach(function (w) {
+        for (var b = 0; b < w[1]; b++) {
+          (function (bb) {
+            later(function () {
+              if (state !== 'fireworks') return;
+              spawnFirework(rnd(-3.4, 3.4), rnd(-0.4, 3.1), rnd(-1.5, 0.5), w[2], rnd(w[3] * 0.8, w[3]));
+              if (bb % 2 === 0) tick(76 + ((Math.random() * 10) | 0));
+            }, w[0] + bb * 150);
+          })(b);
+        }
+      });
+      /* 粒子雨：高处小火花持续飘落 */
+      for (var r = 0; r < 9; r++) {
+        (function (rr) {
           later(function () {
-            spawnFirework(rnd(-3.4, 3.4), rnd(-0.6, 3.1), rnd(-1.5, 0.5), 190, rnd(2.2, 3.4));
-          }, bb * 150);
-        })(b);
+            if (state !== 'fireworks') return;
+            spawnFirework(rnd(-3.6, 3.6), rnd(2.4, 3.8), rnd(-1.6, 0), 42, 1.1);
+          }, 500 + rr * 340);
+        })(r);
       }
     }, 5000);
-    later(function () { toCake(true); }, 6050);
+    later(function () { if (state === 'fireworks') toCake(true); }, 8800);
   }
   function rotYTargetSnap() { /* 数字阶段缓慢回正，方便看清 */
     velY = 0; velX = 0;
@@ -6158,7 +6177,7 @@ three/build/three.module.js:
     lastX = e.clientX; lastY = e.clientY;
     moved += Math.abs(dx) + Math.abs(dy);
     if (moved > 14) cancelLong();
-    if (state === 'cake' || state === 'sphere' || state === 'burst') {
+    if (state === 'cake' || state === 'sphere' || state === 'fireworks') {
       rotY += dx * 0.0085;
       rotX = Math.max(-0.65, Math.min(0.65, rotX + dy * 0.005));
       velY = dx * 0.0085 * 60; velX = dy * 0.005 * 60;
@@ -6188,6 +6207,10 @@ three/build/three.module.js:
         spawnFirework(rnd(-2, 2), rnd(1.5, 3), -1, 90, 2);
         return;
       }
+    }
+    /* 烟花停留阶段点按 → 跳过，直接进蛋糕 */
+    if (dt < 280 && dist < 12 && !longFired && state === 'fireworks') {
+      clearTimers(); toCake(true); return;
     }
     /* 点按 → 烟花 */
     if (dt < 280 && dist < 12 && !longFired && state !== 'idle') {
