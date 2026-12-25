@@ -637,6 +637,18 @@
   }
   #cakeTextInput:focus { border-color: #ff9ec7; box-shadow: 0 0 0 3px rgba(255,158,199,.25); }
   #cakeTextInput::placeholder { color: rgba(200,192,248,.55); font-size: 14px; letter-spacing: .08em; }
+  .opt-tools { display:flex; gap:8px; align-items:center; margin:2px 2px 9px; flex-wrap:wrap; }
+  .opt-search { flex:1; min-width:150px; font:inherit; font-size:14px; color:#fff; background:rgba(255,255,255,.09);
+    border:1.5px solid rgba(255,180,220,.45); border-radius:999px; padding:10px 15px; outline:none; user-select:text; -webkit-user-select:text; }
+  .opt-search::placeholder { color:rgba(200,192,248,.6); }
+  .opt-count { font-size:12.5px; font-weight:800; color:#ffd9ea; letter-spacing:.06em; white-space:nowrap; }
+  .cat-row { display:flex; gap:7px; flex-wrap:wrap; margin:0 2px 10px; }
+  .cat-btn { font:inherit; cursor:pointer; font-size:12.5px; font-weight:700; color:#ddd6ff; padding:7px 13px; border-radius:999px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(190,180,255,.3); }
+  .cat-btn[aria-pressed="true"] { color:#571233; background:linear-gradient(180deg,#ffd9e9,#ffadd0); border-color:rgba(255,220,236,.95); }
+  .chip[hidden], .seg-btn[hidden] { display:none !important; }
+  .color-pick { display:flex; align-items:center; gap:10px; margin:2px 2px 4px; font-size:13px; font-weight:700; color:#e9e4ff; }
+  .color-pick input[type="color"] { width:52px; height:38px; border:none; border-radius:12px; background:none; padding:0; cursor:pointer; }
   .count-note { font-size: 12px; color: rgba(196,188,245,.8); margin: 8px 2px 0; letter-spacing: .06em; }
 
   /* ---- 最终展示 ---- */
@@ -6754,6 +6766,325 @@ three/build/three.module.js:
     plate: 'gold',
     text: '生日快乐', textColor: 'choco'
   };
+
+  /* ============================================================
+     扩充目录（2026-12-25）：市面上常见的水果/奶油/装饰尽量全。
+     新水果和新装饰都是参数化零件（类型+配色），和原有手绘款
+     一样一颗一颗自由摆放，绝不是整图套用。
+     ============================================================ */
+  var PIECE_DEFS = {};
+  function defPiece(id, name, kind, type, c1, c2, c3, size, cat) {
+    PIECE_DEFS[id] = { id:id, name:name, kind:kind, type:type, c1:c1, c2:c2, c3:c3, cat:cat || '其它' };
+    FRUIT_SIZE[id] = size || 22;
+    return PIECE_DEFS[id];
+  }
+  /* ---- 新水果：id,名字,kind,画法,主色,辅色,点缀,大小,分类 ---- */
+  [
+    ['watermelon','西瓜片','slice','wedge','#f2506a','#2e8a4e','#3a2a22',27,'瓜果'],
+    ['cantaloupe','蜜瓜','slice','slice','#ffb46a','#7ab648','#ffe3b8',26,'瓜果'],
+    ['hami','哈密瓜','slice','slice','#cfe8a8','#6da84e','#f4ffd9',26,'瓜果'],
+    ['melonBall','蜜瓜球','main','round','#b8e29a','#6da84e','#eaf7d0',20,'瓜果'],
+    ['carambola','杨桃','slice','starfruit','#f7dc6e','#d4ae14','#fff6c8',24,'热带'],
+    ['passionfruit','百香果','slice','half','#6e2a72','#f7b733','#3a2a22',24,'热带'],
+    ['lychee','荔枝','main','bumpy','#f28ca0','#c94a62','#fff0e0',21,'热带'],
+    ['longan','龙眼','main','round','#c99a63','#8a5f34','#f7e3c2',19,'热带'],
+    ['mangosteen','山竹','main','mangosteen','#5a2a52','#ffffff','#3f7a44',23,'热带'],
+    ['durian','榴莲肉','main','oval','#f7e3a0','#e3c268','#fff6d9',25,'热带'],
+    ['jackfruit','菠萝蜜','main','oval','#ffd76e','#e8a83a','#fff0b0',23,'热带'],
+    ['papaya','木瓜','slice','half','#ff9a4e','#5a3a22','#ffd9a0',25,'热带'],
+    ['guava','番石榴','slice','half','#a9d67e','#f78fb8','#fff0f4',24,'热带'],
+    ['coconutSlice','椰子片','main','flakes','#fffaf0','#e8d3b8','#ffffff',20,'热带'],
+    ['banana','香蕉','main','banana','#f7dc6e','#d4ae14','#8a6a2a',26,'热带'],
+    ['avocado','牛油果','slice','half','#3f7a44','#cfe8a8','#7a4a2c',25,'热带'],
+    ['pitayaWhite','白心火龙果','slice','wedge','#ff5a9e','#ffffff','#3a2a3a',25,'热带'],
+    ['pineappleFlower','菠萝花','slice','flowerfruit','#ffd76e','#e89a1e','#fff0b0',25,'热带'],
+    ['mangoFlower','芒果花','main','flowerfruit','#ffb43a','#f28c14','#ffe08a',25,'热带'],
+    ['persimmon','柿子','main','round','#f28c3a','#c95a14','#3f7a44',23,'秋冬'],
+    ['apricot','杏','main','round','#ffb46a','#e87c2e','#c94a2e',20,'核果'],
+    ['plum','李子','main','round','#7a3a72','#4a1e4e','#c9a8d9',20,'核果'],
+    ['whitePeach','水蜜桃','main','round','#ffd9c9','#f78fb8','#fff0e0',24,'核果'],
+    ['yellowPeach','黄桃','main','round','#ffcf6e','#f29a3a','#e05a4e',24,'核果'],
+    ['nectarine','油桃','main','round','#ff9a6a','#d94a4e','#ffd9a0',22,'核果'],
+    ['loquat','枇杷','main','oval','#ffb43a','#e07c0a','#3f7a44',20,'核果'],
+    ['jujube','冬枣','main','oval','#b83a2e','#7a1e14','#e8a83a',19,'秋冬'],
+    ['hawthorn','山楂','main','round','#d92f3e','#8c0e22','#3a2a22',18,'秋冬'],
+    ['yangmei','杨梅','berry','cluster','#a81c40','#6e0c28','#f2768e',20,'莓果'],
+    ['mulberry','桑葚','berry','clusterlong','#3a2452','#1e1230','#7a5a9e',20,'莓果'],
+    ['cranberry','蔓越莓','berry','round','#d92f4e','#8c0e2e','#ffb3c6',17,'莓果'],
+    ['gooseberry','醋栗','berry','round','#cfe08e','#94c04e','#5f9430',18,'莓果'],
+    ['whiteStrawberry','白草莓','main','strawberry','#fff0e8','#f7c4ae','#e8a83a',24,'莓果'],
+    ['cherries','车厘子','main','round','#8c0e2e','#570818','#ff8a9a',21,'莓果'],
+    ['redGrape','红提','main','oval','#c94a62','#8c2440','#f7b8c9',20,'葡萄'],
+    ['blackGrape','黑提','main','oval','#3a2452','#1e1230','#8d7ab8',20,'葡萄'],
+    ['muscat','阳光玫瑰','main','oval','#d9eeb0','#a9cf6e','#f4ffd9',20,'葡萄'],
+    ['kiwiGold','金果','slice','kiwi','#f7dc6e','#e8b83a','#fff6c8',24,'柑橘'],
+    ['tangerine','橘子','slice','slice','#ffb43a','#e07c0a','#ffe3b8',24,'柑橘'],
+    ['kumquat','金桔','main','oval','#ffb43a','#e07c0a','#3f7a44',18,'柑橘'],
+    ['lime','青柠','slice','slice','#b8e29a','#5f9430','#eaf7d0',22,'柑橘'],
+    ['bloodOrange','血橙','slice','slice','#d92f4e','#8c0e2e','#ffb3a0',25,'柑橘'],
+    ['pomelo','红柚瓣','slice','wedge','#f78fa0','#e8b83a','#ffd9e0',26,'柑橘'],
+    ['citrusWheel','柑橘轮','slice','slice','#ffd76e','#f29a3a','#fff0b0',24,'柑橘'],
+    ['pear','梨片','slice','pear','#f4eec9','#d9cf96','#8a6a2a',24,'常见'],
+    ['appleSlice','苹果片','slice','pear','#fff6ea','#d92f3e','#f7e3c2',24,'常见'],
+    ['strawberryFan','草莓扇','main','fan','#ee3d4e','#a8132a','#3f7a44',26,'莓果']
+  ].forEach(function (a) {
+    var d = defPiece(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8]);
+    FRUITS.push({ id:d.id, name:d.name, kind:d.kind, cat:d.cat });
+  });
+  FRUITS.forEach(function (f) { if (!f.cat) f.cat = { strawberry:'莓果', blueberry:'莓果', raspberry:'莓果', blackberry:'莓果',
+    cherry:'莓果', grape:'葡萄', greengrape:'葡萄', mango:'热带', kiwi:'柑橘', orange:'柑橘', grapefruit:'柑橘', lemon:'柑橘',
+    fig:'秋冬', pomegranate:'秋冬', peach:'核果', pineapple:'热带', dragonfruit:'热带', mint:'点缀' }[f.id] || '常见'; });
+  /* ---- 新装饰 ---- */
+  [
+    ['chocShard','巧克力片','choc','#4a2a16','#2a1509','#7a4e2a',24,'巧克力'],
+    ['chocCurl','巧克力卷','curl','#6e4526','#3a2010','#a9744c',20,'巧克力'],
+    ['chocBall','巧克力球','ball','#5c3720','#2a1509','#a9744c',20,'巧克力'],
+    ['chocHeart','巧克力爱心','heartshape','#6e2a3a','#3a1420','#c94a62',22,'巧克力'],
+    ['goldLeaf','金箔','flake','#f2d07e','#c99634','#fff0c0',20,'金银'],
+    ['silverLeaf','银箔','flake','#e8ecf4','#aab4c8','#ffffff',20,'金银'],
+    ['sugarBeads','彩色糖珠','beads','#ff8fab','#7fd8f2','#ffd98a',20,'糖果'],
+    ['candySprinkle','彩针糖','sprinkle','#ff8fab','#7fd8f2','#a9e6b0',20,'糖果'],
+    ['macaronBlue','蓝马卡龙','macaron','#a9d8f7','#6fb6e0','#ffffff',22,'甜点'],
+    ['macaronYellow','黄马卡龙','macaron','#ffe08a','#f2b556','#ffffff',22,'甜点'],
+    ['oreo','奥利奥','cookie','#3a2e2a','#1e1614','#fff6ea',23,'甜点'],
+    ['waferRoll','华夫卷','wafer','#e3b878','#b9834c','#7a4a2c',24,'甜点'],
+    ['marshmallow','棉花糖','mallow','#fff6fa','#f7b8d9','#ffffff',22,'糖果'],
+    ['lollipop','棒棒糖','lollipop','#f26a8c','#ffffff','#c9a06a',24,'糖果'],
+    ['roseWhite','白玫瑰','flower','#fff6ea','#e8d3b8','#3f7a44',23,'鲜花'],
+    ['roseChampagne','香槟玫瑰','flower','#f7d9b8','#e3a878','#3f7a44',23,'鲜花'],
+    ['peony','牡丹','flower','#f78fb8','#d94f8c','#3f7a44',25,'鲜花'],
+    ['tulip','郁金香','tulip','#f26a8c','#c23a5e','#3f7a44',23,'鲜花'],
+    ['sunflower','向日葵','sunflower','#ffd76e','#8a5a2c','#3f7a44',25,'鲜花'],
+    ['lavenderSprig','薰衣草','lavender','#a986d6','#6e4a9e','#3f7a44',22,'鲜花'],
+    ['babyBreath','满天星','breath','#ffffff','#d9e2f2','#6da84e',22,'鲜花'],
+    ['driedFlower','干花','flower','#d9a878','#a8743c','#8a7a4a',22,'鲜花'],
+    ['butterflyGold','金蝴蝶','butterfly','#ffd98a','#c99634','#8a5f18',23,'蝴蝶丝带'],
+    ['butterflyPurple','紫蝴蝶','butterfly','#c9aeee','#8a63c0','#4a2c6e',23,'蝴蝶丝带'],
+    ['ribbonRed','红丝带','bow','#e7546f','#c72c41','#8c1428',23,'蝴蝶丝带'],
+    ['ribbonBlue','蓝丝带','bow','#7fb2e0','#4a7ab8','#2c4a72',23,'蝴蝶丝带'],
+    ['goldPearl','金珍珠','ball','#f2d07e','#c99634','#fff0c0',18,'金银'],
+    ['coconutPile','椰蓉堆','flakes','#fffdf6','#e8dcc8','#ffffff',21,'坚果椰蓉'],
+    ['almondNut','杏仁','nut','#c99a63','#8a5f34','#eed3a6',19,'坚果椰蓉'],
+    ['walnut','核桃','nut','#a9744c','#6e4526','#d9b98e',21,'坚果椰蓉'],
+    ['pistachioNut','开心果','nut','#a9cf6e','#5c8434','#e8dcc8',19,'坚果椰蓉'],
+    ['hazelnut','榛子','nut','#8a5a2c','#5c3a18','#c08a4e',19,'坚果椰蓉'],
+    ['cashew','腰果','cashew','#f0dcbc','#c9a878','#fff6ea',20,'坚果椰蓉'],
+    ['pecan','碧根果','nut','#8a5f34','#5c3a18','#c99a63',20,'坚果椰蓉'],
+    ['crispyBall','脆脆珠','beads','#f2c14e','#c99634','#fff0c0',19,'糖果'],
+    ['jellyCube','果冻','jelly','#f78fb8','#d94f8c','#ffd9e9',21,'甜点'],
+    ['pudding','小布丁','pudding','#ffd76e','#e8a83a','#c95a14',23,'甜点'],
+    ['iceCream','冰淇淋球','scoop','#ffc2d6','#f293b4','#e3b878',24,'甜点'],
+    ['flagPick','小旗子','flag','#f26a8c','#ffffff','#c9a06a',23,'插牌摆件'],
+    ['balloonPick','气球插牌','balloon','#7fd8f2','#4a9ec4','#c9a06a',24,'插牌摆件'],
+    ['teddy','小熊摆件','animal','#c99a63','#8a5f34','#f0dcbc',24,'插牌摆件'],
+    ['bunny','小兔摆件','animal','#fff6fa','#f7b8d9','#e8d3b8',24,'插牌摆件'],
+    ['catFig','小猫摆件','animal','#f2e2cc','#d9b98e','#f78fb8',23,'插牌摆件'],
+    ['goldStar','金星星','starshape','#f2d07e','#c99634','#fff0c0',22,'金银'],
+    ['goldMoon','金月亮','moonshape','#f2d07e','#c99634','#fff0c0',22,'金银'],
+    ['goldHeart','金爱心','heartshape','#f2d07e','#c99634','#fff0c0',22,'金银'],
+    ['feather','羽毛','feather','#ffffff','#d9e2f2','#aab4c8',24,'插牌摆件'],
+    ['fanPick','小折扇','fan','#f7b8d9','#d9749c','#c99634',24,'插牌摆件'],
+    ['umbrellaPick','小伞','umbrella','#f26a8c','#ffffff','#8a5f34',24,'插牌摆件'],
+    ['snowflake','雪花','snow','#eaf7ff','#a9d8f7','#ffffff',22,'插牌摆件'],
+    ['rainbowPick','彩虹插牌','rainbow','#f26a8c','#ffd76e','#7fd8f2',25,'插牌摆件'],
+    ['cloudPick','云朵插牌','cloud','#ffffff','#d9e2f2','#ffd98a',23,'插牌摆件'],
+    ['diamondGem','钻石','gem','#bfe8f7','#5aa8d4','#ffffff',21,'宝石'],
+    ['rubyGem','红宝石','gem','#e62e5e','#8c0e2e','#ffb3c6',21,'宝石'],
+    ['emeraldGem','祖母绿','gem','#2fa86a','#14663c','#a9e6c8',21,'宝石'],
+    ['sapphireGem','蓝宝石','gem','#3a6ad4','#1e3a8c','#a9c8f7',21,'宝石']
+  ].forEach(function (a) {
+    var d = defPiece(a[0], a[1], 'decor', a[2], a[3], a[4], a[5], a[6], a[7]);
+    EXTRAS.push({ id:d.id, name:d.name, cat:d.cat });
+  });
+  EXTRAS.forEach(function (d) { if (!d.cat) d.cat = '经典'; });
+  DECORS = FRUITS.concat(EXTRAS);
+  /* ---- 胚口味 / 奶油色 / 抹面 / 裱花 / 淋面 / 蜡烛 / 底盘 / 字色 ---- */
+  [['chiffon','原味戚风','#e8cfa6'],['chocolate','巧克力胚','#5c3720'],['matchaSponge','抹茶胚','#8fb98e'],
+   ['redVelvet','红丝绒','#c94a5e'],['coffee','咖啡胚','#7a5230'],['lemonSponge','柠檬胚','#f2dc96'],
+   ['coconutSponge','椰子胚','#f7ecd8'],['taroSponge','芋泥胚','#c9aeee'],['sesame','黑芝麻','#5a5248'],
+   ['carrot','胡萝卜胚','#e89a5e'],['vanilla','香草胚','#f2e2c2'],['strawSponge','草莓胚','#f7b8c9'],
+   ['mangoSponge','芒果胚','#ffcf7a'],['durianSponge','榴莲胚','#f2e3a0'],['cheeseSponge','芝士胚','#f7dc96'],
+   ['brownie','布朗尼','#4a2c18'],['blueberrySponge','蓝莓胚','#8d9cc8'],['roseSponge','玫瑰胚','#f2a9be'],
+   ['osmanthus','桂花胚','#f7d98a'],['blackTeaSponge','伯爵红茶','#c9a878'],['pandan','斑斓胚','#7ab648'],
+   ['honey','蜂蜜胚','#e8b85e'],['yogurt','酸奶胚','#fff6ea'],['charcoal','竹炭胚','#3a3a42']
+  ].forEach(function (a) {
+    FLAVORS.push({ id:a[0], name:a[1], dark:a[2], base:a[2], light:a[2], hi:'#fff8ec', dot:a[2] });
+    FILLINGS[a[0]] = { sponge:a[2], crumb:a[2], jam:'#e0445f', jamHi:'#f7839a' };
+  });
+  [['creamIvory','象牙白','#fffaf0'],['creamBlush','腮红粉','#ffd9e4'],['creamCoral','珊瑚橘','#ffb3a0'],
+   ['creamApricot','杏子黄','#ffd9a8'],['creamButter','黄油黄','#ffe9a8'],['creamPistachio','开心果','#cfe3a8'],
+   ['creamSage','鼠尾草绿','#b8d4b8'],['creamTeal','孔雀绿','#7fc9c0'],['creamMintBlue','薄荷蓝','#a8e6e0'],
+   ['creamBabyBlue','婴儿蓝','#b8dcf7'],['creamDenim','牛仔蓝','#7a9ec9'],['creamNavy','藏青','#3a4a7a'],
+   ['creamLilac','丁香紫','#d9c2f2'],['creamPlum','梅子紫','#9e6ab8'],['creamWine','酒红','#a83a52'],
+   ['creamBrick','砖红','#c95a4e'],['creamTerracotta','陶土','#d98a6a'],['creamSand','沙色','#e8d5b8'],
+   ['creamMocha','摩卡','#a9825e'],['creamCocoaDark','深可可','#4a2c18'],['creamBlack','高级黑','#3a3644'],
+   ['creamGrey','雾灰','#c9ccd4'],['creamSilver','银灰','#e2e6ee'],['creamGold','香槟金','#f2dcb0'],
+   ['creamRoseGold','玫瑰金','#f2c4b8'],['creamPeachPink','桃粉','#ffc9c9'],['creamWatermelon','西瓜红','#f78fa0'],
+   ['creamTangerine','橘子汽水','#ffb46a'],['creamLemonade','柠檬水','#fff3b0'],['creamMatchaLatte','抹茶拿铁','#c9dcb0'],
+   ['creamTaroMilk','芋泥奶','#e2d4f7'],['creamBlueberryMilk','蓝莓奶','#c2c8ec'],['creamStrawMilk','草莓奶','#ffd9e4'],
+   ['creamMangoMilk','芒果奶','#ffe3a8'],['creamCoconut','椰奶白','#fffdf6'],['creamCustom','自定义色','#ffb3d1']
+  ].forEach(function (a) { CREAMS.push({ id:a[0], name:a[1], c:a[2], shade:a[2], hi:'#ffffff' }); });
+  [['semiNaked','半裸抹面'],['mirrorGlaze','镜面淋面'],['ruffled','拉毛抹面'],['waveFinish','波浪抹面'],
+   ['spatula','刮刀纹'],['twoTone','双色拼抹'],['marble','大理石纹'],['watercolor','水彩晕染'],
+   ['velvet','丝绒喷砂'],['pearlFinish','珍珠光泽'],['goldDust','金粉抹面'],['ombrePink','粉色渐变']
+  ].forEach(function (a) { FINISHES.push({ id:a[0], name:a[1] }); });
+  [['starTip','星形裱花'],['skirt','裙边裱花'],['pearlEdge','珍珠边'],['rope','绳纹边'],['leafTip','叶子裱花'],
+   ['grid','网格裱花'],['dots','波点裱花'],['heartTip','爱心裱花'],['flowerTip','小花裱花'],['basket','编篮纹'],
+   ['ruffle','荷叶边'],['zigzag','锯齿边'],['crownTip','皇冠边'],['miniRose','迷你玫瑰']
+  ].forEach(function (a) { PIPINGS.push({ id:a[0], name:a[1] }); });
+  [['mangoDrip','芒果淋面','#ffb43a'],['lemonDrip','柠檬淋面','#f7dc6e'],['orangeDrip','橙子淋面','#f99a26'],
+   ['grapeDrip','葡萄淋面','#74519e'],['taroDrip','芋泥淋面','#a986d6'],['coffeeDrip','咖啡淋面','#7a5230'],
+   ['milkTeaDrip','奶茶淋面','#c99a63'],['pistachioDrip','开心果淋面','#93b264'],['roseDrip','玫瑰淋面','#d66a8c'],
+   ['cherryDrip','樱桃淋面','#c72c41'],['peachDrip','蜜桃淋面','#f2a488'],['coconutDrip','椰奶淋面','#fff6ea'],
+   ['blackSesameDrip','黑芝麻淋面','#4a4238'],['goldDrip','金色淋面','#e8c268'],['silverDrip','银色淋面','#c9d2e0'],
+   ['galaxyDrip','星空淋面','#3d4096'],['mintDrip','薄荷淋面','#7fc9a8'],['yogurtDrip','酸奶淋面','#fffaf0']
+  ].forEach(function (a) { DRIPS_COL.push({ id:a[0], name:a[1], c:a[2], dark:a[2], hi:'#ffffff' }); });
+  ARRANGES.push({ id:'scatter', name:'散落' }, { id:'heartArrange', name:'爱心摆法' },
+    { id:'stack', name:'堆叠小山' }, { id:'crescent', name:'月牙摆法' });
+  [['numberCandle','数字蜡烛','#f2c14e','#fff0c0'],['letterCandle','字母蜡烛','#ff8fbe','#ffd9e9'],
+   ['spiralCandle','螺旋蜡烛','#7fd8f2','#ffffff'],['heartCandle','爱心蜡烛','#f26a8c','#ffd9e9'],
+   ['starCandle','星星蜡烛','#ffd76e','#fff6d9'],['sparklerCandle','烟花蜡烛','#c9a06a','#ffd98a'],
+   ['silverCandle','银色细烛','#c9d2e0','#ffffff'],['roseGoldCandle','玫瑰金烛','#e8a898','#ffe3d9'],
+   ['blackCandle','黑色细烛','#3a3644','#6a6478'],['whiteCandle','纯白细烛','#fffaf0','#ffffff'],
+   ['redCandle','红色细烛','#d92f3e','#ffb3c6'],['blueCandle','蓝色细烛','#5a9ed4','#d9f0fc'],
+   ['greenCandle','绿色细烛','#5da86a','#d9f2dc'],['purpleCandle','紫色细烛','#a986d6','#e6d7fa'],
+   ['orangeCandle','橙色细烛','#f29a3a','#ffe3b8'],['dotCandle','波点蜡烛','#ff8fab','#ffffff'],
+   ['crownCandle','皇冠蜡烛','#f2c14e','#fff0c0'],['flowerCandle','花朵蜡烛','#f7b8d9','#fff0f4'],
+   ['bearCandle','小熊蜡烛','#c99a63','#f0dcbc'],['rainbow2','彩虹螺旋','#ff8fab','#7fd8f2']
+  ].forEach(function (a) { CANDLE_STYLES.push({ id:a[0], name:a[1], a:a[2], b:a[3] }); });
+  [['plateWhite','纯白瓷盘'],['platePink','粉色盘'],['plateBlue','蓝色盘'],['plateGreen','绿色盘'],
+   ['platePurple','紫色盘'],['plateRed','红色盘'],['plateSilver','银色盘'],['plateRoseGold','玫瑰金盘'],
+   ['plateMarble','大理石盘'],['plateBamboo','竹编盘'],['plateRattan','藤编盘'],['plateAcrylic','透明亚克力'],
+   ['boxBlue','蓝色蛋糕盒'],['boxWhite','白色蛋糕盒'],['boxKraft','牛皮纸盒'],['boxClear','透明蛋糕盒']
+  ].forEach(function (a) { PLATES.push({ id:a[0], name:a[1] }); });
+  [['textBlack','墨黑','#2c2638'],['textWhite','奶白','#fffaf0'],['textSilver','银灰','#8a94a8'],
+   ['textRoseGold','玫瑰金','#c97a6a'],['textBlue','海蓝','#2c6a9e'],['textPurple','葡萄紫','#5a3a8c'],
+   ['textOrange','活力橙','#d96a14'],['textTeal','孔雀绿','#147a72'],['textWine','酒红','#8c1428'],
+   ['textBrown','可可棕','#5f3a22'],['textMint','薄荷绿','#2e8a62'],['textSky','天蓝','#3a86bd'],
+   ['textLavender','薰衣草','#7a63b8'],['textCoral','珊瑚','#e05a4e']
+  ].forEach(function (a) { TEXT_COLORS.push({ id:a[0], name:a[1], c:a[2] }); });
+  var FILLING_TYPES = [
+    ['creamFill','奶油夹心','#fff6ea'],['jamFill','果酱夹心','#e0445f'],['puddingFill','布丁夹心','#ffd76e'],
+    ['mousseFill','慕斯夹心','#f7b8d9'],['taroFill','芋泥夹心','#a986d6'],['mochiFill','麻薯夹心','#fffaf0'],
+    ['oreoFill','奥利奥碎','#3a2e2a'],['nutFill','坚果碎','#c99a63'],['fruitFill','水果丁','#f78fb8'],
+    ['ganacheFill','巧克力甘纳许','#4a2a16'],['caramelFill','焦糖夹心','#d98a26'],['coconutFill','椰果夹心','#ffffff'],
+    ['pearlFill','珍珠夹心','#6e4526'],['cheeseFill','芝士夹心','#f7dc96'],['matchaFill','抹茶夹心','#74ab82'],
+    ['mangoFill','芒果夹心','#ffb43a'],['strawFill','草莓夹心','#f26a8c'],['blueberryFill','蓝莓夹心','#5a6ab8'],
+    ['coffeeFill','咖啡夹心','#7a5230'],['roseFill','玫瑰夹心','#d66a8c']
+  ];
+  var CREAM_TYPES = [
+    ['animalCream','动物奶油'],['plantCream','植物奶油'],['buttercream','黄油霜'],['creamCheese','奶酪霜'],
+    ['mousseCream','慕斯面'],['mirrorCream','镜面淋面'],['yogurtCream','酸奶奶油'],['coconutCream','椰子奶油'],
+    ['ganacheCream','甘纳许面'],['fondant','翻糖面']
+  ];
+  var TEXT_FONTS = [
+    ['kaiti','楷体','STKaiti,KaiTi,serif'],['songti','宋体','STSong,Songti SC,serif'],
+    ['heiti','黑体','PingFang SC,Microsoft YaHei,sans-serif'],['yuanti','圆体','Yuanti SC,PingFang SC,sans-serif'],
+    ['hand','手写感','STXingkai,KaiTi,serif'],['serifEn','优雅衬线','Georgia,STSong,serif']
+  ];
+  /* 通用零件绘制：按类型+配色画，带高光和细节，不是色块 */
+  function genericPieceInner(d, s, uid, v) {
+    if (!d) return '';
+    var t = d.type, c1 = d.c1, c2 = d.c2, c3 = d.c3, i, a, out = '';
+    function stem() { return '<path d="M0 ' + f1(-s*.82) + 'Q' + f1(s*.14) + ' ' + f1(-s*1.18) + ' ' + f1(s*.4) + ' ' + f1(-s*1.3) + '" fill="none" stroke="#4e6a34" stroke-width="' + f1(s*.1) + '" stroke-linecap="round"/>' + drawLeaf(s*.42, -s*1.08, s*.46, 58, uid); }
+    if (t === 'round' || t === 'ball') return stem() + CI(0,0,s,c1) + EL(s*.28,s*.34,s*.58,s*.66,c2,' opacity=".45"') + gloss(uid,-s*.4,-s*.46,s*.34,s*.2,-32,.95) + CI(-s*.44,-s*.5,s*.09,'#ffffff');
+    if (t === 'oval') return stem() + '<g transform="scale(.88 1.08)">' + CI(0,0,s,c1) + EL(s*.3,s*.36,s*.55,s*.62,c2,' opacity=".45"') + '</g>' + gloss(uid,-s*.38,-s*.5,s*.3,s*.18,-32,.95) + CI(-s*.42,-s*.54,s*.08,'#ffffff');
+    if (t === 'bumpy') { out = CI(0,0,s,c2); for (i=0;i<26;i++){ a=i/26*Math.PI*2; out += CI(Math.cos(a)*s*.82, Math.sin(a)*s*.82, s*.24, c1); } for (i=0;i<14;i++){ a=i/14*Math.PI*2+.4; out += CI(Math.cos(a)*s*.45, Math.sin(a)*s*.45, s*.22, c1); } return out + CI(0,0,s*.3,c1) + gloss(uid,-s*.42,-s*.5,s*.34,s*.2,-32,.8); }
+    if (t === 'slice' || t === 'kiwi') {
+      out = CI(0,0,s,c2) + CI(0,0,s*.9,'#fff6ea') + CI(0,0,s*.84,c1);
+      for (i=0;i<9;i++){ a=i/9*Math.PI*2; out += '<path d="M0 0L' + f1(Math.cos(a)*s*.82) + ' ' + f1(Math.sin(a)*s*.82) + '" stroke="#fff6ea" stroke-width="' + f1(s*.07) + '" opacity=".8"/>'; }
+      if (t==='kiwi') for (i=0;i<22;i++){ a=i/22*Math.PI*2; out += EL(Math.cos(a)*s*.52, Math.sin(a)*s*.52, s*.05, s*.1, '#3a2a22', ' transform="rotate(' + f1(a*180/Math.PI) + ' ' + f1(Math.cos(a)*s*.52) + ' ' + f1(Math.sin(a)*s*.52) + ')"'); }
+      return out + CI(0,0,s*.16,c3) + gloss(uid,-s*.42,-s*.52,s*.4,s*.2,-32,.65);
+    }
+    if (t === 'wedge') {
+      out = PT('M' + f1(-s) + ' ' + f1(-s*.55) + 'A' + f1(s*1.15) + ' ' + f1(s*1.15) + ' 0 0 0 ' + f1(s) + ' ' + f1(-s*.55) + 'L0 ' + f1(s*.95) + 'Z', c2) +
+        PT('M' + f1(-s*.86) + ' ' + f1(-s*.5) + 'A' + f1(s) + ' ' + f1(s) + ' 0 0 0 ' + f1(s*.86) + ' ' + f1(-s*.5) + 'L0 ' + f1(s*.78) + 'Z', c1);
+      for (i=0;i<8;i++) out += EL(-s*.55+i*s*.16, -s*.28+Math.abs(i-3.5)*s*.14, s*.05, s*.09, c3);
+      return out + gloss(uid,-s*.4,-s*.42,s*.36,s*.16,-24,.6);
+    }
+    if (t === 'half') return '<g transform="scale(.9 1.08)">' + CI(0,0,s,c1) + CI(0,0,s*.8,c2) + CI(0,0,s*.62,c3) + '</g>' +
+      EL(0,s*.08,s*.3,s*.38,c2) + gloss(uid,-s*.42,-s*.52,s*.34,s*.2,-32,.8);
+    if (t === 'mangosteen') return CI(0,s*.12,s*.92,c1) + EL(0,s*.12,s*.62,s*.72,c2) +
+      drawLeaf(-s*.34,-s*.78,s*.42,-52,uid) + drawLeaf(0,-s*.9,s*.46,0,uid) + drawLeaf(s*.34,-s*.78,s*.42,52,uid) + gloss(uid,-s*.42,-s*.3,s*.3,s*.18,-32,.7);
+    if (t === 'cluster' || t === 'clusterlong') {
+      var rows = t==='clusterlong' ? 6 : 5;
+      for (i=0;i<rows;i++){ var yy=-s*.8+i*s*.34, ww=s*(.62-Math.abs(i-(rows-1)/2)*.1);
+        out += CI(-ww*.55,yy,s*.3,c1) + CI(ww*.55,yy,s*.3,c1) + CI(0,yy+s*.14,s*.32,c1) +
+          CI(-ww*.55-s*.1,yy-s*.12,s*.07,'#ffffff') + CI(-s*.1,yy+s*.02,s*.07,'#ffffff'); }
+      return stem() + out;
+    }
+    if (t === 'strawberry') return fruitStrawberry(s, uid, 0).replace(/url\(#[^)]+-straw\)/g, c1);
+    if (t === 'fan') { for (i=-2;i<=2;i++) out += '<g transform="rotate(' + (i*17) + ' 0 ' + f1(s*.8) + ')">' + fruitStrawberry(s*.72, uid, i%2?1:0) + '</g>'; return out; }
+    if (t === 'banana') return PT('M' + f1(-s*.95) + ' ' + f1(-s*.72) + 'C' + f1(-s*.7) + ' ' + f1(s*.55) + ' ' + f1(s*.25) + ' ' + f1(s*1.02) + ' ' + f1(s*1.02) + ' ' + f1(s*.62) +
+      'C' + f1(s*.3) + ' ' + f1(s*.72) + ' ' + f1(-s*.28) + ' ' + f1(s*.28) + ' ' + f1(-s*.52) + ' ' + f1(-s*.86) + 'Z', c1) +
+      '<path d="M' + f1(-s*.72) + ' ' + f1(-s*.6) + 'C' + f1(-s*.45) + ' ' + f1(s*.4) + ' ' + f1(s*.3) + ' ' + f1(s*.8) + ' ' + f1(s*.82) + ' ' + f1(s*.6) + '" fill="none" stroke="' + c2 + '" stroke-width="' + f1(s*.09) + '" opacity=".7"/>' + CI(-s*.62,-s*.88,s*.13,c3);
+    if (t === 'pear') return stem() + PT('M0 ' + f1(-s*.95) + 'C' + f1(s*.55) + ' ' + f1(-s*.7) + ' ' + f1(s*.95) + ' ' + f1(-s*.05) + ' ' + f1(s*.88) + ' ' + f1(s*.5) +
+      'C' + f1(s*.8) + ' ' + f1(s*1.02) + ' ' + f1(-s*.8) + ' ' + f1(s*1.02) + ' ' + f1(-s*.88) + ' ' + f1(s*.5) +
+      'C' + f1(-s*.95) + ' ' + f1(-s*.05) + ' ' + f1(-s*.55) + ' ' + f1(-s*.7) + ' 0 ' + f1(-s*.95) + 'Z', c1) +
+      EL(s*.3,s*.4,s*.45,s*.55,c2,' opacity=".4"') + gloss(uid,-s*.42,-s*.4,s*.3,s*.44,-20,.8);
+    if (t === 'starfruit') { var pts=''; for(i=0;i<10;i++){ a=-Math.PI/2+i*Math.PI/5; var rr=i%2?s*.48:s; pts+=(i?'L':'M')+f1(Math.cos(a)*rr)+' '+f1(Math.sin(a)*rr);} return PT(pts+'Z',c1)+PT(pts+'Z','none',' stroke="'+c2+'" stroke-width="'+f1(s*.08)+'"')+CI(0,0,s*.18,c3)+gloss(uid,-s*.36,-s*.44,s*.34,s*.18,-32,.8); }
+    if (t === 'flakes') { for(i=0;i<16;i++){ a=i*2.4; out += EL(Math.cos(a)*s*.55, Math.sin(a)*s*.5, s*.42, s*.16, i%3?c1:c3, ' transform="rotate(' + (i*37%160-80) + ' ' + f1(Math.cos(a)*s*.55) + ' ' + f1(Math.sin(a)*s*.5) + ')"'); } return out; }
+    if (t === 'flowerfruit' || t === 'flower' || t === 'sunflower') {
+      for(i=0;i<8;i++){ a=i/8*Math.PI*2; out += EL(Math.cos(a)*s*.58, Math.sin(a)*s*.58, s*.5, s*.3, c1, ' transform="rotate(' + f1(a*180/Math.PI) + ' ' + f1(Math.cos(a)*s*.58) + ' ' + f1(Math.sin(a)*s*.58) + ')"'); }
+      return drawLeaf(s*.62,s*.72,s*.5,55,uid) + out + CI(0,0,s*.42,c2) + CI(-s*.12,-s*.14,s*.1,'#ffffff') ;
+    }
+    if (t === 'tulip') return '<path d="M0 ' + f1(s*.2) + 'L0 ' + f1(s*1.05) + '" stroke="#3f7a44" stroke-width="' + f1(s*.12) + '" stroke-linecap="round"/>' + drawLeaf(-s*.42,s*.72,s*.55,-48,uid) +
+      PT('M' + f1(-s*.62) + ' ' + f1(-s*.72) + 'L' + f1(-s*.3) + ' ' + f1(-s*.34) + 'L0 ' + f1(-s*.82) + 'L' + f1(s*.3) + ' ' + f1(-s*.34) + 'L' + f1(s*.62) + ' ' + f1(-s*.72) +
+      'C' + f1(s*.72) + ' ' + f1(s*.18) + ' ' + f1(s*.4) + ' ' + f1(s*.62) + ' 0 ' + f1(s*.62) + 'C' + f1(-s*.4) + ' ' + f1(s*.62) + ' ' + f1(-s*.72) + ' ' + f1(s*.18) + ' ' + f1(-s*.62) + ' ' + f1(-s*.72) + 'Z', c1) + gloss(uid,-s*.3,-s*.3,s*.24,s*.42,-16,.7);
+    if (t === 'lavender' || t === 'breath') { out = '<path d="M0 ' + f1(s*1.05) + 'L0 ' + f1(-s*.2) + '" stroke="#3f7a44" stroke-width="' + f1(s*.09) + '"/>'; for(i=0;i<14;i++){ a=i*2.7; out += CI(Math.cos(a)*s*.34, -s*.85+i*s*.11, s*.2, i%2?c1:c2); } return out; }
+    if (t === 'butterfly') return drawButterfly(0,0,s*.92,c1,c2,uid,0);
+    if (t === 'bow') return '<g transform="translate(0 ' + f1(-s*.28) + ')">' + drawBow(0,0,s*.86, d.id==='ribbonBlue'?'white':'pink', uid, 0) + '</g>' +
+      EL(-s*.52,-s*.3,s*.42,s*.3,c1,' transform="rotate(-24 ' + f1(-s*.52) + ' ' + f1(-s*.3) + ')"') + EL(s*.52,-s*.3,s*.42,s*.3,c1,' transform="rotate(24 ' + f1(s*.52) + ' ' + f1(-s*.3) + ')"') + CI(0,-s*.28,s*.24,c2);
+    if (t === 'choc') { out = '<rect x="' + f1(-s*.82) + '" y="' + f1(-s*.62) + '" width="' + f1(s*1.64) + '" height="' + f1(s*1.24) + '" rx="' + f1(s*.18) + '" fill="' + c1 + '"/>'; for(i=0;i<3;i++) for(var j=0;j<2;j++) out += '<rect x="' + f1(-s*.68+i*s*.5) + '" y="' + f1(-s*.46+j*s*.56) + '" width="' + f1(s*.4) + '" height="' + f1(s*.44) + '" rx="' + f1(s*.1) + '" fill="' + c3 + '" opacity=".55"/>'; return out + gloss(uid,-s*.4,-s*.4,s*.5,s*.18,-24,.5); }
+    if (t === 'curl') { for(i=0;i<5;i++) out += '<path d="M' + f1(-s*.8+i*s*.36) + ' ' + f1(s*.55) + 'Q' + f1(-s*.55+i*s*.36) + ' ' + f1(-s*.75) + ' ' + f1(-s*.2+i*s*.36) + ' ' + f1(s*.45) + '" fill="none" stroke="' + (i%2?c1:c3) + '" stroke-width="' + f1(s*.17) + '" stroke-linecap="round"/>'; return out; }
+    if (t === 'heartshape') return PT(heartPath(0,0,s*.92),c1) + gloss(uid,-s*.38,-s*.42,s*.3,s*.18,-32,.9);
+    if (t === 'starshape') return PT(starPath(0,0,s),c1) + PT(starPath(0,0,s*.68),c3,' opacity=".8"');
+    if (t === 'moonshape') return PT('M' + f1(s*.55) + ' ' + f1(-s*.82) + 'A' + f1(s) + ' ' + f1(s) + ' 0 1 0 ' + f1(s*.55) + ' ' + f1(s*.82) + 'A' + f1(s*.78) + ' ' + f1(s*.78) + ' 0 1 1 ' + f1(s*.55) + ' ' + f1(-s*.82) + 'Z', c1) + PT(sparklePath(s*.55,-s*.45,s*.3),c3);
+    if (t === 'flake') { for(i=0;i<7;i++){ a=i*1.7; out += PT('M' + f1(Math.cos(a)*s*.6) + ' ' + f1(Math.sin(a)*s*.55) + 'l' + f1(s*.55) + ' ' + f1(-s*.18) + 'l' + f1(-s*.12) + ' ' + f1(s*.42) + 'l' + f1(-s*.5) + ' ' + f1(s*.1) + 'Z', i%2?c1:c3, ' opacity=".92"'); } return out; }
+    if (t === 'beads') { var cols=[c1,c2,c3,'#a9e6b0','#c9aeee']; for(i=0;i<18;i++){ a=i*2.4; out += CI(Math.cos(a)*s*.62, Math.sin(a)*s*.58, s*.2, cols[i%5]) + CI(Math.cos(a)*s*.62-s*.06, Math.sin(a)*s*.58-s*.07, s*.05, '#ffffff'); } return out; }
+    if (t === 'sprinkle') { var cols2=[c1,c2,c3,'#ffd98a','#c9aeee']; for(i=0;i<20;i++){ a=i*2.3; out += '<rect x="' + f1(Math.cos(a)*s*.68-s*.2) + '" y="' + f1(Math.sin(a)*s*.62-s*.06) + '" width="' + f1(s*.42) + '" height="' + f1(s*.13) + '" rx="' + f1(s*.06) + '" fill="' + cols2[i%5] + '" transform="rotate(' + (i*47%160-80) + ' ' + f1(Math.cos(a)*s*.68) + ' ' + f1(Math.sin(a)*s*.62) + ')"/>'; } return out; }
+    if (t === 'macaron') return EL(0,-s*.34,s*.92,s*.52,c1) + '<rect x="' + f1(-s*.88) + '" y="' + f1(-s*.14) + '" width="' + f1(s*1.76) + '" height="' + f1(s*.3) + '" rx="' + f1(s*.14) + '" fill="' + c3 + '"/>' + EL(0,s*.42,s*.92,s*.52,c2) + gloss(uid,-s*.42,-s*.58,s*.4,s*.16,-24,.8);
+    if (t === 'cookie') { out = CI(0,0,s,c1); for(i=0;i<9;i++){ a=i*2.5; out += CI(Math.cos(a)*s*.58, Math.sin(a)*s*.58, s*.13, c3); } return out + CI(0,0,s*.34,c3); }
+    if (t === 'wafer') return '<g transform="rotate(24)"><rect x="' + f1(-s*.34) + '" y="' + f1(-s) + '" width="' + f1(s*.68) + '" height="' + f1(s*2) + '" rx="' + f1(s*.3) + '" fill="' + c1 + '"/>' +
+      [ -.62,-.2,.22,.64].map(function(f){ return '<path d="M' + f1(-s*.34) + ' ' + f1(s*f) + 'L' + f1(s*.34) + ' ' + f1(s*f+s*.3) + '" stroke="' + c3 + '" stroke-width="' + f1(s*.16) + '"/>'; }).join('') + EL(0,-s,s*.34,s*.16,c2) + '</g>';
+    if (t === 'mallow') return '<rect x="' + f1(-s*.72) + '" y="' + f1(-s*.82) + '" width="' + f1(s*1.44) + '" height="' + f1(s*1.64) + '" rx="' + f1(s*.52) + '" fill="' + c1 + '"/>' + EL(0,-s*.82,s*.72,s*.3,c3) + gloss(uid,-s*.4,-s*.42,s*.3,s*.5,-18,.8);
+    if (t === 'lollipop') return '<path d="M0 ' + f1(s*.28) + 'L0 ' + f1(s*1.08) + '" stroke="' + c3 + '" stroke-width="' + f1(s*.13) + '" stroke-linecap="round"/>' + CI(0,-s*.3,s*.72,c1) +
+      '<path d="M0 ' + f1(-s*.3) + 'm' + f1(-s*.45) + ' 0a' + f1(s*.45) + ' ' + f1(s*.45) + ' 0 1 1 ' + f1(s*.9) + ' 0a' + f1(s*.3) + ' ' + f1(s*.3) + ' 0 1 0 ' + f1(-s*.6) + ' 0" fill="none" stroke="' + c2 + '" stroke-width="' + f1(s*.16) + '"/>';
+    if (t === 'nut' || t === 'cashew') return '<g transform="rotate(-18)">' + EL(0,0,s*.68,s*.95,c1) + EL(s*.2,s*.2,s*.42,s*.68,c2,' opacity=".5"') +
+      '<path d="M0 ' + f1(-s*.82) + 'Q' + f1(s*.3) + ' 0 0 ' + f1(s*.82) + '" fill="none" stroke="' + c2 + '" stroke-width="' + f1(s*.09) + '" opacity=".7"/></g>' + gloss(uid,-s*.34,-s*.5,s*.26,s*.4,-20,.7);
+    if (t === 'jelly') return '<rect x="' + f1(-s*.78) + '" y="' + f1(-s*.68) + '" width="' + f1(s*1.56) + '" height="' + f1(s*1.36) + '" rx="' + f1(s*.3) + '" fill="' + c1 + '" opacity=".88"/>' + gloss(uid,-s*.4,-s*.42,s*.42,s*.2,-28,.9) + CI(s*.34,s*.3,s*.14,c3);
+    if (t === 'pudding') return PT('M' + f1(-s*.82) + ' ' + f1(s*.72) + 'L' + f1(-s*.58) + ' ' + f1(-s*.42) + 'L' + f1(s*.58) + ' ' + f1(-s*.42) + 'L' + f1(s*.82) + ' ' + f1(s*.72) + 'Z', c1) + EL(0,-s*.42,s*.58,s*.24,c3) + drawFruit('cherry',0,-s*.72,s*.34,0,uid,0);
+    if (t === 'scoop') return PT('M' + f1(-s*.62) + ' ' + f1(s*.18) + 'L0 ' + f1(s*1.08) + 'L' + f1(s*.62) + ' ' + f1(s*.18) + 'Z', c3) + CI(0,-s*.28,s*.78,c1) + CI(-s*.5,s*.18,s*.34,c1) + CI(s*.5,s*.18,s*.34,c1) + gloss(uid,-s*.38,-s*.66,s*.36,s*.2,-30,.85);
+    if (t === 'flag') return '<path d="M' + f1(-s*.55) + ' ' + f1(s*1.05) + 'L' + f1(-s*.55) + ' ' + f1(-s*.9) + '" stroke="' + c3 + '" stroke-width="' + f1(s*.11) + '" stroke-linecap="round"/>' +
+      PT('M' + f1(-s*.55) + ' ' + f1(-s*.9) + 'L' + f1(s*.82) + ' ' + f1(-s*.58) + 'L' + f1(-s*.55) + ' ' + f1(-s*.22) + 'Z', c1) + PT(heartPath(s*.02,-s*.56,s*.2),c2);
+    if (t === 'balloon') return '<path d="M0 ' + f1(s*.42) + 'Q' + f1(s*.3) + ' ' + f1(s*.78) + ' 0 ' + f1(s*1.08) + '" fill="none" stroke="' + c3 + '" stroke-width="' + f1(s*.07) + '"/>' +
+      EL(0,-s*.32,s*.72,s*.86,c1) + gloss(uid,-s*.34,-s*.72,s*.26,s*.4,-24,.9) + PT('M' + f1(-s*.14) + ' ' + f1(s*.5) + 'L' + f1(s*.14) + ' ' + f1(s*.5) + 'L0 ' + f1(s*.68) + 'Z', c2);
+    if (t === 'animal') return CI(-s*.58,-s*.62,s*.34,c1) + CI(s*.58,-s*.62,s*.34,c1) + CI(-s*.58,-s*.62,s*.17,c3) + CI(s*.58,-s*.62,s*.17,c3) +
+      CI(0,-s*.08,s*.82,c1) + EL(0,s*.28,s*.48,s*.36,c3) + CI(-s*.32,-s*.22,s*.09,'#2c2638') + CI(s*.32,-s*.22,s*.09,'#2c2638') +
+      EL(0,s*.14,s*.14,s*.1,c2) + '<path d="M0 ' + f1(s*.24) + 'Q' + f1(-s*.18) + ' ' + f1(s*.42) + ' ' + f1(-s*.34) + ' ' + f1(s*.34) + 'M0 ' + f1(s*.24) + 'Q' + f1(s*.18) + ' ' + f1(s*.42) + ' ' + f1(s*.34) + ' ' + f1(s*.34) + '" fill="none" stroke="#2c2638" stroke-width="' + f1(s*.06) + '" stroke-linecap="round"/>';
+    if (t === 'feather') return PT('M0 ' + f1(s*1.05) + 'C' + f1(-s*.85) + ' ' + f1(s*.2) + ' ' + f1(-s*.55) + ' ' + f1(-s*.85) + ' ' + f1(s*.35) + ' ' + f1(-s*1.05) +
+      'C' + f1(s*.85) + ' ' + f1(-s*.2) + ' ' + f1(s*.55) + ' ' + f1(s*.55) + ' 0 ' + f1(s*1.05) + 'Z', c1) +
+      '<path d="M0 ' + f1(s*1.05) + 'Q' + f1(s*.18) + ' 0 ' + f1(s*.32) + ' ' + f1(-s*.98) + '" fill="none" stroke="' + c2 + '" stroke-width="' + f1(s*.08) + '"/>';
+    if (t === 'fan') { for(i=0;i<7;i++){ a=-Math.PI/2+(i-3)*.32; out += PT('M0 ' + f1(s*.72) + 'L' + f1(Math.cos(a)*s) + ' ' + f1(s*.72+Math.sin(a)*s) + 'L' + f1(Math.cos(a+.3)*s) + ' ' + f1(s*.72+Math.sin(a+.3)*s) + 'Z', i%2?c1:c2); } return out + CI(0,s*.72,s*.16,c3); }
+    if (t === 'umbrella') return '<path d="M0 ' + f1(-s*.1) + 'L0 ' + f1(s*.82) + 'Q0 ' + f1(s*1.12) + ' ' + f1(s*.34) + ' ' + f1(s*1.02) + '" fill="none" stroke="' + c3 + '" stroke-width="' + f1(s*.1) + '" stroke-linecap="round"/>' +
+      PT('M' + f1(-s) + ' ' + f1(-s*.05) + 'A' + f1(s) + ' ' + f1(s*.82) + ' 0 0 1 ' + f1(s) + ' ' + f1(-s*.05) + 'Q' + f1(s*.66) + ' ' + f1(-s*.34) + ' ' + f1(s*.33) + ' ' + f1(-s*.05) + 'Q0 ' + f1(-s*.34) + ' ' + f1(-s*.33) + ' ' + f1(-s*.05) + 'Q' + f1(-s*.66) + ' ' + f1(-s*.34) + ' ' + f1(-s) + ' ' + f1(-s*.05) + 'Z', c1) +
+      PT('M0 ' + f1(-s*.86) + 'L' + f1(s*.33) + ' ' + f1(-s*.05) + 'Q0 ' + f1(-s*.34) + ' ' + f1(-s*.33) + ' ' + f1(-s*.05) + 'Z', c2);
+    if (t === 'snow') { for(i=0;i<6;i++){ a=i*Math.PI/3; out += '<path d="M0 0L' + f1(Math.cos(a)*s) + ' ' + f1(Math.sin(a)*s) + 'M' + f1(Math.cos(a)*s*.62) + ' ' + f1(Math.sin(a)*s*.62) + 'l' + f1(Math.cos(a-.7)*s*.34) + ' ' + f1(Math.sin(a-.7)*s*.34) + 'M' + f1(Math.cos(a)*s*.62) + ' ' + f1(Math.sin(a)*s*.62) + 'l' + f1(Math.cos(a+.7)*s*.34) + ' ' + f1(Math.sin(a+.7)*s*.34) + '" stroke="' + c2 + '" stroke-width="' + f1(s*.1) + '" stroke-linecap="round"/>'; } return out; }
+    if (t === 'rainbow') return ['#f26a8c','#ffb43a','#ffd76e','#7ab648','#5aa8d4'].map(function(col,i){ return '<path d="M' + f1(-s+i*s*.17) + ' ' + f1(s*.62) + 'A' + f1(s-i*s*.17) + ' ' + f1(s-i*s*.17) + ' 0 0 1 ' + f1(s-i*s*.17) + ' ' + f1(s*.62) + '" fill="none" stroke="' + col + '" stroke-width="' + f1(s*.16) + '"/>'; }).join('') + CI(-s*.86,s*.66,s*.34,'#ffffff') + CI(s*.86,s*.66,s*.34,'#ffffff');
+    if (t === 'cloud') return CI(-s*.48,s*.18,s*.48,c1) + CI(0,-s*.18,s*.62,c1) + CI(s*.52,s*.18,s*.46,c1) + '<rect x="' + f1(-s*.82) + '" y="' + f1(s*.08) + '" width="' + f1(s*1.64) + '" height="' + f1(s*.52) + '" rx="' + f1(s*.26) + '" fill="' + c1 + '"/>' + PT(sparklePath(s*.42,-s*.42,s*.26),c3);
+    if (t === 'gem') return PT('M' + f1(-s*.82) + ' ' + f1(-s*.42) + 'L' + f1(-s*.42) + ' ' + f1(-s*.82) + 'L' + f1(s*.42) + ' ' + f1(-s*.82) + 'L' + f1(s*.82) + ' ' + f1(-s*.42) + 'L0 ' + f1(s*.95) + 'Z', c1) +
+      PT('M' + f1(-s*.82) + ' ' + f1(-s*.42) + 'L' + f1(s*.82) + ' ' + f1(-s*.42) + 'L0 ' + f1(s*.95) + 'Z', c2, ' opacity=".55"') +
+      '<path d="M' + f1(-s*.42) + ' ' + f1(-s*.82) + 'L0 ' + f1(-s*.42) + 'L' + f1(s*.42) + ' ' + f1(-s*.82) + 'M0 ' + f1(-s*.42) + 'L0 ' + f1(s*.95) + '" fill="none" stroke="#ffffff" stroke-width="' + f1(s*.07) + '" opacity=".85"/>';
+    return CI(0,0,s,c1) + gloss(uid,-s*.4,-s*.46,s*.34,s*.2,-32,.9);
+  }
+  cakeCfg.filling = 'creamFill'; cakeCfg.creamType = 'animalCream';
+  cakeCfg.dripLen = 'classic'; cakeCfg.dripDensity = 'classic';
+  cakeCfg.textFont = 'kaiti'; cakeCfg.textSize = 'classic'; cakeCfg.shapeChar = '8';
+  var OPTION_COUNTS = function () { return { flavors:FLAVORS.length, creams:CREAMS.length, finishes:FINISHES.length,
+    pipings:PIPINGS.length, drips:DRIPS_COL.length, fruits:FRUITS.length, decors:EXTRAS.length,
+    candles:CANDLE_STYLES.length, plates:PLATES.length, textColors:TEXT_COLORS.length,
+    fillings:FILLING_TYPES.length, creamTypes:CREAM_TYPES.length }; };
+
   var fruitSeq = 0, iconSeq = 0, selectedFruitN = null, inHandFruit = null;
   function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return list[0]; }
   function escHtml(s) {
@@ -7176,7 +7507,7 @@ three/build/three.module.js:
         EL(0, -s * 0.1, s * 0.7, s * 0.8, '#f6dbe6', ' opacity=".45"') + seeds2 +
         gloss(uid, -s * 0.4, -s * 0.36, s * 0.3, s * 0.56, -18, 0.5);
     }
-    return '';
+    return genericPieceInner(PIECE_DEFS[id], s, uid, v);
   }
   function drawFruit(id, x, y, s, rot, uid, v) {
     return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ') rotate(' + f1(rot || 0) + ')">' +
@@ -7274,6 +7605,20 @@ three/build/three.module.js:
         var y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a);
         pts.push([x / 16, -(y + 2.5) / 14.5]);
       }
+    } else if (shape === 'rect' || shape === 'number' || shape === 'letter') {
+      for (i = 0; i < 128; i++) { a = i / 128 * Math.PI * 2;
+        var ca2 = Math.cos(a), sa2 = Math.sin(a);
+        pts.push([Math.sign(ca2) * Math.pow(Math.abs(ca2), 0.34), Math.sign(sa2) * Math.pow(Math.abs(sa2), 0.5) * 0.82]); }
+    } else if (shape === 'oval') {
+      for (i = 0; i < 96; i++) { a = i / 96 * Math.PI * 2; pts.push([Math.cos(a), Math.sin(a) * 0.8]); }
+    } else if (shape === 'hexagon' || shape === 'diamond' || shape === 'star' || shape === 'flower' || shape === 'cloud') {
+      var sides = shape === 'hexagon' ? 6 : shape === 'diamond' ? 4 : 8;
+      for (i = 0; i < 160; i++) { a = i / 160 * Math.PI * 2;
+        var rr = shape === 'star' ? 0.82 + Math.abs(Math.sin(a * 4)) * 0.22
+          : shape === 'flower' ? 0.9 + Math.sin(a * 8) * 0.1
+          : shape === 'cloud' ? 0.92 + Math.sin(a * 6 + 1) * 0.09
+          : Math.cos(Math.PI / sides) / Math.cos(((a + Math.PI / sides) % (2 * Math.PI / sides)) - Math.PI / sides);
+        pts.push([Math.cos(a) * Math.min(1.04, rr), Math.sin(a) * Math.min(1.04, rr)]); }
     } else if (shape === 'square') {
       for (i = 0; i < 128; i++) {
         a = i / 128 * Math.PI * 2;
@@ -7327,8 +7672,8 @@ three/build/three.module.js:
   }
   function cakeGeometry(cfg) {
     var heart = cfg.shape === 'heart';
-    var sizeK = cfg.size === 'petite' ? 0.9 : cfg.size === 'grand' ? 1.07 : 1;
-    var hK = cfg.height === 'short' ? 0.76 : cfg.height === 'tall' ? 1.3 : 1;
+    var sizeK = { mini:0.82, petite:0.9, classic:1, grand:1.07, xl:1.13, party:1.18 }[cfg.size] || 1;
+    var hK = { flat:0.62, short:0.76, classic:1, tall:1.3, extraTall:1.48 }[cfg.height] || 1;
     var specs = cfg.layers === 1 ? [{ w: heart ? 400 : 424, h: 152 }]
       : cfg.layers === 2 ? [{ w: 408, h: 112 }, { w: 308, h: 104 }]
       : cfg.layers === 3 ? [{ w: 414, h: 94 }, { w: 330, h: 88 }, { w: 252, h: 84 }]
@@ -7338,10 +7683,10 @@ three/build/three.module.js:
     specs.forEach(function (sp, i) {
       var w = sp.w * sizeK, h = sp.h * hK;
       /* 爱心的纵深比圆大得多，顶面要露得够多才看得出是爱心 */
-      var ry = heart ? w * 0.205 : cfg.shape === 'square' ? w * 0.155 : w * 0.118;
+      var ry = heart ? w * 0.205 : (cfg.shape === 'square' || cfg.shape === 'rect' || cfg.shape === 'number' || cfg.shape === 'letter') ? w * 0.155 : w * 0.118;
       var bottomC = i === 0 ? base : tiers[i - 1].topY - 2;
       tiers.push({ w: w, h: h, rx: w / 2, ry: ry, bottomC: bottomC, topY: bottomC - h, i: i, pts: pts, chains: chains, heart: heart,
-        dx: cfg.shape === 'offset' ? (i % 2 ? 36 : -20) : 0 });
+        dx: cfg.shape === 'offset' ? (i % 2 ? 36 : -20) : cfg.shape === 'offset3' ? (i % 3 - 1) * 34 : 0 });
     });
     return tiers;
   }
@@ -7363,7 +7708,8 @@ three/build/three.module.js:
       var d = (u - c[0] - shift) / c[2];
       len += c[1] * Math.exp(-d * d * d * d) * Math.min(1.25, t.h / 104);
     });
-    return len * (0.35 + 0.65 * Math.pow(Math.max(0, frontV(t, u)), 0.35));
+    var lenK = { short:0.55, classic:1, long:1.55, extraLong:2.1 }[window.__dripLen || 'classic'] || 1;
+    return len * lenK * (0.35 + 0.65 * Math.pow(Math.max(0, frontV(t, u)), 0.35));
   }
   function dripPath(t, cx, yShift) {
     var top = [], bot = [], i, u, yArc;
@@ -7528,6 +7874,19 @@ three/build/three.module.js:
         out += CI(x, y, 0.9 + rnd() * 1.7, rnd() > 0.42 ? fl.dot : '#ffffff', ' opacity="' + f1(0.14 + rnd() * 0.3) + '"');
       }
     }
+    if (['semiNaked','mirrorGlaze','ruffled','waveFinish','spatula','twoTone','marble','watercolor','velvet','pearlFinish','goldDust','ombrePink'].indexOf(finish) >= 0) {
+      var gc2 = byId(CREAMS, cfg.cream);
+      if (finish === 'semiNaked') { for (i = 0; i < 7; i++) out += '<path d="' + frontLine(t, cx, 0.12 + i * 0.13, 3, i * 2.2) + '" fill="none" stroke="' + gc2.c + '" stroke-width="' + f1(t.h * 0.09) + '" opacity=".55" filter="url(#' + uid + '-b3)"/>'; }
+      else if (finish === 'twoTone') out += '<rect x="' + f1(cx) + '" y="' + f1(t.topY - t.ry) + '" width="' + f1(t.rx + 4) + '" height="' + f1(t.h + t.ry * 2 + 8) + '" fill="' + gc2.c + '" opacity=".72"/>';
+      else if (finish === 'marble' || finish === 'watercolor' || finish === 'ombrePink') {
+        for (i = 0; i < 18; i++) { u = rnd() * 1.8 - 0.9; x = cx + u * t.rx; y = frontY(u, rnd());
+          out += EL(x, y, 24 + rnd() * 44, 7 + rnd() * 12, i % 2 ? gc2.c : '#ffffff', ' opacity="' + f1(0.14 + rnd() * 0.22) + '" filter="url(#' + uid + '-b7)"/>'); } }
+      else if (finish === 'mirrorGlaze' || finish === 'pearlFinish') { for (i = 0; i < 10; i++) out += gloss(uid, cx - t.rx * 0.6 + i * t.rx * 0.13, t.topY + t.h * (0.25 + (i % 3) * 0.24), 30, 7, -8, 0.5); }
+      else if (finish === 'goldDust' || finish === 'velvet') { for (i = 0; i < 90; i++) { u = rnd() * 1.94 - 0.97; x = cx + u * t.rx; y = frontY(u, rnd());
+          out += CI(x, y, 0.9 + rnd() * 1.9, finish === 'goldDust' ? '#ffd98a' : gc2.hi, ' opacity="' + f1(0.35 + rnd() * 0.55) + '"/>'); } }
+      else { var rows2 = finish === 'ruffled' ? 16 : 9; for (i = 0; i <= rows2; i++) { var ff = i / rows2;
+          out += '<path d="' + frontLine(t, cx, ff, finish === 'waveFinish' ? 5 : 2.2, i * 2.4) + '" fill="none" stroke="' + (i % 2 ? '#ffffff' : gc2.shade) + '" stroke-width="' + (finish === 'spatula' ? 7 : 3.6) + '" opacity=".42"/>'; } }
+    }
     if (cfg.decor.sprinkles) out += sprinkleField(t, cx, cfg, 'side');
     return out;
   }
@@ -7616,6 +7975,19 @@ three/build/three.module.js:
         var rr = (13 + (k % 2) * 3.5) * s;
         out += '<g transform="translate(' + f1(p.x) + ' ' + f1(p.y) + ') scale(1.25 .62) translate(' + f1(-p.x) + ' ' + f1(-p.y) + ')">' +
           drawDollop(p.x, p.y - 2 - (k % 2) * 4, rr, cream, uid) + '</g>';
+      });
+      return out;
+    }
+    if (['starTip','skirt','pearlEdge','rope','leafTip','grid','dots','heartTip','flowerTip','basket','ruffle','zigzag','crownTip','miniRose'].indexOf(style) >= 0) {
+      edgePoints(t, cx, Math.round(t.w / 26), 0.97).forEach(function (p, k) {
+        var r2 = 13 * s * (0.88 + Math.max(0, p.v) * 0.18);
+        if (style === 'pearlEdge' || style === 'dots') out += CI(p.x, p.y - 3, r2 * 0.52, 'url(#' + uid + '-pearl)') + CI(p.x - r2 * 0.18, p.y - 3 - r2 * 0.2, r2 * 0.13, '#ffffff');
+        else if (style === 'heartTip') out += PT(heartPath(p.x, p.y - 6, r2 * 0.72), cream.c) + gloss(uid, p.x - r2 * 0.3, p.y - 10, r2 * 0.3, r2 * 0.16, -30, 0.8);
+        else if (style === 'leafTip') out += drawLeaf(p.x, p.y - 8, r2 * 0.95, (k % 2 ? 38 : -38), uid, k % 2 === 0);
+        else if (style === 'miniRose' || style === 'flowerTip') out += drawRose(p.x, p.y - 6, r2 * 0.92, cream, uid, k * 47);
+        else if (style === 'starTip' || style === 'crownTip') out += PT(starPath(p.x, p.y - 7, r2 * 0.82), cream.c) + CI(p.x, p.y - 7, r2 * 0.3, cream.hi);
+        else if (style === 'grid' || style === 'basket') out += '<path d="M' + f1(p.x - r2) + ' ' + f1(p.y - 12) + 'L' + f1(p.x + r2) + ' ' + f1(p.y + 4) + 'M' + f1(p.x + r2) + ' ' + f1(p.y - 12) + 'L' + f1(p.x - r2) + ' ' + f1(p.y + 4) + '" stroke="' + cream.shade + '" stroke-width="3.4" stroke-linecap="round"/>' + CI(p.x, p.y - 4, 3.4, cream.hi);
+        else out += drawDollop(p.x, p.y - 4, r2 * (style === 'skirt' || style === 'ruffle' ? 1.18 : 0.92), cream, uid);
       });
       return out;
     }
@@ -7752,7 +8124,8 @@ three/build/three.module.js:
       out += EL(cx + Math.cos(a) * rr * rx * 0.94, y + 21 + Math.sin(a) * rr * ry * 0.9, 2.6 + rnd() * 3.4, 1.6 + rnd() * 2, fi.crumb, ' opacity="' + f1(0.35 + rnd() * 0.4) + '"');
     }
     out += disc(y + 14, 7, cream.shade, cream.c);
-    out += disc(y + 7, 7, fi.jam, fi.jamHi);
+    var ft = (typeof FILLING_TYPES !== 'undefined' ? FILLING_TYPES.filter(function(f){return f.id===cfg.filling;})[0] : null);
+    out += disc(y + 7, 7, ft ? ft[2] : fi.jam, ft ? ft[2] : fi.jamHi);
     for (i = 0; i < 26; i++) {   /* 果酱里的果肉 */
       a = rnd() * Math.PI * 2; rr = Math.sqrt(rnd());
       out += EL(cx + Math.cos(a) * rr * rx * 0.9, y + 7 + Math.sin(a) * rr * ry * 0.86, 4 + rnd() * 6, 2.6 + rnd() * 3, fi.jam, ' opacity=".75"');
@@ -7787,7 +8160,7 @@ three/build/three.module.js:
       PT(heartPath(cx - w / 2 + 22, cy, 7), 'url(#' + uid + '-cherry)') +
       PT(heartPath(cx + w / 2 - 22, cy, 7), 'url(#' + uid + '-cherry)') +
       '<text x="' + cx + '" y="' + f1(cy + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="700" letter-spacing="3" fill="' + col +
-      '" font-family="STKaiti, KaiTi, PingFang SC, Microsoft YaHei, serif">' + escHtml(text) + '</text></g>';
+      '" font-family="' + ((typeof TEXT_FONTS !== 'undefined' ? (TEXT_FONTS.filter(function(f){return f.id===cfg.textFont;})[0] || TEXT_FONTS[0])[2] : 'STKaiti,KaiTi,serif')) + '">' + escHtml(text) + '</text></g>';
   }
   function drawPlate(cfg, cx, uid) {
     var y = 500, out = '', i, a;
@@ -7858,6 +8231,21 @@ three/build/three.module.js:
         EL(cx, y - 8, 262, 58, '#fff4f8') + EL(cx, y - 10, 232, 50, '#ffffff') +
         EL(cx, y - 8, 262, 58, 'none', ' stroke="#e58cae" stroke-width="2.6"') +
         drawBow(cx, y + 48, 21, 'pink', uid, 0);
+    } else if (cfg.plate.indexOf('plate') === 0 || cfg.plate.indexOf('box') === 0) {
+      var plateCols = { plateWhite:['#ffffff','#e8dcc8'], platePink:['#fbd7e5','#e58cae'], plateBlue:['#cfe9f7','#7fb2e0'],
+        plateGreen:['#d9f2dc','#7ab648'], platePurple:['#e6d7fa','#a986d6'], plateRed:['#f7c4c4','#c72c41'],
+        plateSilver:['#e2e6ee','#aab4c8'], plateRoseGold:['#f7d9d0','#d99a8a'], plateMarble:['#f4f4f6','#c9ccd4'],
+        plateBamboo:['#e3cfa6','#b9834c'], plateRattan:['#d9b98e','#a5713a'], plateAcrylic:['#dff4fc','#9ccbe8'],
+        boxBlue:['#b8dcf7','#7fb2e0'], boxWhite:['#ffffff','#e8dcc8'], boxKraft:['#e3cfa6','#b9834c'], boxClear:['#dff4fc','#9ccbe8'] };
+      var pc = plateCols[cfg.plate] || ['#ffffff','#e8dcc8'];
+      if (cfg.plate.indexOf('box') === 0) {
+        out += PT('M' + (cx - 262) + ' ' + (y - 6) + 'L' + (cx + 262) + ' ' + (y - 6) + 'L' + (cx + 238) + ' ' + (y + 74) + 'L' + (cx - 238) + ' ' + (y + 74) + 'Z', pc[1]) +
+          EL(cx, y - 8, 262, 58, pc[0]) + EL(cx, y - 10, 232, 50, '#ffffff') + drawBow(cx, y + 48, 21, 'pink', uid, 0);
+      } else {
+        out += EL(cx, y + 14, 278, 64, pc[1]) + EL(cx, y, 278, 64, pc[0]) + EL(cx, y - 2, 238, 54, '#ffffff', ' opacity=".72"') +
+          EL(cx, y, 278, 64, 'none', ' stroke="' + pc[1] + '" stroke-width="3"') +
+          EL(cx - 140, y + 36, 120, 15, '#ffffff', ' opacity=".55" filter="url(#' + uid + '-b7)"/>');
+      }
     } else {   /* 星光盘 */
       out += EL(cx, y + 26, 288, 58, '#4a5fd0', ' opacity=".3" filter="url(#' + uid + '-b7)"') +
         EL(cx, y + 14, 278, 66, '#10123a') +
@@ -7891,6 +8279,12 @@ three/build/three.module.js:
       body = '<rect x="' + f1(x - w / 2) + '" y="' + f1(top) + '" width="' + w + '" height="' + f1(h) + '" rx="5" fill="url(#' + uid + '-candlePat)"/>';
     }
     body += '<rect x="' + f1(x - w / 2) + '" y="' + f1(top) + '" width="' + w + '" height="' + f1(h) + '" rx="5" fill="url(#' + uid + '-cyl)"/>';
+    if (style.id === 'heartCandle') body += PT(heartPath(x, top + 34, 13), style.a);
+    else if (style.id === 'starCandle' || style.id === 'crownCandle') body += PT(starPath(x, top + 32, 14), style.a);
+    else if (style.id === 'numberCandle') body += '<text x="' + f1(x) + '" y="' + f1(top + 44) + '" text-anchor="middle" font-size="30" font-weight="800" fill="' + style.a + '">8</text>';
+    else if (style.id === 'letterCandle') body += '<text x="' + f1(x) + '" y="' + f1(top + 44) + '" text-anchor="middle" font-size="28" font-weight="800" fill="' + style.a + '">H</text>';
+    else if (style.id === 'flowerCandle') body += drawDaisy(x, top + 34, 13, uid, 10);
+    else if (style.id === 'bearCandle') body += CI(x - 9, top + 22, 6, style.a) + CI(x + 9, top + 22, 6, style.a) + CI(x, top + 34, 13, style.a) + CI(x - 4, top + 32, 1.8, '#2c2638') + CI(x + 4, top + 32, 1.8, '#2c2638');
     /* 融化的蜡 */
     var wax = style.id === 'gold' ? '#f7dd96' : '#fff6ea';
     body += EL(x, top + 2, w / 2 + 1, 4, wax) +
@@ -8137,6 +8531,24 @@ three/build/three.module.js:
           addSurf(ox + Math.cos(a) * r[0], od + Math.sin(a) * r[1], r[3], r[4] * k);
         }
       });
+    } else if (mode === 'scatter' || mode === 'heartArrange' || mode === 'stack' || mode === 'crescent') {
+      var nn2 = mode === 'stack' ? 22 : 18, ii;
+      for (ii = 0; ii < nn2; ii++) {
+        if (mode === 'heartArrange') {
+          var ta = ii / nn2 * Math.PI * 2;
+          var hx2 = 16 * Math.pow(Math.sin(ta), 3) / 16 * 0.72;
+          var hy2 = -(13 * Math.cos(ta) - 5 * Math.cos(2 * ta) - 2 * Math.cos(3 * ta) - Math.cos(4 * ta)) / 14.5 * 0.78;
+          addSurf(hx2, hy2, 0.95, 8);
+        } else if (mode === 'crescent') {
+          var ca3 = Math.PI * (0.08 + ii / (nn2 - 1) * 0.84);
+          addSurf(Math.cos(ca3) * 0.78, Math.sin(ca3) * 0.72 - 0.18, 0.98, 6);
+        } else if (mode === 'stack') {
+          var ring2 = ii < 10 ? 0.58 : ii < 17 ? 0.36 : 0.14, aa2 = ii * 2.4;
+          addSurf(Math.cos(aa2) * ring2, Math.sin(aa2) * ring2 * 0.8, 1, (0.62 - ring2) * 46);
+        } else {
+          addSurf(rnd() * 1.6 - 0.8, rnd() * 1.5 - 0.75, 0.92 + rnd() * 0.18, rnd() * 10);
+        }
+      }
     } else {   /* 满铺：一排排堆满顶面，中间高、四周低 */
       [[-0.8, [-0.6, -0.28, 0.04, 0.36, 0.64]], [-0.47, [-0.78, -0.47, -0.15, 0.17, 0.48, 0.78]],
        [-0.13, [-0.86, -0.56, -0.25, 0.06, 0.37, 0.66, 0.88]], [0.21, [-0.8, -0.49, -0.17, 0.15, 0.47, 0.79]],
@@ -8321,8 +8733,14 @@ three/build/three.module.js:
     var n = cfg.candles; if (!n) return '';
     var style = byId(CANDLE_STYLES, cfg.candleStyle);
     var s = Math.max(0.88, Math.min(1.16, t.w / 270));
-    var spreads = { 1: [0], 2: [-0.3, 0.3], 3: [-0.46, 0, 0.46], 5: [-0.66, -0.34, 0, 0.34, 0.66] };
-    var heights = { 1: [132], 2: [124, 112], 3: [112, 134, 118], 5: [102, 120, 136, 118, 106] };
+    var spreads = {}, heights = {};
+    [1,2,3,4,5,6,8,10].forEach(function (nn) {
+      spreads[nn] = []; heights[nn] = [];
+      for (var ci2 = 0; ci2 < nn; ci2++) {
+        spreads[nn].push(nn === 1 ? 0 : -0.72 + ci2 / (nn - 1) * 1.44);
+        heights[nn].push(104 + ((ci2 * 37) % 34));
+      }
+    });
     var out = '';
     /* 满铺水果时蜡烛往后插，别被水果埋住 */
     var depth = (cfg.arrange || 'pile') === 'pile' ? -0.34 : -0.12;
@@ -8336,6 +8754,7 @@ three/build/three.module.js:
     return out;
   }
   function renderCakeSVG(cfg, uid, withLabels) {
+    window.__dripLen = cfg.dripLen || 'classic';
     var cx = 320, tiers = cakeGeometry(cfg), cream = byId(CREAMS, cfg.cream);
     var cStyle = byId(CANDLE_STYLES, cfg.candleStyle), drip = byId(DRIPS_COL, cfg.drip || 'none');
     var defs = '<defs>' + sharedDefs(uid);
@@ -8369,7 +8788,12 @@ three/build/three.module.js:
       '<radialGradient id="' + uid + '-mood" cx=".5" cy=".46" r=".62">' +
       (cfg.mood === 'starry'
         ? '<stop offset="0" stop-color="#7a86e8" stop-opacity=".4"/><stop offset=".55" stop-color="#4a4d9e" stop-opacity=".16"/><stop offset="1" stop-color="#4a4d9e" stop-opacity="0"/>'
-        : cfg.mood === 'cream'
+        : cfg.mood === 'pink' ? '<stop offset="0" stop-color="#ffb3d1" stop-opacity=".46"/><stop offset=".55" stop-color="#d94f8c" stop-opacity=".18"/><stop offset="1" stop-color="#d94f8c" stop-opacity="0"/>'
+          : cfg.mood === 'blue' ? '<stop offset="0" stop-color="#a9d8f7" stop-opacity=".46"/><stop offset=".55" stop-color="#3a6ad4" stop-opacity=".18"/><stop offset="1" stop-color="#3a6ad4" stop-opacity="0"/>'
+          : cfg.mood === 'garden' ? '<stop offset="0" stop-color="#c9e8b8" stop-opacity=".46"/><stop offset=".55" stop-color="#5da86a" stop-opacity=".18"/><stop offset="1" stop-color="#5da86a" stop-opacity="0"/>'
+          : cfg.mood === 'sunset' ? '<stop offset="0" stop-color="#ffb38a" stop-opacity=".5"/><stop offset=".55" stop-color="#e05a4e" stop-opacity=".2"/><stop offset="1" stop-color="#e05a4e" stop-opacity="0"/>'
+          : cfg.mood === 'snow' ? '<stop offset="0" stop-color="#eaf7ff" stop-opacity=".5"/><stop offset=".55" stop-color="#a9c8e8" stop-opacity=".2"/><stop offset="1" stop-color="#a9c8e8" stop-opacity="0"/>'
+          : cfg.mood === 'cream'
           ? '<stop offset="0" stop-color="#ffe3c2" stop-opacity=".46"/><stop offset=".55" stop-color="#e8b98a" stop-opacity=".18"/><stop offset="1" stop-color="#e8b98a" stop-opacity="0"/>'
           : '<stop offset="0" stop-color="#ffbe78" stop-opacity=".42"/><stop offset=".5" stop-color="#c97a3a" stop-opacity=".15"/><stop offset="1" stop-color="#c97a3a" stop-opacity="0"/>') +
       '</radialGradient>';
@@ -8427,6 +8851,11 @@ three/build/three.module.js:
     body += '<g class="part" style="--off:' + topOff + 'px"><g transform="translate(' + (top.dx || 0) + ' 0)">' + toppings.back + '</g></g>';
     body += '<g class="part" style="--off:' + (topOff - 18) + 'px"><g transform="translate(' + (top.dx || 0) + ' 0)">' + drawCandles(top, cx, cfg, uid) + '</g></g>';
     body += '<g class="part" style="--off:' + topOff + 'px"><g transform="translate(' + (top.dx || 0) + ' 0)">' + toppings.mid + toppings.front + '</g></g>';
+    if ((cfg.shape === 'number' || cfg.shape === 'letter') && cfg.shapeChar) {
+      body += '<g class="part" style="--off:' + topOff + 'px"><text x="' + cx + '" y="' + f1(top.topY + top.ry * 0.55) +
+        '" text-anchor="middle" font-size="92" font-weight="800" fill="' + byId(CREAMS, cfg.cream).c +
+        '" stroke="' + byId(CREAMS, cfg.cream).shade + '" stroke-width="2" font-family="Georgia,serif" opacity=".92">' + escHtml(cfg.shapeChar) + '</text></g>';
+    }
     body += drawFruitItems(cfg, uid, tiers, tierOff, topOff, withLabels);
     if (cfg.candles) body += EL(cx, top.topY + 16, 200, 66, '#ffbe78', ' opacity=".13" pointer-events="none" filter="url(#' + uid + '-b7)"/>');
     var minY = Math.round(top.topY - (cfg.decor.wings || cfg.decor.moon || cfg.decor.stars || cfg.decor.bigBow || cfg.decor.crown ? 262 : 228));
@@ -8570,10 +8999,10 @@ three/build/three.module.js:
     var text = (cfg.text || '').trim();
     if (!text) return '';
     var len = text.length;
-    var fs = len <= 4 ? 27 : len <= 6 ? 24 : len <= 8 ? 21 : 18;
+    var fs = (len <= 4 ? 27 : len <= 6 ? 24 : len <= 8 ? 21 : 18) * ({ small:0.82, classic:1, large:1.18, xl:1.34 }[cfg.textSize] || 1);
     var w = Math.max(168, len * (fs * 1.18) + 70), h = 56;
     var style = cfg.plaque || 'card';
-    var fill = style === 'choco' ? '#3a2113' : style === 'pink' ? '#ffe3ee' : '#fffaf1';
+    var fill = { choco:'#3a2113', pink:'#ffe3ee', gold:'#f7e3b8', blue:'#dff0fc', green:'#e2f5e3', purple:'#eee6fc', red:'#c72c41', clear:'#ffffff' }[style] || '#fffaf1';
     var edge = style === 'choco' ? '#c99634' : style === 'pink' ? '#f293b4' : '#d9b98a';
     var col = style === 'choco' ? '#f7dd96' : byId(TEXT_COLORS, cfg.textColor).c;
     return '<g transform="rotate(-2 ' + cx + ' ' + cy + ')">' +
@@ -8749,9 +9178,9 @@ three/build/three.module.js:
     document.getElementById('gameNextBtn').textContent = idx === TABS.length - 1 ? '完成揭晓' : '下一步';
   }
   function goStep(id) {
-    activeTab = id;
+    activeTab = id; optQuery = ''; optCat = '全部';
     visitedSteps[id] = true;
-    if (activeTab !== 'fruit') inHandFruit = null;
+    if (activeTab !== 'fruit' && activeTab !== 'decor') inHandFruit = null;
     cakeOptions.scrollTop = 0;
     syncFruitUI();
     renderTabs(); renderOptions(); updateGameBar();
@@ -8806,6 +9235,7 @@ three/build/three.module.js:
         inner += CI(q2[0], q2[1], q2[2], 'url(#' + uid + '-pearl)') + CI(q2[0] - q2[2] * 0.36, q2[1] - q2[2] * 0.42, q2[2] * 0.2, '#ffffff');
       });
     }
+    if (!inner) inner = drawFruit(id, 0, 2, 23, 0, uid, 1);
     return '<svg viewBox="-34 -34 68 68" aria-hidden="true"><defs>' + sharedDefs(uid) + '</defs>' + inner + '</svg>';
   }
   function plateIcon(id) {
@@ -8896,94 +9326,145 @@ three/build/three.module.js:
     }
     return '<svg viewBox="-36 -30 72 62" aria-hidden="true">' + inner + '</svg>';
   }
+  var optQuery = '', optCat = '全部';
+  function optTools(count, cats) {
+    var h = '<div class="opt-tools"><input class="opt-search" type="search" placeholder="搜一搜，比如：草莓 / 奶油 / 蝴蝶" value="' + escHtml(optQuery) + '" aria-label="搜索选项" />' +
+      '<span class="opt-count">共 ' + count + ' 种</span></div>';
+    if (cats && cats.length > 1) h += '<div class="cat-row">' + cats.map(function (c) {
+      return '<button type="button" class="cat-btn" data-catfilter="' + c + '" aria-pressed="' + (optCat === c) + '">' + c + '</button>';
+    }).join('') + '</div>';
+    return h;
+  }
+  function applyOptFilter() {
+    var q = optQuery.trim();
+    cakeOptions.querySelectorAll('.chip, .seg-btn').forEach(function (el) {
+      var catOk = optCat === '全部' || !el.dataset.cat || el.dataset.cat === optCat;
+      var qOk = !q || el.textContent.indexOf(q) >= 0;
+      el.hidden = !(catOk && qOk);
+    });
+  }
   function renderOptions() {
     var scroll = cakeOptions.scrollTop, html = '';
     if (activeTab === 'layers') {
-      html += '<div class="opt-label">蛋糕形状</div>' +
-        segRow('shape', [['round', '圆形'], ['heart', '爱心形'], ['square', '方形'], ['offset', '双层错层']], cakeCfg.shape) +
+      html += optTools(FLAVORS.length + FILLING_TYPES.length) +
+        '<div class="opt-label">蛋糕形状 · 共 12 种</div>' +
+        segRow('shape', [['round','圆形'],['heart','爱心形'],['square','方形'],['rect','长方形'],['oval','椭圆形'],
+          ['hexagon','六边形'],['diamond','菱形'],['flower','花瓣形'],['star','星形'],['cloud','云朵形'],
+          ['offset','双层错层'],['offset3','三层错层'],['number','数字蛋糕'],['letter','字母蛋糕']], cakeCfg.shape) +
+        ((cakeCfg.shape === 'number' || cakeCfg.shape === 'letter')
+          ? '<div class="text-input-row" style="margin-top:8px"><input id="shapeCharInput" type="text" maxlength="2" autocomplete="off" placeholder="输入数字或字母，比如 8 / H" value="' + escHtml(cakeCfg.shapeChar || '') + '" aria-label="数字或字母" style="flex:1;min-width:0;font:inherit;font-size:17px;color:#fff;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,180,220,.5);border-radius:16px;padding:12px 16px;outline:none" /></div>' : '') +
         '<div class="opt-label">搭几层</div><div class="seg-row">' +
         [1, 2, 3, 4].map(function (n) {
           return '<button type="button" class="seg-btn" data-act="layers" data-val="' + n + '" aria-pressed="' + (cakeCfg.layers === n) + '">' +
             ['一层', '两层', '三层', '四层'][n - 1] + '</button>';
         }).join('') + '</div>' +
         '<div class="opt-label">每层的高度</div>' +
-        segRow('height', [['short', '矮胖'], ['classic', '经典'], ['tall', '高瘦']], cakeCfg.height) +
+        segRow('height', [['flat','扁平'],['short','矮胖'],['classic','经典'],['tall','高瘦'],['extraTall','加高']], cakeCfg.height) +
         '<div class="opt-label">大小</div>' +
-        segRow('size', [['petite', '精致 4 寸'], ['classic', '经典 6 寸'], ['grand', '大气 8 寸']], cakeCfg.size);
+        segRow('size', [['mini','迷你 4 寸'],['petite','精致 5 寸'],['classic','经典 6 寸'],['grand','大气 8 寸'],['xl','豪华 10 寸'],['party','派对 12 寸']], cakeCfg.size) +
+        '<div class="opt-label">夹心 · 共 ' + FILLING_TYPES.length + ' 种（点「拆开看」能看到）</div><div class="chip-grid">' +
+        FILLING_TYPES.map(function (f) { return chipHTML('filling', f[0], cakeCfg.filling === f[0], '<span class="sw" style="background:radial-gradient(circle at 36% 28%,#ffffff,' + f[2] + ' 60%)"></span>', f[1]); }).join('') + '</div>';
       if (cakeCfg.layers > 1) {
         html += '<div class="opt-label">正在搭配哪一层</div><div class="seg-row">' +
           layerNames().map(function (nm, i) {
             return '<button type="button" class="seg-btn small" data-act="edit-layer" data-val="' + i + '" aria-pressed="' + (editingLayer === i) + '">' + nm + '</button>';
           }).join('') + '</div>';
       }
-      html += '<div class="opt-label">' + layerNames()[editingLayer] + '的颜色和口味 · 点「拆开看」能看到里面的胚和夹心</div><div class="chip-grid">' +
+      html += '<div class="opt-label">' + layerNames()[editingLayer] + '的胚口味 · 共 ' + FLAVORS.length + ' 种</div><div class="chip-grid">' +
         FLAVORS.map(function (fl) {
           return chipHTML('flavor', fl.id, cakeCfg.flavors[editingLayer] === fl.id,
             '<span class="sw" style="background:linear-gradient(135deg,' + fl.hi + ',' + fl.light + ' 42%,' + fl.base + ' 72%,' + fl.dark + ')"></span>', fl.name);
         }).join('') + '</div>';
     } else if (activeTab === 'cream') {
-      html += '<div class="opt-label">侧面怎么抹</div><div class="chip-grid three">' +
+      html += optTools(FINISHES.length + CREAMS.length + CREAM_TYPES.length) +
+        '<div class="opt-label">奶油种类 · 共 ' + CREAM_TYPES.length + ' 种</div>' +
+        segRow('cream-type', CREAM_TYPES.map(function (c) { return [c[0], c[1]]; }), cakeCfg.creamType) +
+        '<div class="opt-label">侧面质感 · 共 ' + FINISHES.length + ' 种</div><div class="chip-grid three">' +
         FINISHES.map(function (f) {
           return chipHTML('finish', f.id, cakeCfg.finish === f.id, '<span class="sw wide">' + finishIcon(f.id) + '</span>', f.name, true);
         }).join('') + '</div>' +
-        '<div class="opt-label">奶油颜色 · 顶面和裱花都是这个色</div><div class="chip-grid">' +
+        '<div class="opt-label">奶油颜色 · 共 ' + CREAMS.length + ' 种，顶面和裱花都是这个色</div>' +
+        '<label class="color-pick">自定义颜色 <input type="color" id="creamColorPick" value="#ffb3d1" aria-label="自定义奶油颜色" /> 选好立刻抹上</label><div class="chip-grid">' +
         CREAMS.map(function (c) {
           return chipHTML('cream', c.id, cakeCfg.cream === c.id,
             '<span class="sw" style="background:radial-gradient(circle at 36% 28%,' + c.hi + ',' + c.c + ' 55%,' + c.shade + ')"></span>', c.name);
         }).join('') + '</div>';
     } else if (activeTab === 'piping') {
-      html += '<div class="opt-label">裱花 · 围着顶边一圈</div><div class="chip-grid three">' +
+      html += optTools(PIPINGS.length + DRIPS_COL.length) +
+        '<div class="opt-label">裱花 · 共 ' + PIPINGS.length + ' 种，围着顶边一圈</div><div class="chip-grid three">' +
         PIPINGS.map(function (f) {
           return chipHTML('piping', f.id, cakeCfg.piping === f.id, '<span class="sw wide">' + pipingIcon(f.id) + '</span>', f.name, true);
         }).join('') + '</div>' +
-        '<div class="opt-label">淋面 · 会顺着边滴下来</div><div class="chip-grid three">' +
+        '<div class="opt-label">淋面口味颜色 · 共 ' + DRIPS_COL.length + ' 种</div><div class="chip-grid three">' +
         DRIPS_COL.map(function (f) {
           return chipHTML('drip', f.id, cakeCfg.drip === f.id, '<span class="sw wide">' + dripIcon(f.id) + '</span>', f.name, true);
-        }).join('') + '</div>';
+        }).join('') + '</div>' +
+        '<div class="opt-label">淋面长度</div>' +
+        segRow('drip-len', [['short','短滴'],['classic','经典'],['long','长滴'],['extraLong','超长流淌']], cakeCfg.dripLen) +
+        '<div class="opt-label">淋面密度</div>' +
+        segRow('drip-density', [['sparse','稀疏'],['classic','经典'],['dense','密集']], cakeCfg.dripDensity);
     } else if (activeTab === 'fruit') {
       var counts = {};
       cakeCfg.fruitItems.forEach(function (it) { counts[it.id] = (counts[it.id] || 0) + 1; });
-      html += '<div class="opt-label">一颗一颗自己摆 · 点一颗水果，再点蛋糕上想放的位置</div>' +
+      var fruitCats = ['全部']; FRUITS.forEach(function (f) { if (fruitCats.indexOf(f.cat) < 0) fruitCats.push(f.cat); });
+      html += optTools(FRUITS.length, fruitCats) +
+        '<div class="opt-label">水果共 ' + FRUITS.length + ' 种 · 一颗一颗自己摆，点一颗再点蛋糕上想放的位置</div>' +
         '<div class="fruit-actions"><span class="fa-count">已经摆了 ' + cakeCfg.fruitItems.length + ' 颗</span>' +
         '<button type="button" data-fact="undo"' + (cakeCfg.fruitItems.length ? '' : ' disabled') + '>撤回一颗</button>' +
         '<button type="button" data-fact="clear"' + (cakeCfg.fruitItems.length ? '' : ' disabled') + '>全部拿掉</button></div>' +
         '<div class="chip-grid four">' +
         FRUITS.map(function (d) {
-          return '<button type="button" class="chip stack fruit-chip' + (inHandFruit === d.id ? ' in-hand' : '') + '" data-fruit="' + d.id +
+          return '<button type="button" class="chip stack fruit-chip' + (inHandFruit === d.id ? ' in-hand' : '') + '" data-cat="' + d.cat + '" data-fruit="' + d.id +
             '" aria-pressed="' + (inHandFruit === d.id) + '" aria-label="拿起一颗' + d.name + '">' +
             '<span class="sw">' + decorIcon(d.id) + '</span><span class="nm">' + d.name + '</span>' +
             (counts[d.id] ? '<span class="fcount">' + counts[d.id] + '</span>' : '') + '</button>';
         }).join('') + '</div>' +
         '<p class="count-note">顶面、层间台阶、侧面、盘边都能放。放好后随时按住拖着挪，点中一颗还能改大小、转方向，拖到下面就能拿掉。</p>' +
-        '<div class="opt-label">摆法参考 · 一键先摆好，之后每颗都能挪</div>' +
+        '<div class="opt-label">摆法参考 · 共 ' + ARRANGES.length + ' 种，一键先摆好，之后每颗都能挪</div>' +
         segRow('arrange', ARRANGES.map(function (a) { return [a.id, a.name]; }), cakeCfg.arrange);
     } else if (activeTab === 'decor') {
-      html += '<div class="opt-label">装饰零件 · 点一下加上，再点一下拿掉，可以叠加很多种</div><div class="chip-grid four">' +
+      var decorCats = ['全部']; EXTRAS.forEach(function (d) { if (decorCats.indexOf(d.cat) < 0) decorCats.push(d.cat); });
+      var dcounts = {}; cakeCfg.fruitItems.forEach(function (it) { dcounts[it.id] = (dcounts[it.id] || 0) + 1; });
+      html += optTools(EXTRAS.length, decorCats) +
+        '<div class="opt-label">装饰共 ' + EXTRAS.length + ' 种 · 点一个零件，再点蛋糕上想放的位置，可连放多个</div>' +
+        '<div class="fruit-actions"><span class="fa-count">已经摆了 ' + cakeCfg.fruitItems.length + ' 件</span>' +
+        '<button type="button" data-fact="undo"' + (cakeCfg.fruitItems.length ? '' : ' disabled') + '>撤回一件</button>' +
+        '<button type="button" data-fact="clear"' + (cakeCfg.fruitItems.length ? '' : ' disabled') + '>全部拿掉</button></div>' +
+        '<div class="chip-grid four">' +
         EXTRAS.map(function (d) {
-          return chipHTML('decor', d.id, cakeCfg.decor[d.id], '<span class="sw">' + decorIcon(d.id) + '</span>', d.name, true);
-        }).join('') + '</div>';
+          return '<button type="button" class="chip stack fruit-chip' + (inHandFruit === d.id ? ' in-hand' : '') + '" data-cat="' + d.cat + '" data-fruit="' + d.id +
+            '" aria-pressed="' + (inHandFruit === d.id) + '" aria-label="拿起一个' + d.name + '">' +
+            '<span class="sw">' + decorIcon(d.id) + '</span><span class="nm">' + d.name + '</span>' +
+            (dcounts[d.id] ? '<span class="fcount">' + dcounts[d.id] + '</span>' : '') + '</button>';
+        }).join('') + '</div>' +
+        '<p class="count-note">放好后按住就能拖，点中一件还能改大小、转方向、复制，拖到下面就能拿掉。</p>';
     } else if (activeTab === 'candle') {
-      html += '<div class="opt-label">在蛋糕上写一句话</div>' +
+      html += optTools(CANDLE_STYLES.length + PLATES.length + TEXT_COLORS.length) +
+        '<div class="opt-label">在蛋糕上写一句话</div>' +
         '<div class="text-input-row"><input id="cakeTextInput" type="text" maxlength="10" autocomplete="off" placeholder="比如：愿望成真" value="' + escHtml(cakeCfg.text) + '" aria-label="蛋糕上的祝福语" /></div>' +
         '<p class="count-note">最多 10 个字，写好会直接出现在蛋糕正面的小牌子上。清空就是不写字。</p>' +
         '<div class="opt-label">没想好？挑一句现成的</div><div class="seg-row" style="flex-wrap:wrap">' +
-        ['生日快乐', '天天开心', '愿望成真', '岁岁平安', '好运连连', '被爱包围'].map(function (t) {
+        ['生日快乐','天天开心','愿望成真','岁岁平安','好运连连','被爱包围','心想事成','笑口常开','健康平安','前程似锦','甜甜蜜蜜','闪闪发光','小薛生日快乐','Happy Birthday'].map(function (t) {
           return '<button type="button" class="seg-btn small" data-act="text-preset" data-val="' + t + '" aria-pressed="' + (cakeCfg.text === t) + '">' + t + '</button>';
         }).join('') + '</div>' +
-        '<div class="opt-label">字的颜色</div><div class="chip-grid">' +
+        '<div class="opt-label">字的颜色 · 共 ' + TEXT_COLORS.length + ' 种</div><div class="chip-grid">' +
         TEXT_COLORS.map(function (c) {
           return chipHTML('text-color', c.id, cakeCfg.textColor === c.id,
             '<span class="sw" style="background:#fff8ec;color:' + c.c + ';font-family:STKaiti,KaiTi,serif;font-weight:700;font-size:17px">福</span>', c.name);
         }).join('') + '</div>' +
-        '<div class="opt-label">牌子的样子</div><div class="seg-row">' +
-        [['card','奶油白卡'], ['choco','黑巧金字牌'], ['pink','粉色卡']].map(function (o) {
+        '<div class="opt-label">字体</div>' +
+        segRow('text-font', TEXT_FONTS.map(function (f) { return [f[0], f[1]]; }), cakeCfg.textFont) +
+        '<div class="opt-label">字号</div>' +
+        segRow('text-size', [['small','小字'],['classic','经典'],['large','大字'],['xl','特大']], cakeCfg.textSize) +
+        '<div class="opt-label">牌子的样子 · 共 8 种</div><div class="seg-row" style="flex-wrap:wrap">' +
+        [['card','奶油白卡'],['choco','黑巧金字牌'],['pink','粉色卡'],['gold','金色牌'],['blue','蓝色卡'],['green','绿色卡'],['purple','紫色卡'],['red','红色卡']].map(function (o) {
           return '<button type="button" class="seg-btn" data-act="plaque" data-val="' + o[0] + '" aria-pressed="' + (cakeCfg.plaque === o[0]) + '">' + o[1] + '</button>';
         }).join('') + '</div>' +
         '<div class="opt-label">插几支蜡烛</div><div class="seg-row">' +
-        [[0, '不插'], [1, '1 支'], [2, '2 支'], [3, '3 支'], [5, '5 支']].map(function (p) {
+        [[0,'不插'],[1,'1 支'],[2,'2 支'],[3,'3 支'],[4,'4 支'],[5,'5 支'],[6,'6 支'],[8,'8 支'],[10,'10 支']].map(function (p) {
           return '<button type="button" class="seg-btn" data-act="candles" data-val="' + p[0] + '" aria-pressed="' + (cakeCfg.candles === p[0]) + '">' + p[1] + '</button>';
         }).join('') + '</div>' +
-        '<div class="opt-label">蜡烛的样子</div><div class="chip-grid">' +
+        '<div class="opt-label">蜡烛的样子 · 共 ' + CANDLE_STYLES.length + ' 种</div><div class="chip-grid">' +
         CANDLE_STYLES.map(function (s) {
           var bg = s.id === 'rainbow' ? 'repeating-linear-gradient(115deg,#ff8fab 0 5px,#fff2f7 5px 9px,#ffd98a 9px 14px,#fff2f7 14px 18px,#7fd8f2 18px 23px,#fff2f7 23px 27px)'
             : (s.id === 'gold' || s.id === 'bent') ? 'linear-gradient(120deg,#b9822e,#f2d07e 45%,#ffeeb8 60%,#c99634)'
@@ -8992,15 +9473,26 @@ three/build/three.module.js:
           var dots = s.id === 'galaxy' ? '<svg viewBox="0 0 32 32"><path d="' + sparklePath(12, 12, 5) + '" fill="#ffd98a"/><circle cx="23" cy="21" r="1.8" fill="#ffd98a"/></svg>' : '';
           return chipHTML('candle-style', s.id, cakeCfg.candleStyle === s.id, '<span class="sw" style="background:' + bg + '">' + dots + '</span>', s.name);
         }).join('') + '</div>' +
-        '<div class="opt-label">蛋糕放在什么盘子上</div><div class="chip-grid two">' +
+        '<div class="opt-label">底盘包装 · 共 ' + PLATES.length + ' 种</div><div class="chip-grid two">' +
         PLATES.map(function (p) {
           return chipHTML('plate', p.id, cakeCfg.plate === p.id, '<span class="sw" style="width:66px;height:40px;border-radius:12px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(210,200,255,.2)">' + plateIcon(p.id) + '</span>', p.name);
         }).join('') + '</div>' +
         '<div class="opt-label">氛围光</div>' +
-        segRow('mood', [['candle','烛光'], ['starry','星空'], ['cream','奶油暖光']], cakeCfg.mood);
+        segRow('mood', [['candle','烛光'],['starry','星空'],['cream','奶油暖光'],['pink','粉色派对'],['blue','蓝色梦境'],['garden','花园'],['sunset','落日'],['snow','雪夜']], cakeCfg.mood);
     }
     cakeOptions.innerHTML = html;
     cakeOptions.scrollTop = scroll;
+    applyOptFilter();
+    var searchInput = cakeOptions.querySelector('.opt-search');
+    if (searchInput) searchInput.addEventListener('input', function () { optQuery = searchInput.value; applyOptFilter(); });
+    var colorPick = document.getElementById('creamColorPick');
+    if (colorPick) colorPick.addEventListener('input', function () {
+      var custom = byId(CREAMS, 'creamCustom');
+      custom.c = colorPick.value; custom.shade = colorPick.value; custom.hi = '#ffffff';
+      cakeCfg.cream = 'creamCustom'; markCustom(); renderPreview(false);
+    });
+    var charInput = document.getElementById('shapeCharInput');
+    if (charInput) charInput.addEventListener('input', function () { cakeCfg.shapeChar = charInput.value; renderPreview(false); });
     var input = document.getElementById('cakeTextInput');
     if (input) {
       input.addEventListener('input', function () {
@@ -9099,7 +9591,7 @@ three/build/three.module.js:
     else if (act === 'mood') cakeCfg.mood = val;
     else if (act === 'plaque') cakeCfg.plaque = val;
     else if (act === 'cream') cakeCfg.cream = val;
-    else if (act === 'shape') { cakeCfg.shape = val; if (val === 'offset' && cakeCfg.layers < 2) cakeCfg.layers = 2; pop = true; }
+    else if (act === 'shape') { cakeCfg.shape = val; if ((val === 'offset' || val === 'offset3') && cakeCfg.layers < 2) cakeCfg.layers = val === 'offset3' ? 3 : 2; pop = true; }
     else if (act === 'height') { cakeCfg.height = val; pop = true; }
     else if (act === 'finish') { cakeCfg.finish = val; pop = true; }
     else if (act === 'piping') { cakeCfg.piping = val; pop = true; }
@@ -9117,6 +9609,12 @@ three/build/three.module.js:
     else if (act === 'plate') { cakeCfg.plate = val; pop = true; }
     else if (act === 'text-preset') cakeCfg.text = val;
     else if (act === 'text-color') cakeCfg.textColor = val;
+    else if (act === 'filling') cakeCfg.filling = val;
+    else if (act === 'cream-type') cakeCfg.creamType = val;
+    else if (act === 'drip-len') cakeCfg.dripLen = val;
+    else if (act === 'drip-density') cakeCfg.dripDensity = val;
+    else if (act === 'text-font') cakeCfg.textFont = val;
+    else if (act === 'text-size') cakeCfg.textSize = val;
     if (cakeCfg.preset) { cakeCfg.preset = null; renderPresets(); }
     renderPreview(pop);
     renderOptions();
@@ -9137,18 +9635,18 @@ three/build/three.module.js:
   var fruitTrash = document.getElementById('fruitTrash');
   function fruitByN(n) { for (var i = 0; i < cakeCfg.fruitItems.length; i++) if (cakeCfg.fruitItems[i].n === n) return cakeCfg.fruitItems[i]; return null; }
   function markCustom() { if (cakeCfg.preset) { cakeCfg.preset = null; renderPresets(); } }
-  function refreshFruitPanel() { if (activeTab === 'fruit') renderOptions(); }
+  function refreshFruitPanel() { if (activeTab === 'fruit' || activeTab === 'decor') renderOptions(); }
   function syncFruitUI() {
     cakeStage.classList.toggle('placing', !!inHandFruit);
     if (inHandFruit) {
       fruitBanner.innerHTML = '<span class="fb-icon">' + decorIcon(inHandFruit) + '</span>' +
-        '<span>点蛋糕放' + byId(FRUITS, inHandFruit).name + ' · 可连放多颗</span>' +
+        '<span>点蛋糕放' + byId(DECORS, inHandFruit).name + ' · 可连放多颗</span>' +
         '<button type="button" class="primary" data-fbar="done">放好了</button>';
       fruitBanner.hidden = false;
     } else fruitBanner.hidden = true;
     var it = selectedFruitN !== null ? fruitByN(selectedFruitN) : null;
     if (it && !fruitDrag) {
-      fruitTools.innerHTML = '<span>' + byId(FRUITS, it.id).name + '</span>' +
+      fruitTools.innerHTML = '<span>' + byId(DECORS, it.id).name + '</span>' +
         '<button type="button" class="round" data-ftool="small" aria-label="小一点">−</button>' +
         '<button type="button" class="round" data-ftool="big" aria-label="大一点">＋</button>' +
         '<button type="button" data-ftool="rotate">转一下</button>' +
@@ -9291,6 +9789,8 @@ three/build/three.module.js:
       markCustom(); renderPreview(false); renderOptions(); tick(72);
       return;
     }
+    var catBtn = e.target.closest('[data-catfilter]');
+    if (catBtn) { optCat = catBtn.dataset.catfilter; renderOptions(); tick(79); return; }
     var chip = e.target.closest('.fruit-chip'); if (!chip) return;
     if (suppressFruitClick) { suppressFruitClick = false; return; }
     ensureAudio();
