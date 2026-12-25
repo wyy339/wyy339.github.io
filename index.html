@@ -459,12 +459,80 @@
   @keyframes cakePop { 0% { transform: scale(.93) translateY(8px); } 60% { transform: scale(1.025); } 100% { transform: none; } }
   /* 分层爆炸视图：--ex 0 合上 / 1 拆开，各部件按 --off 平移 */
   .cake-svg .cake-root {
-    transform: translate(calc(var(--ex, 0) * 30px), calc(var(--ex, 0) * 66px)) scale(calc(1 - var(--ex, 0) * .16));
-    transform-origin: 320px 370px; transform-box: view-box; transition: transform .75s cubic-bezier(.25,.9,.3,1);
+    transform: translate(0, calc(var(--ex, 0) * 58px)) scale(calc(1 - var(--ex, 0) * .13));
+    transform-origin: 320px 370px; transform-box: view-box; transition: transform .8s cubic-bezier(.25,.9,.3,1);
   }
-  .cake-svg .part { transform: translateY(calc(var(--ex, 0) * var(--off, 0px))); transition: transform .75s cubic-bezier(.25,.9,.3,1); }
+  .cake-svg .part { transform: translateY(calc(var(--ex, 0) * var(--off, 0px))); transition: transform .8s cubic-bezier(.25,.9,.3,1), opacity .35s ease, filter .35s ease; }
   .cake-svg .guide { opacity: calc(var(--ex, 0) * .8); transition: opacity .5s ease; }
   .cake-svg .part-label { opacity: calc(var(--ex, 0)); transition: opacity .5s ease .15s; }
+  /* EXPLODE_DETAIL_V2 拆开详细视图：编号徽章 + 引导线 + 高亮 */
+  .cake-svg .explode-badge { cursor: pointer; }
+  .cake-svg .explode-badge .badge-num { font-size: 19px; font-weight: 900; fill: #571233; text-anchor: middle; }
+  .cake-svg .explode-badge .badge-name {
+    font-size: 16.5px; font-weight: 800; letter-spacing: .04em; fill: #fff3d9;
+    paint-order: stroke; stroke: rgba(16,12,52,.88); stroke-width: 4.5px; stroke-linejoin: round;
+  }
+  .cake-svg .explode-badge .badge-leader { stroke: rgba(255,217,138,.85); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; fill: none; }
+  .cake-svg .explode-badge .badge-dot { fill: #ffd98a; stroke: rgba(16,12,52,.7); stroke-width: 1.4; }
+  .cake-svg .explode-badge.selected .badge-circle { fill: #ffadd0; stroke: #fff0f7; stroke-width: 3.4; }
+  .cake-svg .part.explode-dim { opacity: .22; }
+  .cake-svg .part.explode-focus { filter: drop-shadow(0 0 10px rgba(255,173,208,.95)) drop-shadow(0 10px 14px rgba(0,0,10,.45)); }
+  #builder.exploded-mode #presetStrip, #builder.exploded-mode .builder-panel { display: none; }
+  #builder.exploded-mode .cake-stage { overflow: hidden; touch-action: none; cursor: grab; }
+  #builder.exploded-mode .cake-stage:active { cursor: grabbing; }
+  #cakePreview { transition: transform .3s ease; will-change: transform; }
+  #explodePanel {
+    position: relative; z-index: 6; flex: 0 1 44dvh; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch; margin: 0 12px calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 12px);
+    padding: 13px 14px 15px; border-radius: 24px; color: #efeaff;
+    background: linear-gradient(180deg, rgba(34,32,86,.94), rgba(17,16,52,.97));
+    border: 1px solid rgba(255,217,138,.42); box-shadow: 0 -12px 40px rgba(0,0,12,.5), inset 0 1px 0 rgba(255,255,255,.16);
+    backdrop-filter: blur(14px); scrollbar-width: none;
+  }
+  #explodePanel::-webkit-scrollbar { display: none; }
+  #explodePanel[hidden] { display: none; }
+  .explode-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .explode-head h3 { margin: 0; font-size: 17px; letter-spacing: .06em; color: #ffe9c4; }
+  .explode-head .explode-hint { flex: 1 1 100%; font-size: 12.5px; line-height: 1.55; color: rgba(216,208,255,.88); }
+  .explode-zoom { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .explode-zoom button {
+    font: inherit; cursor: pointer; min-width: 40px; min-height: 38px; padding: 5px 11px; border-radius: 999px;
+    font-size: 13px; font-weight: 800; color: #e6e0ff; background: rgba(255,255,255,.09);
+    border: 1px solid rgba(190,180,255,.42);
+  }
+  .explode-zoom button:active { transform: scale(.94); }
+  .explode-zoom .zoom-val { min-width: 48px; text-align: center; font-size: 13px; font-weight: 800; color: #ffd9ea; }
+  .explode-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 11px 0 4px; }
+  .explode-summary .sum-item {
+    padding: 8px 10px; border-radius: 14px; background: rgba(255,255,255,.055);
+    border: 1px solid rgba(190,180,255,.2); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere;
+  }
+  .explode-summary .sum-item b { display: block; font-size: 11.5px; letter-spacing: .14em; color: rgba(255,217,138,.95); margin-bottom: 2px; }
+  .explode-detail {
+    margin: 10px 0 4px; padding: 11px 13px; border-radius: 16px; font-size: 14px; line-height: 1.65;
+    color: #fff3d9; background: rgba(255,173,208,.13); border: 1px solid rgba(255,173,208,.5);
+  }
+  .explode-detail[hidden] { display: none; }
+  .explode-list-title { margin: 13px 2px 8px; font-size: 12.5px; letter-spacing: .16em; color: rgba(255,217,138,.95); }
+  #explodeList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+  #explodeList button {
+    font: inherit; cursor: pointer; width: 100%; text-align: left; display: grid;
+    grid-template-columns: 34px 1fr; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 16px;
+    color: #efeaff; background: rgba(255,255,255,.055); border: 1.5px solid rgba(190,180,255,.22);
+  }
+  #explodeList button:active { transform: scale(.99); }
+  #explodeList button.selected { border-color: #ffadd0; background: rgba(255,140,195,.16); box-shadow: 0 0 0 1px rgba(255,173,208,.55); }
+  #explodeList .ex-num {
+    width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 900; color: #571233; background: linear-gradient(180deg,#ffe3a8,#f2b556);
+    border: 1.5px solid #fff0cf;
+  }
+  #explodeList .ex-title { font-size: 15px; font-weight: 800; letter-spacing: .03em; }
+  #explodeList .ex-desc { display: block; margin-top: 2px; font-size: 13px; line-height: 1.55; color: rgba(216,208,255,.9); overflow-wrap: anywhere; }
+  @media (max-width: 420px) {
+    .explode-summary { grid-template-columns: 1fr; }
+    #explodePanel { flex-basis: 46dvh; margin-left: 8px; margin-right: 8px; padding: 12px 11px 14px; }
+  }
   .cake-svg .filling { opacity: calc(var(--ex, 0)); transition: opacity .55s ease .1s, transform .75s cubic-bezier(.25,.9,.3,1); }
   .cake-svg .flame { transform-box: view-box; animation: flicker 1.15s ease-in-out infinite alternate; }
   @keyframes flicker {
@@ -883,6 +951,22 @@
           <span id="explodeLabel">拆开看</span>
         </button>
       </div>
+    </div>
+    <div id="explodePanel" hidden aria-label="蛋糕拆开详情">
+      <div class="explode-head">
+        <h3 id="explodeTitle">拆开详情</h3>
+        <div class="explode-zoom" role="group" aria-label="拆开视图缩放">
+          <button type="button" id="explodeZoomOut" aria-label="缩小">－</button>
+          <span class="zoom-val" id="explodeZoomVal">100%</span>
+          <button type="button" id="explodeZoomIn" aria-label="放大">＋</button>
+          <button type="button" id="explodeZoomReset">重置</button>
+        </div>
+        <div class="explode-hint">编号和图上徽章一一对应。点清单里任意一层，或点图上的编号，就能高亮那一层；清单可以上下滑动，蛋糕可以放大后拖着看。点右上角「合上」恢复原样，摆好的水果装饰不会丢。</div>
+      </div>
+      <div class="explode-summary" id="explodeSummary"></div>
+      <div class="explode-detail" id="explodeDetail" hidden aria-live="polite"></div>
+      <div class="explode-list-title">从下往上 · 每一层是什么</div>
+      <ol id="explodeList"></ol>
     </div>
     <div class="builder-panel">
       <div id="gameBar">
@@ -8580,18 +8664,137 @@ three/build/three.module.js:
     }
     return items;
   }
+
+  /* ===== EXPLODE_DETAIL_V2 拆开详情：编号、名称、构成清单 ===== */
+  function explodeName(list, id) {
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (Array.isArray(it)) { if (it[0] === id) return it[1]; }
+      else if (it.id === id) return it.name;
+    }
+    return id || '—';
+  }
+  var EXPLODE_SHAPES = { round:'圆形', heart:'爱心形', square:'方形', rect:'长方形', oval:'椭圆形', hexagon:'六边形',
+    diamond:'菱形', flower:'花瓣形', star:'星形', cloud:'云朵形', offset:'双层错层', offset3:'三层错层',
+    number:'数字蛋糕', letter:'字母蛋糕' };
+  var EXPLODE_SIZES = { mini:'迷你 4 寸', petite:'精致 5 寸', classic:'经典 6 寸', grand:'大气 8 寸', xl:'豪华 10 寸', party:'派对 12 寸' };
+  var EXPLODE_HEIGHTS = { flat:'扁平', short:'矮胖', classic:'经典', tall:'高瘦', extraTall:'加高' };
+  var EXPLODE_MOODS = { candle:'烛光', starry:'星空', cream:'奶油暖光', pink:'粉色派对', blue:'蓝色梦境', garden:'花园', sunset:'落日', snow:'雪夜' };
+  var EXPLODE_PLAQUES = { card:'奶油白卡', choco:'黑巧金字牌', pink:'粉色卡', gold:'金色牌', blue:'蓝色卡', green:'绿色卡', purple:'紫色卡', red:'红色卡' };
+  function explodeLayerNames(cfg) {
+    return cfg.layers === 1 ? ['整层'] : cfg.layers === 2 ? ['下层', '上层']
+      : cfg.layers === 3 ? ['下层', '中层', '上层'] : ['最下层', '下中层', '上中层', '最上层'];
+  }
+  function explodePieceCounts(cfg) {
+    var fruitIds = {}, fruit = {}, decor = {}, fruitTotal = 0, decorTotal = 0;
+    FRUITS.forEach(function (f) { fruitIds[f.id] = f.name; });
+    (cfg.fruitItems || []).forEach(function (it) {
+      if (fruitIds[it.id]) { fruit[fruitIds[it.id]] = (fruit[fruitIds[it.id]] || 0) + 1; fruitTotal++; }
+      else {
+        var nm = explodeName(EXTRAS, it.id);
+        decor[nm] = (decor[nm] || 0) + 1; decorTotal++;
+      }
+    });
+    Object.keys(cfg.decor || {}).forEach(function (id) {
+      if (!cfg.decor[id]) return;
+      var nm = explodeName(EXTRAS, id);
+      if (!decor[nm]) { decor[nm] = 1; decorTotal++; }
+    });
+    function fmt(map) {
+      var ks = Object.keys(map);
+      return ks.length ? ks.map(function (k) { return k + '×' + map[k]; }).join('、') : '还没摆';
+    }
+    return { fruit: fruit, decor: decor, fruitTotal: fruitTotal, decorTotal: decorTotal,
+      fruitText: fmt(fruit), decorText: fmt(decor),
+      fruitKinds: Object.keys(fruit).length, decorKinds: Object.keys(decor).length };
+  }
+  function explodeEntries(cfg) {
+    var names = explodeLayerNames(cfg), counts = explodePieceCounts(cfg), out = [];
+    function add(key, short, title, detail) { out.push({ key: key, num: out.length + 1, short: short, title: title, detail: detail }); }
+    add('plate', '底盘', '底盘 · ' + explodeName(PLATES, cfg.plate),
+      '最下面托着整块蛋糕的是「' + explodeName(PLATES, cfg.plate) + '」，拆开时它单独往下分离，方便看清蛋糕底部。');
+    for (var i = 0; i < cfg.layers; i++) {
+      var fl = explodeName(FLAVORS, cfg.flavors[i]);
+      add('filling-' + i, '夹心', names[i] + '夹心 · ' + explodeName(FILLING_TYPES, cfg.filling),
+        names[i] + '里面夹的是「' + explodeName(FILLING_TYPES, cfg.filling) + '」，上下是' + fl + '胚，中间还有一层奶油。拆开时这片胚与夹心会单独露出来。');
+      add('tier-' + i, names[i] + '胚', names[i] + '蛋糕胚 · ' + fl,
+        names[i] + '胚体口味是「' + fl + '」。这一层的侧面和顶面抹着奶油' +
+        (cfg.drip && cfg.drip !== 'none' ? '，淋面也挂在这一层上' : '') +
+        (cfg.piping && cfg.piping !== 'none' ? '，裱花围在顶边' : '') + '。');
+    }
+    add('cream', '奶油', '奶油抹面 · ' + explodeName(CREAM_TYPES, cfg.creamType) + ' / ' + explodeName(CREAMS, cfg.cream),
+      '抹面用的是「' + explodeName(CREAM_TYPES, cfg.creamType) + '」，颜色「' + explodeName(CREAMS, cfg.cream) +
+      '」，侧面质感「' + explodeName(FINISHES, cfg.finish) + '」。顶面和裱花也是这个颜色，点这一项会高亮所有蛋糕层。');
+    if (cfg.drip && cfg.drip !== 'none') {
+      add('drip', '淋面', '淋面 · ' + explodeName(DRIPS_COL, cfg.drip),
+        '淋面是「' + explodeName(DRIPS_COL, cfg.drip) + '」，长度「' + explodeName([['short','短滴'],['classic','经典'],['long','长滴'],['extraLong','超长流淌']], cfg.dripLen) +
+        '」，密度「' + explodeName([['sparse','稀疏'],['classic','经典'],['dense','密集']], cfg.dripDensity) + '」，从顶面边缘往下流。');
+    }
+    if (cfg.piping && cfg.piping !== 'none') {
+      add('piping', '裱花', '裱花 · ' + explodeName(PIPINGS, cfg.piping),
+        '裱花样式是「' + explodeName(PIPINGS, cfg.piping) + '」，围着每层顶边一圈，颜色跟奶油一致。');
+    }
+    add('fruit', '水果', '水果 · ' + counts.fruitKinds + ' 种共 ' + counts.fruitTotal + ' 颗',
+      counts.fruitTotal ? ('一颗一颗摆上去的水果：' + counts.fruitText + '。拆开时它们跟着所在的那一层一起分离，合上后位置不变。')
+        : '这一层还没有摆水果。合上后去「摆水果」那一关，点一颗再点蛋糕就能放上去。');
+    add('decor', '装饰', '装饰 · ' + counts.decorKinds + ' 种共 ' + counts.decorTotal + ' 件',
+      counts.decorTotal ? ('装饰零件：' + counts.decorText + '。每件都是单独摆的，拆开时跟着所在层走，合上后位置不变。')
+        : '这一层还没有摆装饰。合上后去「加装饰」那一关挑零件摆上去。');
+    if ((cfg.text || '').trim()) {
+      add('plaque', '写字牌', '写字牌 · 「' + cfg.text.trim() + '」',
+        '正面的小牌子上写着「' + cfg.text.trim() + '」，牌子是「' + explodeName2(EXPLODE_PLAQUES, cfg.plaque) +
+        '」，字色「' + explodeName(TEXT_COLORS, cfg.textColor) + '」，字体「' + explodeName(TEXT_FONTS, cfg.textFont) +
+        '」，字号「' + explodeName([['small','小字'],['classic','经典'],['large','大字'],['xl','特大']], cfg.textSize) + '」。');
+    }
+    if (cfg.candles) {
+      add('candles', '蜡烛', '蜡烛 · ' + cfg.candles + ' 支' + explodeName(CANDLE_STYLES, cfg.candleStyle),
+        '最上面插着 ' + cfg.candles + ' 支「' + explodeName(CANDLE_STYLES, cfg.candleStyle) + '」，拆开时蜡烛升到最高处单独看。');
+    }
+    return out;
+  }
+  function explodeName2(map, id) { return map[id] || id || '—'; }
+  function explodeSummary(cfg) {
+    var names = explodeLayerNames(cfg), counts = explodePieceCounts(cfg);
+    var shape = explodeName2(EXPLODE_SHAPES, cfg.shape) +
+      ((cfg.shape === 'number' || cfg.shape === 'letter') && cfg.shapeChar ? '「' + cfg.shapeChar + '」' : '');
+    return [
+      ['形状 / 尺寸 / 层数', shape + ' · ' + explodeName2(EXPLODE_SIZES, cfg.size) + ' · ' + cfg.layers + ' 层 · 每层' + explodeName2(EXPLODE_HEIGHTS, cfg.height)],
+      ['胚口味（从下往上）', names.map(function (nm, i) { return nm + ' ' + explodeName(FLAVORS, cfg.flavors[i]); }).join('；')],
+      ['夹心', explodeName(FILLING_TYPES, cfg.filling)],
+      ['奶油', explodeName(CREAM_TYPES, cfg.creamType) + ' · ' + explodeName(CREAMS, cfg.cream) + ' · ' + explodeName(FINISHES, cfg.finish)],
+      ['裱花 / 淋面', explodeName(PIPINGS, cfg.piping) + ' / ' + explodeName(DRIPS_COL, cfg.drip)],
+      ['水果', counts.fruitKinds + ' 种共 ' + counts.fruitTotal + ' 颗：' + counts.fruitText],
+      ['装饰', counts.decorKinds + ' 种共 ' + counts.decorTotal + ' 件：' + counts.decorText],
+      ['蜡烛 / 祝福语', (cfg.candles ? cfg.candles + ' 支' + explodeName(CANDLE_STYLES, cfg.candleStyle) : '不插蜡烛') +
+        ' / ' + ((cfg.text || '').trim() ? '「' + cfg.text.trim() + '」' : '没写字')],
+      ['底盘 / 背景氛围', explodeName(PLATES, cfg.plate) + ' / ' + explodeName2(EXPLODE_MOODS, cfg.mood)]
+    ];
+  }
+  function explodeBadge(entry, x, y, anchorX, anchorY, side) {
+    if (!entry) return '';
+    var tx = side === 'left' ? x + 25 : x - 25;
+    var anchor = side === 'left' ? 'start' : 'end';
+    var lx = side === 'left' ? x + 19 : x - 19;
+    return '<g class="part-label explode-badge" opacity="0" data-explode-key="' + entry.key + '" role="button" aria-label="' + escHtml(entry.title) + '">' +
+      '<path class="badge-leader" d="M' + f1(lx) + ' ' + f1(y) + 'L' + f1(anchorX) + ' ' + f1(anchorY) + '"/>' +
+      '<circle class="badge-dot" cx="' + f1(anchorX) + '" cy="' + f1(anchorY) + '" r="5"/>' +
+      '<circle class="badge-circle" cx="' + f1(x) + '" cy="' + f1(y) + '" r="18" fill="url(#pv-gold)" stroke="#fff0cf" stroke-width="2"/>' +
+      '<text class="badge-num" x="' + f1(x) + '" y="' + f1(y + 7) + '">' + entry.num + '</text>' +
+      '<text class="badge-name" x="' + f1(tx) + '" y="' + f1(y + 6) + '" text-anchor="' + anchor + '">' + escHtml(entry.short) + '</text></g>';
+  }
   function drawFruitItems(cfg, uid, tiers, tierOff, topOff, interactive) {
     var items = (cfg.fruitItems || []).slice().sort(function (a, b) { return a.y - b.y; });
     var top = tiers[tiers.length - 1];
     return items.map(function (it) {
       /* 拆开看时，水果跟着它所在的那一层一起走 */
-      var off = 48;
+      var off = 86;
       if (it.y < top.topY + top.ry + 18) off = topOff;
       else for (var i = tiers.length - 1; i >= 0; i--) {
         if (it.y < tiers[i].bottomC + tiers[i].ry + 14) { off = tierOff(tiers[i].i) - 12; break; }
       }
       var sel = interactive && it.n === selectedFruitN;
-      return '<g class="part fruit-item" data-fruit-n="' + it.n + '" style="--off:' + Math.round(off) + 'px"><g class="fruit-move">' +
+      var isFruitPiece = FRUITS.some(function (f) { return f.id === it.id; });
+      return '<g class="part fruit-item" data-fruit-n="' + it.n + '" data-explode-keys="' + (isFruitPiece ? 'fruit' : 'decor') + '" style="--off:' + Math.round(off) + 'px"><g class="fruit-move">' +
         softShadow(uid, it.x + it.s * 0.16, it.y + it.s * 0.94, it.s * 1.04, it.s * 0.33, it.id === 'mint' ? 0.55 : 0.92) +
         drawFruit(it.id, it.x, it.y, it.s, it.rot, uid, it.v) +
         (sel ? '<circle cx="' + f1(it.x) + '" cy="' + f1(it.y) + '" r="' + f1(Math.max(30, it.s * 1.34)) +
@@ -8809,9 +9012,11 @@ three/build/three.module.js:
 
     var top = tiers[tiers.length - 1];
     var toppings = drawToppings(top, cx, cfg, uid);
-    var gap = cfg.layers === 4 ? 52 : cfg.layers === 3 ? 68 : 78;
+    var gap = cfg.layers === 4 ? 62 : cfg.layers === 3 ? 82 : 96;
     var tierOff = function (i) { return -i * gap; };
-    var topOff = tierOff(top.i) - gap * 0.94;
+    var topOff = tierOff(top.i) - gap * 1.04;
+    var exMap = {};
+    if (withLabels) explodeEntries(cfg).forEach(function (e) { exMap[e.key] = e; });
     var body = EL(cx, 372, 330, 322, 'url(#' + uid + '-mood)');
     var srnd = seeded(1226), si;
     for (si = 0; si < 24; si++) {
@@ -8821,18 +9026,23 @@ three/build/three.module.js:
         : CI(sx, sy, 1.2 + srnd() * 1.8, '#ffe9c4', ' opacity="' + f1(0.35 + srnd() * 0.6) + '"');
     }
     body += '<line class="guide" opacity="0" x1="' + cx + '" y1="70" x2="' + cx + '" y2="620" stroke="rgba(255,217,138,.7)" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/>';
-    body += '<g class="part" style="--off:48px">' + drawPlate(cfg, cx, uid) + '</g>';
-    var labelNames = cfg.layers === 1 ? ['蛋糕'] : cfg.layers === 2 ? ['下层', '上层'] : cfg.layers === 3 ? ['下层', '中层', '上层'] : ['最下层', '下中层', '上中层', '最上层'];
+    body += '<g class="part" data-explode-keys="plate" style="--off:86px">' + drawPlate(cfg, cx, uid) +
+      (withLabels ? explodeBadge(exMap.plate, 54, 548, cx - 238, 522, 'left') : '') + '</g>';
     tiers.forEach(function (t) {
-      body += '<g class="part filling" opacity="0" style="--off:' + (tierOff(t.i) + 36) + 'px"><g transform="translate(' + (t.dx || 0) + ' 0)">' + drawFilling(t, cx, cfg, uid) + '</g></g>';
+      body += '<g class="part filling" data-explode-keys="filling-' + t.i + '" opacity="0" style="--off:' + (tierOff(t.i) + Math.round(gap * 0.52)) + 'px"><g transform="translate(' + (t.dx || 0) + ' 0)">' + drawFilling(t, cx, cfg, uid) + '</g>' +
+        (withLabels ? explodeBadge(exMap['filling-' + t.i], 54, t.bottomC + 16, cx - t.rx + 26, t.bottomC + 16, 'left') : '') + '</g>';
       var inner = drawTier(t, cx, cfg, uid, t.i === top.i);
-      if (withLabels) {
-        var fl = byId(FLAVORS, cfg.flavors[t.i]);
-        inner += '<g class="part-label" opacity="0"><line x1="' + f1(cx - t.rx - 8) + '" y1="' + f1(t.topY + t.h / 2) + '" x2="' + f1(cx - t.rx - 28) + '" y2="' + f1(t.topY + t.h / 2) + '" stroke="rgba(220,212,255,.7)" stroke-width="1.6"/>' +
-          '<text x="' + f1(cx - t.rx - 34) + '" y="' + f1(t.topY + t.h / 2 + 6) + '" text-anchor="end" font-size="17" font-weight="700" letter-spacing="1" fill="#e2dbff">' + labelNames[t.i] + '·' + fl.name + '</text></g>';
-      }
-      body += '<g class="part" style="--off:' + tierOff(t.i) + 'px"><g transform="translate(' + (t.dx || 0) + ' 0)">' + inner + '</g></g>';
+      var tierKeys = 'tier-' + t.i + ' cream' + (cfg.drip && cfg.drip !== 'none' ? ' drip' : '') + (cfg.piping && cfg.piping !== 'none' ? ' piping' : '');
+      body += '<g class="part" data-explode-keys="' + tierKeys + '" style="--off:' + tierOff(t.i) + 'px"><g transform="translate(' + (t.dx || 0) + ' 0)">' + inner + '</g>' +
+        (withLabels ? explodeBadge(exMap['tier-' + t.i], 54, t.topY + t.h * 0.52, cx - t.rx + 18, t.topY + t.h * 0.52, 'left') : '') + '</g>';
     });
+    if (withLabels) {
+      /* 奶油/淋面/裱花在右侧单独编号，跟着顶层一起分离 */
+      var sideBadges = explodeBadge(exMap.cream, 586, top.topY + top.h * 0.48, cx + top.rx - 16, top.topY + top.h * 0.48, 'right');
+      if (exMap.drip) sideBadges += explodeBadge(exMap.drip, 586, top.topY + top.h * 0.16, cx + top.rx - 12, top.topY + top.h * 0.16, 'right');
+      if (exMap.piping) sideBadges += explodeBadge(exMap.piping, 586, top.topY - 16, cx + top.rx * 0.72, top.topY - 8, 'right');
+      body += '<g class="part" data-explode-keys="cream drip piping" style="--off:' + tierOff(top.i) + 'px">' + sideBadges + '</g>';
+    }
     /* 丝带蝴蝶结绑在最下面那层正面偏右，写字牌在中间 */
     var base = tiers[0], front = '';
     if (cfg.decor.bow) {
@@ -8847,10 +9057,18 @@ three/build/three.module.js:
         ? drawCardPlaque(cfg, uid, cx, 592)
         : drawCardPlaque(cfg, uid, cx - (cfg.decor.bow ? base.rx * 0.14 : 0), base.topY + base.ry + base.h * 0.66);
     }
-    body += '<g class="part" style="--off:0px"><g transform="translate(' + (base.dx || 0) + ' 0)">' + front + '</g></g>';
-    body += '<g class="part" style="--off:' + topOff + 'px"><g transform="translate(' + (top.dx || 0) + ' 0)">' + toppings.back + '</g></g>';
-    body += '<g class="part" style="--off:' + (topOff - 18) + 'px"><g transform="translate(' + (top.dx || 0) + ' 0)">' + drawCandles(top, cx, cfg, uid) + '</g></g>';
-    body += '<g class="part" style="--off:' + topOff + 'px"><g transform="translate(' + (top.dx || 0) + ' 0)">' + toppings.mid + toppings.front + '</g></g>';
+    body += '<g class="part" data-explode-keys="plaque decor" style="--off:8px"><g transform="translate(' + (base.dx || 0) + ' 0)">' + front + '</g>' +
+      (withLabels && exMap.plaque ? explodeBadge(exMap.plaque, 586, base.bottomC - 36, cx + base.rx * 0.42, base.topY + base.ry + base.h * 0.66, 'right') : '') + '</g>';
+    body += '<g class="part" data-explode-keys="decor" style="--off:' + topOff + 'px"><g transform="translate(' + (top.dx || 0) + ' 0)">' + toppings.back + '</g></g>';
+    body += '<g class="part" data-explode-keys="candles" style="--off:' + (topOff - 34) + 'px"><g transform="translate(' + (top.dx || 0) + ' 0)">' + drawCandles(top, cx, cfg, uid) + '</g>' +
+      (withLabels && exMap.candles ? explodeBadge(exMap.candles, 586, top.topY - 118, cx + top.rx * 0.55, top.topY - 96, 'right') : '') + '</g>';
+    body += '<g class="part" data-explode-keys="decor" style="--off:' + topOff + 'px"><g transform="translate(' + (top.dx || 0) + ' 0)">' + toppings.mid + toppings.front + '</g></g>';
+    if (withLabels) {
+      body += '<g class="part" data-explode-keys="fruit" style="--off:' + topOff + 'px">' +
+        explodeBadge(exMap.fruit, 54, top.topY - 44, cx - top.rx * 0.62, top.topY - 18, 'left') + '</g>' +
+        '<g class="part" data-explode-keys="decor" style="--off:' + topOff + 'px">' +
+        explodeBadge(exMap.decor, 586, top.topY - 62, cx + top.rx * 0.66, top.topY - 30, 'right') + '</g>';
+    }
     if ((cfg.shape === 'number' || cfg.shape === 'letter') && cfg.shapeChar) {
       body += '<g class="part" style="--off:' + topOff + 'px"><text x="' + cx + '" y="' + f1(top.topY + top.ry * 0.55) +
         '" text-anchor="middle" font-size="92" font-weight="800" fill="' + byId(CREAMS, cfg.cream).c +
@@ -8859,6 +9077,10 @@ three/build/three.module.js:
     body += drawFruitItems(cfg, uid, tiers, tierOff, topOff, withLabels);
     if (cfg.candles) body += EL(cx, top.topY + 16, 200, 66, '#ffbe78', ' opacity=".13" pointer-events="none" filter="url(#' + uid + '-b7)"/>');
     var minY = Math.round(top.topY - (cfg.decor.wings || cfg.decor.moon || cfg.decor.stars || cfg.decor.bigBow || cfg.decor.crown ? 262 : 228));
+    if (withLabels === 'explode') {
+      return '<svg class="cake-svg" viewBox="-36 ' + (minY - 190) + ' 712 ' + (672 - minY + 280) + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="蛋糕拆开详细视图">' + defs +
+        '<g class="cake-root">' + body + '</g></svg>';
+    }
     return '<svg class="cake-svg" viewBox="0 ' + minY + ' 640 ' + (672 - minY) + '" xmlns="http://www.w3.org/2000/svg" role="img">' + defs +
       '<g class="cake-root">' + body + '</g></svg>';
   }
@@ -9041,6 +9263,7 @@ three/build/three.module.js:
   var cakeOptions = document.getElementById('cakeOptions');
   var explodeBtn = document.getElementById('explodeBtn');
   var exploded = false, activeTab = 'layers', editingLayer = 0, builderReady = false;
+  var explodeSel = null, explodeZoom = 1, explodePanX = 0, explodePanY = 0, explodePan = null;
 
   document.querySelectorAll('.starfield').forEach(function (box) {
     var n = parseInt(box.dataset.stars || '80', 10), html = '';
@@ -9544,7 +9767,7 @@ three/build/three.module.js:
   });
   function renderPreview(pop) {
     if (exploded) {
-      cakePreview.innerHTML = renderCakeSVG(explodedCfg(), 'pv', true);
+      cakePreview.innerHTML = renderCakeSVG(explodedCfg(), 'pv', 'explode');
       cakePreview.style.setProperty('--ex', '0');
       requestAnimationFrame(function () { requestAnimationFrame(function () { cakePreview.style.setProperty('--ex', '1'); }); });
     } else {
@@ -9554,8 +9777,83 @@ three/build/three.module.js:
     if (pop && !reduced) {
       cakePreview.classList.remove('pop'); void cakePreview.offsetWidth; cakePreview.classList.add('pop');
     }
+    syncExplodePanel();
     syncFruitUI();
   }
+  /* ===== EXPLODE_DETAIL_V2 拆开详情面板：清单 / 高亮 / 缩放拖动 ===== */
+  function applyExplodeZoom() {
+    var val = document.getElementById('explodeZoomVal');
+    if (val) val.textContent = Math.round(explodeZoom * 100) + '%';
+    cakePreview.style.transform = exploded
+      ? 'translate(' + explodePanX + 'px,' + explodePanY + 'px) scale(' + explodeZoom + ')' : '';
+  }
+  function applyExplodeHighlight() {
+    cakePreview.querySelectorAll('.part[data-explode-keys]').forEach(function (g) {
+      var keys = (g.getAttribute('data-explode-keys') || '').split(' ');
+      var hit = explodeSel && keys.indexOf(explodeSel) >= 0;
+      g.classList.toggle('explode-focus', !!hit);
+      g.classList.toggle('explode-dim', !!explodeSel && !hit);
+    });
+    cakePreview.querySelectorAll('.explode-badge').forEach(function (b) {
+      b.classList.toggle('selected', b.getAttribute('data-explode-key') === explodeSel);
+    });
+    document.querySelectorAll('#explodeList button').forEach(function (b) {
+      b.classList.toggle('selected', b.getAttribute('data-explode-key') === explodeSel);
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-explode-key') === explodeSel));
+    });
+  }
+  function selectExplode(key) {
+    explodeSel = explodeSel === key ? null : key;
+    var detail = document.getElementById('explodeDetail');
+    var entry = explodeEntries(cakeCfg).filter(function (e) { return e.key === explodeSel; })[0];
+    if (detail) {
+      detail.hidden = !entry;
+      detail.innerHTML = entry ? '<b>' + entry.num + '. ' + escHtml(entry.title) + '</b><br>' + escHtml(entry.detail) : '';
+    }
+    applyExplodeHighlight();
+    if (entry) { try { tick(84); } catch (err) {} }
+  }
+  function syncExplodePanel() {
+    var panel = document.getElementById('explodePanel');
+    if (!panel) return;
+    builderScreen.classList.toggle('exploded-mode', exploded);
+    panel.hidden = !exploded;
+    if (!exploded) {
+      explodeSel = null; explodeZoom = 1; explodePanX = 0; explodePanY = 0;
+      applyExplodeZoom();
+      return;
+    }
+    var entries = explodeEntries(cakeCfg);
+    if (explodeSel && !entries.some(function (e) { return e.key === explodeSel; })) explodeSel = null;
+    document.getElementById('explodeTitle').textContent = '拆开详情 · 共 ' + entries.length + ' 部分';
+    document.getElementById('explodeSummary').innerHTML = explodeSummary(cakeCfg).map(function (row) {
+      return '<div class="sum-item"><b>' + escHtml(row[0]) + '</b>' + escHtml(row[1]) + '</div>';
+    }).join('');
+    document.getElementById('explodeList').innerHTML = entries.map(function (e) {
+      return '<li><button type="button" data-explode-key="' + e.key + '" aria-pressed="false">' +
+        '<span class="ex-num">' + e.num + '</span><span><span class="ex-title">' + escHtml(e.title) + '</span>' +
+        '<span class="ex-desc">' + escHtml(e.detail) + '</span></span></button></li>';
+    }).join('');
+    var detail = document.getElementById('explodeDetail');
+    var entry = entries.filter(function (e) { return e.key === explodeSel; })[0];
+    detail.hidden = !entry;
+    detail.innerHTML = entry ? '<b>' + entry.num + '. ' + escHtml(entry.title) + '</b><br>' + escHtml(entry.detail) : '';
+    applyExplodeZoom();
+    applyExplodeHighlight();
+  }
+  document.getElementById('explodeList').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-explode-key]'); if (!btn) return;
+    selectExplode(btn.getAttribute('data-explode-key'));
+  });
+  document.getElementById('explodeZoomIn').addEventListener('click', function () {
+    explodeZoom = Math.min(1.8, Math.round((explodeZoom + 0.15) * 100) / 100); applyExplodeZoom(); tick(82);
+  });
+  document.getElementById('explodeZoomOut').addEventListener('click', function () {
+    explodeZoom = Math.max(0.7, Math.round((explodeZoom - 0.15) * 100) / 100); applyExplodeZoom(); tick(76);
+  });
+  document.getElementById('explodeZoomReset').addEventListener('click', function () {
+    explodeZoom = 1; explodePanX = 0; explodePanY = 0; applyExplodeZoom(); tick(79);
+  });
   function enterBuilder() {
     if (!builderReady) { builderReady = true; renderPresets(); renderTabs(); renderOptions(); renderPreview(false); }
     updateGameBar();
@@ -9704,6 +10002,15 @@ three/build/three.module.js:
     fruitTools.hidden = true;
   }
   cakeStage.addEventListener('pointerdown', function (e) {
+    if (exploded) {
+      if (e.target.closest('.stage-tools, .fruit-bar')) return;
+      var badge = e.target.closest ? e.target.closest('.explode-badge') : null;
+      var part = e.target.closest ? e.target.closest('[data-explode-keys]') : null;
+      explodePan = { x: e.clientX, y: e.clientY, panX: explodePanX, panY: explodePanY, moved: false,
+        key: badge ? badge.getAttribute('data-explode-key')
+          : part ? (part.getAttribute('data-explode-keys') || '').split(' ')[0] : null };
+      return;
+    }
     if (fruitDrag || e.target.closest('.stage-tools, .fruit-bar')) return;
     var node = e.target.closest ? e.target.closest('.fruit-item') : null;
     if (node) {
@@ -9733,6 +10040,16 @@ three/build/three.module.js:
     }
   });
   window.addEventListener('pointermove', function (e) {
+    if (explodePan) {
+      var pdx = e.clientX - explodePan.x, pdy = e.clientY - explodePan.y;
+      if (Math.abs(pdx) + Math.abs(pdy) > 6) explodePan.moved = true;
+      if (explodePan.moved) {
+        explodePanX = Math.max(-220, Math.min(220, explodePan.panX + pdx));
+        explodePanY = Math.max(-220, Math.min(220, explodePan.panY + pdy));
+        applyExplodeZoom();
+      }
+      return;
+    }
     if (!fruitDrag) return;
     var p = stagePoint(e.clientX, e.clientY); if (!p) return;
     fruitDrag.dx = p.x - fruitDrag.start.x;
@@ -9772,8 +10089,15 @@ three/build/three.module.js:
     renderPreview(false);   /* 重新按纵坐标排序，落定的阴影也在这里 */
     refreshFruitPanel();
   }
-  window.addEventListener('pointerup', function (e) { endFruitDrag(false, e); });
-  window.addEventListener('pointercancel', function () { endFruitDrag(true); });
+  window.addEventListener('pointerup', function (e) {
+    if (explodePan) {
+      var ep = explodePan; explodePan = null;
+      if (!ep.moved && ep.key) selectExplode(ep.key);
+      return;
+    }
+    endFruitDrag(false, e);
+  });
+  window.addEventListener('pointercancel', function () { explodePan = null; endFruitDrag(true); });
 
   /* 水果盘：点一颗拿起；鼠标可以直接拖到蛋糕上 */
   var suppressFruitClick = false, chipDrag = null;
@@ -9835,6 +10159,7 @@ three/build/three.module.js:
 
   explodeBtn.addEventListener('click', function () {
     exploded = !exploded;
+    explodeSel = null; explodeZoom = 1; explodePanX = 0; explodePanY = 0;
     explodeBtn.classList.toggle('on', exploded);
     explodeBtn.setAttribute('aria-pressed', String(exploded));
     document.getElementById('explodeLabel').textContent = exploded ? '合上' : '拆开看';
