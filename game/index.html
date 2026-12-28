@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>雾夜庄园 · 4v1 追逃</title>
+<title>雾夜庄园 · 信号塔追逃</title>
 <style>
 :root{
   --gold:#d8b36a;--gold2:#f3ddab;--wine:#7e1f2e;--wine2:#a52a3c;
@@ -140,7 +140,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070a12;color:var(--in
 .screen.active{display:flex}
 .screen .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,8,16,.55),rgba(6,8,16,.28) 40%,rgba(6,8,16,.88))}
 .screen .body{position:relative;margin:auto;width:min(920px,94vw);max-height:100%;overflow-y:auto;
-  padding:18px 10px calc(18px + var(--bottom));scrollbar-width:none;text-align:center}
+  padding:18px 10px calc(84px + var(--bottom));scrollbar-width:none;text-align:center}
 .screen .body::-webkit-scrollbar{display:none}
 .kicker{letter-spacing:.42em;font-size:12px;color:var(--gold);text-indent:.42em}
 .title{font-size:clamp(44px,9vw,84px);line-height:1.08;margin:8px 0 4px;font-weight:900;
@@ -231,6 +231,56 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070a12;color:var(--in
   #btnCrouch{right:104px;bottom:140px;width:48px;height:48px}
   #btns{height:200px}
 }
+
+/* ---- 复玩修复：顶部不重叠 / sticky 主按钮 / 气泡 / 摇杆底盘 ---- */
+#teamBar{width:min(440px,calc(100vw - 122px))}
+.mate{flex:1 1 0;min-width:0}
+.mate b,.mate span{overflow:hidden;text-overflow:ellipsis}
+.gbtn{overflow:hidden;padding:3px}
+.gbtn .tx{max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.gbtn small{max-width:88%;text-align:center;white-space:normal;overflow:hidden}
+#coach{left:var(--safeL);right:auto;transform:none;text-align:left;pointer-events:none;
+  bottom:calc(164px + var(--bottom));max-width:min(350px,54vw);font-size:13.5px;padding:9px 14px}
+#joyHint{position:absolute;left:calc(var(--safeL) + 14px);bottom:calc(22px + var(--bottom));
+  width:118px;height:118px;border-radius:50%;pointer-events:none;
+  border:2px dashed rgba(216,179,106,.38);
+  background:radial-gradient(circle,rgba(20,22,38,.16),rgba(20,22,38,.34))}
+#joyHint::after{content:"";position:absolute;left:50%;top:50%;width:52px;height:52px;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(243,221,171,.34),rgba(165,42,60,.30) 72%);
+  border:2px solid rgba(216,179,106,.35)}
+#joyHint span{position:absolute;left:0;right:0;bottom:9px;text-align:center;
+  font-size:11px;letter-spacing:.3em;text-indent:.3em;color:rgba(243,221,171,.75)}
+#joyHint.hide{display:none}
+.sticky-actions{position:sticky;bottom:calc(12px + var(--bottom));z-index:4;
+  padding:12px 0 6px;margin-top:6px;
+  background:linear-gradient(180deg,rgba(6,8,16,0),rgba(6,8,16,.94) 46%)}
+.sticky-actions .btn-main{margin-top:0;white-space:nowrap;max-width:94vw}
+@media (max-width:640px){.btn-main{padding:13px 34px;font-size:16.5px}}
+.end-actions.sticky-actions{margin-top:10px}
+.age-tip{display:inline-block;margin-top:8px;font-size:11.5px;color:var(--gold2);
+  border:1px solid rgba(216,179,106,.55);border-radius:999px;padding:4px 14px;
+  background:rgba(14,16,28,.78)}
+@media (max-width:980px){
+  /* 队友栏第一行，信号塔栏与目标第二、三行，互不重叠 */
+  #cipherBar{top:calc(58px + env(safe-area-inset-top,0px))}
+  #objective{top:calc(98px + env(safe-area-inset-top,0px))}
+  #feed{top:calc(134px + env(safe-area-inset-top,0px))}
+  #heartWrap{top:calc(56px + env(safe-area-inset-top,0px))}
+}
+@media (max-height:480px){
+  .mate span{display:block;font-size:10px}
+  .mate{padding:3px 7px 3px 3px}
+  .mate .face{width:26px;height:26px;font-size:12px}
+  #coach{bottom:calc(152px + var(--bottom))}
+  .age-tip{margin-top:5px;font-size:11px;padding:3px 12px}
+}
+
+@media (orientation:portrait) and (max-width:760px){
+  .title{font-size:42px}.cover-line{font-size:12.5px;line-height:1.6;margin-top:8px}
+  .mode-cards{margin-top:10px}.mode-card{padding:8px 6px}
+  .mode-card p{display:none}.mode-card .ic{font-size:19px}.mode-card b{font-size:13.5px;margin:2px 0 0}
+}
 </style>
 </head>
 <body>
@@ -240,8 +290,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070a12;color:var(--in
   <div id="hitflash"></div>
   <div id="hud">
     <div id="teamBar"></div>
-    <div id="cipherBar"><span class="lab">密码机</span><div id="cipherDots"></div><span id="matchTimer">0:00</span></div>
-    <div id="objective">破译 5 台密码机，打开大门逃出去</div>
+    <div id="cipherBar"><span class="lab">信号塔</span><div id="cipherDots"></div><span id="matchTimer">0:00</span></div>
+    <div id="objective">解码 5 座信号塔，打开大门逃出去</div>
     <div id="feed"></div>
     <div id="heartWrap"><span id="heart">♥</span><small>他在附近</small></div>
     <div id="topBtns">
@@ -249,20 +299,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070a12;color:var(--in
       <button class="top-btn" id="btnPause" type="button" aria-label="暂停">❚❚</button>
     </div>
   </div>
-  <div id="joyZone"><div id="joyBase"><div id="joyNub"></div></div></div>
+  <div id="joyZone"><div id="joyHint"><span>摇杆</span></div><div id="joyBase"><div id="joyNub"></div></div></div>
   <div id="btns">
     <button class="gbtn" id="btnSkill" type="button"><span class="ic">✦</span><span class="tx">技能</span><small id="skillCd"></small></button>
     <button class="gbtn dim" id="btnItem" type="button"><span class="ic">✚</span><span class="tx">道具</span><small id="itemTx">无</small></button>
-    <button class="gbtn" id="btnCrouch" type="button"><span class="ic">◍</span><span class="tx">蹲行</span><small>更难被发现</small></button>
-    <button class="gbtn" id="btnAction" type="button"><span class="ic">⤴</span><span class="tx" id="actionTx">翻窗</span><small id="actionSub">木板/窗边可用</small></button>
-    <button class="gbtn" id="btnInteract" type="button"><span class="ic" id="interactIc">⚙</span><span class="tx" id="interactTx">互动</span><small id="interactSub">靠近目标使用</small></button>
+    <button class="gbtn" id="btnCrouch" type="button"><span class="ic">◍</span><span class="tx">蹲行</span><small>隐蔽</small></button>
+    <button class="gbtn" id="btnAction" type="button"><span class="ic">⤴</span><span class="tx" id="actionTx">穿窗</span><small id="actionSub">窗/栅边</small></button>
+    <button class="gbtn" id="btnInteract" type="button"><span class="ic" id="interactIc">⚙</span><span class="tx" id="interactTx">互动</span><small id="interactSub">靠近目标</small></button>
   </div>
   <div id="qte"><svg id="qteRing" viewBox="0 0 104 104">
     <circle cx="52" cy="52" r="44" fill="rgba(8,10,18,.72)" stroke="rgba(216,179,106,.55)" stroke-width="3"/>
     <path id="qteArc" fill="none" stroke="#e8c87e" stroke-width="9" stroke-linecap="round"/>
     <line id="qteNeedle" x1="52" y1="52" x2="52" y2="12" stroke="#ff5c72" stroke-width="4" stroke-linecap="round"/>
     <circle cx="52" cy="52" r="7" fill="#d8b36a"/>
-  </svg><div id="qteLab">点这里校准！</div></div>
+  </svg><div id="qteLab">点这里调频！</div></div>
   <div id="channel"><div id="channelLab"></div><div id="channelTrack"><div id="channelFill"></div></div></div>
   <div id="coach"></div>
   <div id="toast"></div>
@@ -271,23 +321,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070a12;color:var(--in
   <div id="rotateHint">📱 请把手机横过来游玩，视野更开阔</div>
 
   <div class="screen active" id="screen-cover"><div class="shade"></div><div class="body">
-    <div class="kicker">4 名逃生者 · 1 名守夜人</div>
+    <div class="kicker">四名逃生者 · 一名夜巡人</div>
     <div class="title serif">雾夜庄园</div>
     <div class="title-sub serif">心 跳 追 逃</div>
-    <p class="cover-line">你和三名 AI 队友被困在雾夜庄园。合力破译 <b style="color:var(--gold2)">5 台密码机</b> 给大门通电，
-      躲开提灯守夜人的追猎——被抓上椅子别慌，队友会来救你。能逃出去几个，看你们的配合。</p>
+    <p class="cover-line">你和三名 AI 队友被困在雾夜庄园。合力解码 <b style="color:var(--gold2)">5 座信号塔</b> 给大门通电，
+      躲开提灯夜巡人的追猎——被关进笼子别慌，队友会来救你。能逃出去几个，看你们的配合。</p>
+    <div class="age-tip">适龄提示 · 12+（含追逐与惊吓元素，未成年人请在监护人陪同下体验）</div>
     <div class="mode-cards">
-      <div class="mode-card"><div class="ic">⚙️</div><b>修机开门</b><p>7 台密码机任选 5 台破译，校准别失误，噪音会引来他。</p></div>
-      <div class="mode-card"><div class="ic">🪑</div><b>救人上椅</b><p>挨两刀倒地，被挂上椅子倒计时。救队友、治疗队友都能翻盘。</p></div>
-      <div class="mode-card"><div class="ic">🪟</div><b>遛鬼拉扯</b><p>翻窗、砸木板、钻柜子、放技能，把守夜人遛到队友修完机。</p></div>
+      <div class="mode-card"><div class="ic">⚙️</div><b>解码开门</b><p>7 座信号塔任选 5 座解码，调频别失误，噪音会引来他。</p></div>
+      <div class="mode-card"><div class="ic">⛓️</div><b>救人出笼</b><p>挨两刀倒地，被关进笼子倒计时。救队友、治疗队友都能翻盘。</p></div>
+      <div class="mode-card"><div class="ic">🪟</div><b>牵制拉扯</b><p>穿窗、落栅、钻柜子、放技能，把夜巡人拖到队友解码完成。</p></div>
     </div>
-    <button class="btn-main" id="btnStart" type="button">开始对局</button>
+    <div class="sticky-actions"><button class="btn-main" id="btnStart" type="button">进入庄园</button></div>
     <div class="cover-sub">
       <button class="btn-ghost" id="btnHow" type="button">怎么玩</button>
       <button class="btn-ghost" id="btnStats" type="button">我的战绩</button>
       <button class="btn-ghost" id="btnSoundCover" type="button">声音：开</button>
     </div>
-    <div class="cover-meta" id="coverMeta">横屏游玩 · 左手摇杆移动，右手修机 / 翻窗 / 放技能</div>
+    <div class="cover-meta" id="coverMeta">横屏游玩 · 左手摇杆移动，右手解码 / 穿窗 / 放技能 · 适龄 12+</div>
   </div></div>
 
   <div class="screen" id="screen-char"><div class="shade"></div>
@@ -295,9 +346,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070a12;color:var(--in
     <div class="body">
       <div class="kicker">选 择 逃 生 者</div>
       <div class="sheet-title serif">今晚，你扮演谁？</div>
-      <p class="sheet-line">另外三位 AI 队友会和你一起进庄园，守夜人也是 AI。点卡片只是选中，确认后再开局。</p>
+      <p class="sheet-line">另外三位 AI 队友会和你一起进庄园，夜巡人也是 AI。点卡片只是选中，确认后再开局。</p>
       <div id="charList"></div>
-      <button class="btn-main" id="btnCharStart" type="button">进入庄园</button>
+      <div class="sticky-actions"><button class="btn-main" id="btnCharStart" type="button">进入庄园</button></div>
     </div></div>
 
   <div class="screen" id="screen-how"><div class="shade"></div>
@@ -305,16 +356,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070a12;color:var(--in
     <div class="body">
       <div class="kicker">怎 么 玩</div>
       <div class="sheet-title serif">一局怎么赢</div>
-      <p class="sheet-line">破译 5 台密码机 → 两扇大门通电 → 按住开门 → 从大门逃出。逃出的人越多，评级越高。</p>
+      <p class="sheet-line">解码 5 座信号塔 → 两扇大门通电 → 按住开门 → 从大门逃出。逃出的人越多，评级越高。</p>
       <div class="how-rows">
-        <div class="how-row"><span class="k">左手摇杆</span><p><b>移动</b>。电脑用 WASD / 方向键。蹲行更慢，但守夜人更难发现你。</p></div>
-        <div class="how-row"><span class="k">按住互动</span><p>靠近密码机<b>按住「破译」</b>；金圈出现时点它<b>校准</b>，成功加速、失败引来守夜人。救人、治疗、开门、开箱子也都是按住互动。</p></div>
-        <div class="how-row"><span class="k">翻窗/放板</span><p>窗边点「翻窗」穿墙而过；木板边点「放板」，<b>砸中守夜人能晕住他</b>，放下的板子还能翻过去，他得花时间砸开。</p></div>
+        <div class="how-row"><span class="k">左手摇杆</span><p><b>移动</b>。电脑用 WASD / 方向键。蹲行更慢，但夜巡人更难发现你。</p></div>
+        <div class="how-row"><span class="k">按住互动</span><p>靠近信号塔<b>按住「解码」</b>；金圈出现时点它<b>调频</b>，成功加速、失败引来夜巡人。救人、治疗、开门、开箱子也都是按住互动。</p></div>
+        <div class="how-row"><span class="k">穿窗/落栅</span><p>窗边点「穿窗」穿墙而过；栅门边点「落栅」，<b>砸中夜巡人能晕住他</b>，落下的栅门还能越过去，他得花时间砸开。</p></div>
         <div class="how-row"><span class="k">心跳</span><p>屏幕泛红、心跳越急，他离你越近。边缘的红箭头指他的方向，金箭头指目标。</p></div>
-        <div class="how-row"><span class="k">上椅救援</span><p>挨两刀倒地，被挂椅后倒计时归零就淘汰。队友按住互动能把你救下；你也要记得救他们。</p></div>
-        <div class="how-row"><span class="k">技能/道具</span><p>每人一个专属技能，冷却好会发光。开箱子能拿到<b>闪光弹</b>（晕守夜人）或<b>绷带</b>（回一格血）。柜子可以钻进去躲藏。</p></div>
+        <div class="how-row"><span class="k">入笼救援</span><p>挨两刀倒地，被关进笼子后倒计时归零就淘汰。队友按住互动能把你救下；你也要记得救他们。</p></div>
+        <div class="how-row"><span class="k">技能/道具</span><p>每人一个专属技能，冷却好会发光。开箱子能拿到<b>闪光弹</b>（晕夜巡人）或<b>绷带</b>（回一格血）。柜子可以钻进去躲藏。</p></div>
       </div>
-      <button class="btn-main" id="btnHowStart" type="button">知道了，选角色</button>
+      <div class="sticky-actions"><button class="btn-main" id="btnHowStart" type="button">知道了，选角色</button></div>
     </div></div>
 
   <div class="screen" id="screen-stats"><div class="shade"></div>
@@ -329,9 +380,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070a12;color:var(--in
   <div class="screen" id="screen-pause"><div class="shade"></div><div class="body">
     <div class="kicker">暂 停</div>
     <div class="sheet-title serif">喘口气</div>
-    <p class="sheet-line">左手摇杆移动 · 按住互动修机/救人/开门 · 翻窗放板遛他 · 技能发光就能放。<br>
-      电脑键盘：WASD 移动 · 按住 E 互动 · 空格翻窗/放板/校准 · Q 技能 · F 道具 · C 蹲行</p>
-    <div class="end-actions">
+    <p class="sheet-line">左手摇杆移动 · 按住互动解码/救人/开门 · 穿窗落栅牵制他 · 技能发光就能放。<br>
+      电脑键盘：WASD 移动 · 按住 E 互动 · 空格穿窗/落栅/调频 · Q 技能 · F 道具 · C 蹲行</p>
+    <div class="end-actions sticky-actions">
       <button class="btn-main" id="btnResume" type="button">继续游戏</button>
       <button class="btn-ghost" id="btnRestart" type="button">同角色重开一局</button>
       <button class="btn-ghost" id="btnQuit" type="button">回到封面</button>
@@ -346,12 +397,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#070a12;color:var(--in
     <div class="team-result" id="teamResult"></div>
     <div class="score-grid">
       <div class="score-cell"><b id="scEscape">0/4</b><span>逃出人数</span></div>
-      <div class="score-cell"><b id="scCipher">0</b><span>参与破译</span></div>
+      <div class="score-cell"><b id="scCipher">0</b><span>参与解码</span></div>
       <div class="score-cell"><b id="scRescue">0</b><span>救援队友</span></div>
-      <div class="score-cell"><b id="scKite">0s</b><span>牵制守夜人</span></div>
+      <div class="score-cell"><b id="scKite">0s</b><span>牵制夜巡人</span></div>
       <div class="score-cell"><b id="scTime">0:00</b><span>对局用时</span></div>
     </div>
-    <div class="end-actions">
+    <div class="end-actions sticky-actions">
       <button class="btn-main" id="btnAgain" type="button">再来一局</button>
       <button class="btn-ghost" id="btnChangeChar" type="button">换个角色</button>
       <button class="btn-ghost" id="btnEndCover" type="button">回到封面</button>
@@ -423,17 +474,17 @@ const sfx={
 /* ================= 角色 ================= */
 const CHARACTERS=[
  {id:"ailin",name:"艾琳",role:"提灯少女",color:"#a52a3c",hair:"#5a2a1e",dress:"#7e1f2e",accent:"#e8c87e",
-  desc:"酒红哥特裙，齿轮发饰，提灯照亮雾夜。校准判定更宽容，修机稳扎稳打。",
-  skillName:"提灯闪光",skillDesc:"强光晕住面前的守夜人 2.5 秒",cd:42,calib:.62,repair:1,vault:1,heal:1},
+  desc:"酒红哥特裙，齿轮发饰，提灯照亮雾夜。调频判定更宽容，解码稳扎稳打。",
+  skillName:"提灯闪光",skillDesc:"强光晕住面前的夜巡人 2.5 秒",cd:42,calib:.62,repair:1,vault:1,heal:1},
  {id:"shenye",name:"沈夜",role:"钟楼信使",color:"#2e4a6b",hair:"#1c1e28",dress:"#26344d",accent:"#9fc3e8",
-  desc:"深蓝燕尾服，跑得快翻得快。天生遛鬼位，牵制守夜人给队友争取时间。",
-  skillName:"疾影步",skillDesc:"3 秒内移速 +45%，翻窗更快",cd:34,calib:.5,repair:.92,vault:1.45,heal:1},
+  desc:"深蓝燕尾服，跑得快翻得快。天生牵制位，牵制夜巡人给队友争取时间。",
+  skillName:"疾影步",skillDesc:"3 秒内移速 +45%，穿窗更快",cd:34,calib:.5,repair:.92,vault:1.45,heal:1},
  {id:"baiyuan",name:"白鸢",role:"随行医生",color:"#e8e2d2",hair:"#c9b896",dress:"#ddd5c2",accent:"#a52a3c",
   desc:"米白长裙配红十字药箱。治疗和救援都更快，是全队的安全感来源。",
   skillName:"急救针",skillDesc:"立刻给自己或身边队友回 1 格血",cd:48,calib:.5,repair:.95,vault:1,heal:1.6},
  {id:"guyao",name:"顾遥",role:"庄园园丁",color:"#3f6b4a",hair:"#2c2118",dress:"#33523c",accent:"#b7d99a",
-  desc:"墨绿围裙裙，熟悉庄园每一丛花木。修机最快，还能在脚下种藤蔓缠人。",
-  skillName:"缠绕藤蔓",skillDesc:"在脚下种藤蔓，守夜人踩中被缠住 2 秒",cd:38,calib:.55,repair:1.18,vault:1,heal:1}
+  desc:"墨绿围裙裙，熟悉庄园每一丛花木。解码最快，还能在脚下种藤蔓缠人。",
+  skillName:"缠绕藤蔓",skillDesc:"在脚下种藤蔓，夜巡人踩中被缠住 2 秒",cd:38,calib:.55,repair:1.18,vault:1,heal:1}
 ];
 const charById=id=>CHARACTERS.find(c=>c.id===id)||CHARACTERS[0];
 
@@ -452,7 +503,7 @@ ob(1580,782,208,36);ob(1880,782,220,36);          // 窗 (1834,800)
 ob(780,1150,36,150);ob(780,1392,36,90);           // 窗 (798,1346)
 ob(1584,180,36,240);
 ob(1050,430,300,34);ob(1050,1136,300,34);
-// 树篱与木箱（绕圈遛鬼的掩体）
+// 树篱与木箱（绕圈牵制的掩体）
 ob(170,520,330,36,"hedge");ob(170,190,36,240,"hedge");ob(540,210,96,96,"crate");
 ob(1764,520,330,36,"hedge");ob(2194,190,36,240,"hedge");ob(1764,210,96,96,"crate");
 ob(170,1044,330,36,"hedge");ob(170,1170,36,240,"hedge");ob(540,1294,96,96,"crate");
@@ -610,7 +661,7 @@ let coachTimer=null;
 function coach(key,html,ms){
   if(!G||G.coachSeen[key])return;G.coachSeen[key]=true;
   const c=$("coach");c.innerHTML=html;c.classList.add("on");
-  clearTimeout(coachTimer);coachTimer=setTimeout(()=>c.classList.remove("on"),ms||5200);
+  clearTimeout(coachTimer);coachTimer=setTimeout(()=>c.classList.remove("on"),ms||3400);
 }
 function hideCoach(){$("coach").classList.remove("on");clearTimeout(coachTimer);}
 
@@ -636,13 +687,15 @@ function startMatch(){
     lockers:LOCKER_SPOTS.map(s=>({x:s[0],y:s[1],occupant:null})),
     chests:CHEST_SPOTS.map(s=>({x:s[0],y:s[1],opened:false})),
     gates:GATE_SPOTS.map(s=>({x:s.x,y:s.y,side:s.side,prog:0,open:false})),
-    qte:null,qteNext:5,heartT:0,endTimer:-1};
+    qte:null,qteNext:5,heartT:0,endTimer:-1,gateTouched:false};
   cam.x=survivors[0].x;cam.y=survivors[0].y;
+  $("btns").style.display="";$("joyZone").style.display="";
+  $("joyHint").classList.remove("hide");
   $("feed").innerHTML="";hideCoach();
   showScreen(null);$("hud").classList.add("on");$("spectateBar").classList.remove("on");
   mode="play";buildTeamBar();updateCipherBar();
-  feed("对局开始：破译 5 台密码机","good");
-  coach("move","<b>左手摇杆</b>移动，跟着金色箭头找到密码机，<b>按住「破译」</b>开始修机。队友也会各自修机。");
+  feed("对局开始：解码 5 座信号塔","good");
+  coach("move","<b>左手摇杆</b>移动，跟着金色箭头找到信号塔，<b>按住「解码」</b>开始解码。队友也会各自解码。");
   ac();
 }
 function ciphersDone(){return G.ciphers.filter(c=>c.done).length;}
@@ -664,9 +717,9 @@ function stunHunter(sec,by){
   h.stun=sec;h.state="stun";h.channel=null;
   if(h.carry){const s=h.carry;h.carry=null;s.state="downed";s.bleedTimer=75;
     s.x=h.x+Math.cos(h.face)*46;s.y=h.y+Math.sin(h.face)*46;
-    feed(s.char.name+" 被救下来了！","good");}
+    if(!s.isPlayer)feed(s.char.name+" 被救下来了！","good");}
   burst(h.x,h.y,"#ffe9b0",20,130);sfx.stun();
-  if(by&&by.isPlayer)toast("守夜人被晕住了，快跑！");
+  if(by&&by.isPlayer)toast("夜巡人被晕住了，快跑！");
 }
 function hitSurvivor(s){
   const h=G.hunter;
@@ -676,18 +729,18 @@ function hitSurvivor(s){
   if(s.isPlayer){const f=$("hitflash");f.classList.remove("on");void f.offsetWidth;f.classList.add("on");
     toast(s.hp>0?"受伤了！再挨一刀就倒地，找队友治疗":"你倒地了！队友会来救你，按住互动也能自救");}
   if(s.hp<=0){s.state="downed";s.bleedTimer=75;s.crouch=false;
-    feed(s.char.name+" 被击倒了！","bad");
-    if(!s.isPlayer)coach("downed","队友倒地了。守夜人会把他挂上椅子——等他走远，靠近按住<b>「救援」</b>把人救下来。");
-  }else feed(s.char.name+" 受伤了","bad");
+    if(!s.isPlayer){feed(s.char.name+" 被击倒了！","bad");
+      coach("downed","队友倒地了。夜巡人会把他关进笼子——等他走远，靠近按住<b>「救援」</b>把人救下来。");}
+  }else if(!s.isPlayer)feed(s.char.name+" 受伤了","bad");
 }
 function chairSurvivor(s,chair){
   const h=G.hunter;h.carry=null;s.state="chaired";s.chair=chair;chair.occupant=s;
   s.x=chair.x;s.y=chair.y+8;s.chairCount++;
   s.chairTimer=s.chairCount===1?52:36;
   h.guardChair=chair;h.guardT=7;h.state="patrol";h.target=null;
-  sfx.chair();feed(s.char.name+" 被挂上椅子，倒计时 "+Math.ceil(s.chairTimer)+" 秒！","bad");
-  if(s.isPlayer){toast("你被挂上椅子了！队友正在赶来，点「挣扎」能拖延时间");
-    coach("chaired","别慌，队友会来救你。反复点<b>「挣扎」</b>可以让倒计时走得慢一点。");}
+  sfx.chair();
+  if(s.isPlayer)feed("你被关进笼子了，倒计时 "+Math.ceil(s.chairTimer)+" 秒，点「挣扎」拖延","bad");
+  else feed(s.char.name+" 被关进笼子，倒计时 "+Math.ceil(s.chairTimer)+" 秒！","bad");
 }
 function rescueSurvivor(rescuer,s){
   if(s.chair)s.chair.occupant=null;
@@ -701,13 +754,13 @@ function rescueSurvivor(rescuer,s){
 function eliminate(s,why){
   if(s.chair)s.chair.occupant=null;
   s.chair=null;s.state="out";s.channel=null;
-  feed(s.char.name+" 被淘汰了（"+why+"）","bad");
+  feed(s.isPlayer?"你被淘汰了（"+why+"）":s.char.name+" 被淘汰了（"+why+"）","bad");
   if(s.isPlayer)enterSpectate("你被淘汰了，观战队友中…");
 }
 function escapeSurvivor(s){
   s.state="escaped";s.channel=null;sfx.escape();
   burst(s.x,s.y,"#b7d99a",26,140);
-  feed(s.char.name+" 成功逃出庄园！","good");
+  feed(s.isPlayer?"你成功逃出庄园！":s.char.name+" 成功逃出庄园！","good");
   if(s.isPlayer)enterSpectate("你逃出去了！观战队友中…");
 }
 function enterSpectate(text){
@@ -718,17 +771,16 @@ function enterSpectate(text){
 function checkPowered(){
   if(!G.powered&&ciphersDone()>=5){
     G.powered=true;sfx.gate();
-    feed("5 台密码机破译完成，大门通电了！","good");
-    toast("大门通电！去任意一扇大门按住开门",3600);
-    coach("gate","两扇大门都通电了，跟着<b>绿色箭头</b>去大门，<b>按住「开门」</b>，门开后走出去就逃生成功。守夜人现在会更快，小心！");
+    feed("5 座信号塔解码完成，大门通电了！","good");
+    coach("gate","大门通电了，跟着<b>绿色箭头</b>去大门，<b>由你按住「开门」</b>触发，队友会在门边掩护。夜巡人现在会更快，小心！");
     G.hunter.state="search";G.hunter.noise={x:1200,y:800};
   }
 }
 function cipherComplete(c,by){
   c.done=true;c.prog=100;sfx.cipherDone();
   burst(c.x,c.y-20,"#e8c87e",30,150);
-  feed((by?by.char.name:"队友")+" 破译完成一台密码机（"+ciphersDone()+"/5）","good");
-  if(by&&by.isPlayer)toast("密码机破译完成 "+ciphersDone()+" / 5");
+  feed((by?by.char.name:"队友")+" 解码完成一座信号塔（"+ciphersDone()+"/5）","good");
+  if(by&&by.isPlayer)toast("信号塔解码完成 "+ciphersDone()+" / 5");
   makeNoise(c.x,c.y,700);
   checkPowered();updateCipherBar();
 }
@@ -738,8 +790,8 @@ function useSkill(s){
   const h=G.hunter,id=s.char.id;
   if(id==="ailin"){
     const d=dist(s,h),dot=Math.cos(Math.atan2(h.y-s.y,h.x-s.x)-s.face);
-    if(d<250&&dot>0.1&&hasLOS(s,h)){stunHunter(2.5,s);feed(s.char.name+" 的提灯闪光晕住了守夜人");}
-    else{if(s.isPlayer)toast("守夜人不在面前闪光范围内");return false;}
+    if(d<250&&dot>0.1&&hasLOS(s,h)){stunHunter(2.5,s);feed(s.char.name+" 的提灯闪光晕住了夜巡人");}
+    else{if(s.isPlayer)toast("夜巡人不在面前闪光范围内");return false;}
   }else if(id==="shenye"){
     s.dashBuff=3;burst(s.x,s.y,"#9fc3e8",14,90);
     if(s.isPlayer)toast("疾影步！移速大幅提升");
@@ -762,8 +814,8 @@ function useItem(s){
   const h=G.hunter;
   if(s.item==="flare"){
     const d=dist(s,h),dot=Math.cos(Math.atan2(h.y-s.y,h.x-s.x)-s.face);
-    if(d<270&&dot>0&&hasLOS(s,h)){stunHunter(3,s);feed(s.char.name+" 的闪光弹晕住了守夜人");}
-    else{if(s.isPlayer)toast("守夜人不在面前闪光范围内");return false;}
+    if(d<270&&dot>0&&hasLOS(s,h)){stunHunter(3,s);feed(s.char.name+" 的闪光弹晕住了夜巡人");}
+    else{if(s.isPlayer)toast("夜巡人不在面前闪光范围内");return false;}
   }else if(s.item==="bandage"){
     if(s.hp>=2){if(s.isPlayer)toast("血量已满，不用浪费绷带");return false;}
     s.hp=2;sfx.heal();burst(s.x,s.y,"#7fd08c",14,80);
@@ -777,11 +829,11 @@ function dropPallet(s,p){
   burst(p.x,p.y,"#c9a86a",16,110);
   const h=G.hunter;
   if(dist(h,p)<92&&h.state!=="stun"){
-    stunHunter(3.2,s);feed(s.char.name+" 砸板晕住了守夜人！","good");
+    stunHunter(3.2,s);feed(s.char.name+" 落栅晕住了夜巡人！","good");
     if(s.isPlayer)toast("砸中了！他晕住了，快拉开距离");
   }else{
     makeNoise(p.x,p.y,520);
-    if(s.isPlayer)toast("木板放下了，能挡他一会儿");
+    if(s.isPlayer)toast("栅门放下了，能挡他一会儿");
   }
 }
 function startVault(s,tx,ty,dur){
@@ -812,7 +864,7 @@ function processChannel(s,dt){
   s.face=Math.atan2(tp.y-s.y,tp.x-s.x);s.moving=false;
   if(ch.kind==="cipher"){
     const c=ch.target;if(c.done){s.channel=null;return;}
-    const rate=(s.isPlayer?3.4:2.6)*s.char.repair;
+    const rate=(s.isPlayer?3.5:1.75)*s.char.repair; // AI 解码慢三成，主力在玩家
     c.prog=Math.min(100,c.prog+rate*dt);
     s.cipherContrib[G.ciphers.indexOf(c)]=(s.cipherContrib[G.ciphers.indexOf(c)]||0)+rate*dt;
     if(Math.random()<dt*2)burst(c.x+(Math.random()-.5)*36,c.y-16,"#e8c87e",1,36);
@@ -837,14 +889,14 @@ function processChannel(s,dt){
       }
       else if(kind==="selfheal"&&s.state==="downed"){
         s.state="free";s.hp=1;s.invuln=1.5;sfx.heal();
-        feed(s.char.name+" 自救成功站起来了","good");
+        if(!s.isPlayer)feed(s.char.name+" 自救成功站起来了","good");
         if(s.isPlayer)toast("你站起来了，快跑！");
       }
       else if(kind==="chest"&&!target.opened){
         target.opened=true;
         s.item=Math.random()<.55?"flare":"bandage";
         burst(target.x,target.y,"#e8c87e",18,100);
-        if(s.isPlayer)toast("开箱得到"+(s.item==="flare"?"闪光弹（对着守夜人用）":"绷带（受伤时回血）"));
+        if(s.isPlayer)toast("开箱得到"+(s.item==="flare"?"闪光弹（对着夜巡人用）":"绷带（受伤时回血）"));
         else feed(s.char.name+" 开箱拿到了道具");
       }
     }
@@ -865,7 +917,7 @@ function tickSurvivor(s,dt){
     const slow=s.isPlayer&&s.struggle>0?.55:1;
     s.struggle=Math.max(0,s.struggle-dt);
     s.chairTimer-=dt*slow;
-    if(s.chairTimer<=0)eliminate(s,"椅子倒计时结束");
+    if(s.chairTimer<=0)eliminate(s,"笼子倒计时结束");
   }
   if(s.state==="downed"){
     s.bleedTimer-=dt;
@@ -903,14 +955,14 @@ function aiFlee(s,dt){
     s.face=Math.atan2(h.y-s.y,h.x-s.x);useSkill(s);
   }
   if(d<170&&s.item==="flare"){s.face=Math.atan2(h.y-s.y,h.x-s.x);useItem(s);}
-  // 砸板：板子在自己和守夜人之间且他很近
+  // 落栅：栅门在自己和夜巡人之间且他很近
   for(const p of G.pallets){
     if(p.state==="up"&&dist(s,p)<64&&d<175){
       const dot=((p.x-s.x)*(h.x-s.x)+(p.y-s.y)*(h.y-s.y));
       if(dot>0){dropPallet(s,p);break;}
     }
   }
-  // 翻窗拉开
+  // 穿窗拉开
   if(!s.vault&&d<230){
     for(const w of WINDOWS)if(Math.hypot(s.x-w.x,s.y-w.y)<58){
       const away=w.dir==="v"?(s.x<w.x?1:-1):(s.y<w.y?1:-1);
@@ -926,7 +978,7 @@ function aiFlee(s,dt){
     const openGate=G.gates.find(g=>g.open);
     if(openGate){aiGoTo(s,openGate.side==="west"?86:WORLD.w-86,800,dt,survivorSpeed(s));return;}
   }
-  // 往远离守夜人、靠近板窗的方向跑
+  // 往远离夜巡人、靠近板窗的方向跑
   let tx=s.x+(s.x-h.x)/(d||1)*430,ty=s.y+(s.y-h.y)/(d||1)*430;
   let bestScore=1e9;
   const spots=[...G.pallets.filter(p=>p.state==="up"),...WINDOWS];
@@ -958,7 +1010,7 @@ function updateAI(s,dt){
   }
   const threatened=dh<315&&(hasLOS(s,h)||h.target===s||dh<185);
   if(threatened){s.ai.mode="flee";aiFlee(s,dt);return;}
-  if(s.channel){ // 正在修机/救人/治疗/开门，守夜人靠近才打断（上面已处理）
+  if(s.channel){ // 正在解码/救人/治疗/开门，夜巡人靠近才打断（上面已处理）
     const ch=s.channel;
     if(ch.kind==="cipher"&&ch.target.done)s.channel=null;
     else if(ch.kind==="rescue"&&ch.target.state!=="chaired")s.channel=null;
@@ -966,7 +1018,7 @@ function updateAI(s,dt){
     else return;
   }
   s.ai.think-=dt;
-  // 救援：我是离椅子最近的健康队友吗
+  // 救援：我是离笼子最近的健康队友吗
   const chaired=G.survivors.filter(t=>t.state==="chaired");
   if(chaired.length&&s.hp>=1){
     const t=chaired[0];
@@ -1007,7 +1059,7 @@ function updateAI(s,dt){
       return; // 等治疗
     }
   }
-  // 大门通电后开门逃生（没人上椅时）
+  // 大门通电后开门逃生（没人入笼时）
   if(G.powered){
     let gate=null,bd=1e9;
     for(const g of G.gates){const d=dist(s,g);if(d<bd){bd=d;gate=g;}}
@@ -1015,10 +1067,14 @@ function updateAI(s,dt){
       aiGoTo(s,gate.side==="west"?86:WORLD.w-86,800,dt,survivorSpeed(s));
       return;
     }
-    if(dist(s,gate)<104){s.channel={kind:"gate",target:gate,t:0,need:0};return;}
+    const pl=player();
+    const waitPlayer=!G.gateTouched&&pl&&pl.state==="free"&&!G.spectate;
+    if(dist(s,gate)<104){
+      if(waitPlayer)return; // 门边等玩家来触发开门，AI 不抢开
+      s.channel={kind:"gate",target:gate,t:0,need:0};return;}
     aiGoTo(s,gate.x+(gate.side==="west"?70:-70),gate.y,dt,survivorSpeed(s));return;
   }
-  // 修机：选没人修、近、进度高的
+  // 解码：选没人修、近、进度高的
   if(s.ai.think<=0){
     s.ai.think=1.2;
     let best=null,bs=1e9;
@@ -1036,7 +1092,7 @@ function updateAI(s,dt){
       s.channel={kind:"cipher",target:c,t:0,need:0};
       if(Math.random()<.16)setTimeout(()=>{if(s.channel&&s.channel.target===c&&!c.done){
         c.prog=Math.max(0,c.prog-3);makeNoise(c.x,c.y,560);
-        feed(s.char.name+" 校准失误，噪音引来了注意","bad");}},4000+Math.random()*5000);
+        feed(s.char.name+" 调频失误，噪音引来了注意","bad");}},4000+Math.random()*5000);
       return;
     }
     aiGoTo(s,c.x,c.y+52,dt,survivorSpeed(s));return;
@@ -1044,12 +1100,12 @@ function updateAI(s,dt){
   // 没事做就往大门靠
   aiGoTo(s,1200,800,dt,survivorSpeed(s)*.8);
 }
-/* ---------- 守夜人 AI ---------- */
+/* ---------- 夜巡人 AI ---------- */
 function hunterSpeed(){
   const h=G.hunter;let v=G.powered?255:244;
   if(h.carry)v=196;
   if(h.recover>0)v*=.42;
-  // 翻窗慢
+  // 穿窗慢
   for(const w of WINDOWS)if(Math.hypot(h.x-w.x,h.y-w.y)<46)v*=.45;
   return v;
 }
@@ -1075,7 +1131,7 @@ function updateHunter(dt){
   // 藤蔓陷阱
   for(const tr of G.traps){
     if(tr.arm<=0&&Math.hypot(h.x-tr.x,h.y-tr.y)<44){
-      tr.life=0;stunHunter(2,null);feed("守夜人被藤蔓缠住了！","good");return;
+      tr.life=0;stunHunter(2,null);feed("夜巡人被藤蔓缠住了！","good");return;
     }
   }
   if(h.channel){
@@ -1084,10 +1140,10 @@ function updateHunter(dt){
       const ch=h.channel;h.channel=null;
       if(ch.kind==="pickup"&&ch.target.state==="downed"){
         h.carry=ch.target;ch.target.state="carried";h.state="carry";
-        feed("守夜人扛起了 "+ch.target.char.name,"bad");
+        feed(ch.target.isPlayer?"你被夜巡人扛走了！":"夜巡人扛起了 "+ch.target.char.name,"bad");
       }else if(ch.kind==="chair"&&h.carry)chairSurvivor(h.carry,ch.target);
       else if(ch.kind==="break"){ch.target.state="broken";sfx.pallet();
-        burst(ch.target.x,ch.target.y,"#c9a86a",18,110);feed("守夜人砸开了木板","bad");}
+        burst(ch.target.x,ch.target.y,"#c9a86a",18,110);feed("夜巡人砸开了栅门","bad");}
     }
     return;
   }
@@ -1097,9 +1153,8 @@ function updateHunter(dt){
   if(seen&&seen.state==="free"){
     if(h.state!=="chase"&&!h.carry){
       h.state="chase";
-      if(seen.isPlayer){toast("他发现你了——跑！翻窗或放板甩开他",2600);
-        coach("chase","他盯上你了！往<b>窗户和木板</b>边跑：翻窗穿墙、放板砸晕他，队友趁机修机。");}
-      else feed("守夜人盯上了 "+seen.char.name,"bad");
+      if(seen.isPlayer)toast("他发现你了——跑！穿窗或落栅甩开他",2600);
+      else feed("夜巡人盯上了 "+seen.char.name,"bad");
     }
     h.target=seen;h.lastKnown={x:seen.x,y:seen.y};h.loseT=0;
   }else if(h.state==="chase"){
@@ -1114,7 +1169,7 @@ function updateHunter(dt){
     }
     return followPath(h,dt,spd,extra);
   };
-  // 扛人去椅子
+  // 扛人去笼子
   if(h.carry){
     const chair=nearestFreeChair(h);
     if(chair){
@@ -1132,7 +1187,7 @@ function updateHunter(dt){
   if(h.state==="chase"&&h.target&&h.target.state==="free"){
     const t=h.target,d=dist(h,t);
     if(t.isPlayer&&d<360)t.kite+=dt;
-    // 砸板挡路就砸开（偶尔绕路）
+    // 落栅挡路就砸开（偶尔绕路）
     for(const p of G.pallets){
       if(p.state==="dropped"&&dist(h,p)<86){
         const rect=p.dir==="v"?{x:p.x-14,y:p.y-52,w:28,h:104}:{x:p.x-52,y:p.y-14,w:104,h:28};
@@ -1156,7 +1211,7 @@ function updateHunter(dt){
     if(goTo(h.noise.x,h.noise.y)||dist(h,h.noise)<60){h.noise=null;h.state="patrol";}
     return;
   }
-  // 守椅一会儿
+  // 守笼一会儿
   if(h.guardT>0&&h.guardChair&&h.guardChair.occupant){
     h.guardT-=dt;
     const c=h.guardChair,a=G.time*.5;
@@ -1164,7 +1219,7 @@ function updateHunter(dt){
     return;
   }
   h.guardChair=null;
-  // 巡逻密码机（优先有进度的）
+  // 巡逻信号塔（优先有进度的）
   const targets=G.ciphers.filter(c=>!c.done)
     .sort((a,b)=>(b.prog-a.prog)+ (Math.random()-.5)*30);
   const c=targets[h.patrolI%Math.max(1,targets.length)];
@@ -1179,13 +1234,13 @@ const input={x:0,y:0,mag:0,interact:false};
 const keys={};
 function playerContext(){
   const p=player();if(!p)return null;
-  if(p.state==="chaired")return{kind:"struggle",label:"挣扎",sub:"反复点拖延时间",icon:"✊",tap:true};
-  if(p.state==="downed")return{kind:"selfheal",label:"自救",sub:"按住慢慢爬起来",icon:"✚",target:p,need:15};
-  if(p.state==="hidden")return{kind:"lockerOut",label:"出柜",sub:"确认他走远了",icon:"🚪",tap:true};
+  if(p.state==="chaired")return{kind:"struggle",label:"挣扎",sub:"拖延倒计时",icon:"✊",tap:true};
+  if(p.state==="downed")return{kind:"selfheal",label:"自救",sub:"按住自救",icon:"✚",target:p,need:15};
+  if(p.state==="hidden")return{kind:"lockerOut",label:"出柜",sub:"他走远再出",icon:"🚪",tap:true};
   if(p.state!=="free")return null;
   // 救援优先
   for(const t of G.survivors)if(t.state==="chaired"&&dist(p,t)<76)
-    return{kind:"rescue",label:"救援",sub:"救下 "+t.char.name,icon:"🪑",target:t,need:2.6/p.char.heal};
+    return{kind:"rescue",label:"救援",sub:"救下 "+t.char.name,icon:"⛓️",target:t,need:2.6/p.char.heal};
   for(const t of G.survivors)if(t!==p&&(t.state==="downed"||(t.state==="free"&&t.hp===1))&&dist(p,t)<72)
     return{kind:"heal",label:t.state==="downed"?"扶起":"治疗",sub:t.char.name,icon:"✚",target:t,
       need:(t.state==="downed"?8:6.5)/p.char.heal};
@@ -1193,23 +1248,23 @@ function playerContext(){
     return{kind:"gate",label:"开门",sub:(g.side==="west"?"西":"东")+"大门 "+Math.floor(g.prog)+"%",icon:"🔓",target:g};
   let best=null,bd=92;
   for(const c of G.ciphers)if(!c.done){const d=dist(p,c);if(d<bd){bd=d;best=c;}}
-  if(best)return{kind:"cipher",label:"破译",sub:"密码机 "+Math.floor(best.prog)+"% · "+ciphersDone()+"/5",icon:"⚙",target:best};
+  if(best)return{kind:"cipher",label:"解码",sub:"信号塔 "+Math.floor(best.prog)+"%",icon:"⚙",target:best};
   for(const c of G.chests)if(!c.opened&&dist(p,c)<72)
-    return{kind:"chest",label:"开箱",sub:"可能有闪光弹/绷带",icon:"🎁",target:c,need:2.2};
+    return{kind:"chest",label:"开箱",sub:"闪光弹/绷带",icon:"🎁",target:c,need:2.2};
   for(const l of G.lockers)if(!l.occupant&&dist(p,l)<70)
-    return{kind:"lockerIn",label:"躲柜子",sub:"他没看见就能藏住",icon:"🚪",target:l,tap:true};
+    return{kind:"lockerIn",label:"躲柜子",sub:"没被看见",icon:"🚪",target:l,tap:true};
   return null;
 }
 function playerActionContext(){
   const p=player();if(!p||p.state!=="free"||p.vault)return null;
   let best=null,bd=78;
-  for(const pl of G.pallets)if(pl.state==="up"){const d=dist(p,pl);if(d<bd){bd=d;best={kind:"pallet",label:"放板",sub:"砸中他能晕住",target:pl};}}
+  for(const pl of G.pallets)if(pl.state==="up"){const d=dist(p,pl);if(d<bd){bd=d;best={kind:"pallet",label:"落栅",sub:"砸中晕他",target:pl};}}
   if(best)return best;
   bd=72;
   for(const w of WINDOWS){const d=Math.hypot(p.x-w.x,p.y-w.y);
-    if(d<bd){bd=d;best={kind:"window",label:"翻窗",sub:"穿墙拉开距离",target:w};}}
+    if(d<bd){bd=d;best={kind:"window",label:"穿窗",sub:"穿墙拉开",target:w};}}
   for(const pl of G.pallets)if(pl.state==="dropped"){const d=dist(p,pl);
-    if(d<bd){bd=d;best={kind:"palletVault",label:"翻板",sub:"翻过木板",target:pl};}}
+    if(d<bd){bd=d;best={kind:"palletVault",label:"越栅",sub:"越过栅门",target:pl};}}
   return best;
 }
 function doPlayerAction(){
@@ -1227,7 +1282,7 @@ function doPlayerAction(){
       tx=t.dir==="v"?t.x+away*58:p.x;ty=t.dir==="v"?p.y:t.y+away*58;
     }
     startVault(p,tx,ty,.58/p.char.vault);
-    coach("vault","翻窗放板是遛鬼的核心。守夜人翻窗比你慢得多，绕着窗和板子跟他拉扯。");
+    coach("vault","穿窗落栅是牵制的核心。夜巡人穿窗比你慢得多，绕着窗和栅门跟他拉扯。");
   }
 }
 function tapInteract(){
@@ -1270,7 +1325,8 @@ function updatePlayer(dt){
     if(c&&!c.tap){
       if(!p.channel||p.channel.kind!==c.kind||p.channel.target!==c.target)
         p.channel={kind:c.kind,target:c.target,t:0,need:c.need||0};
-      if(c.kind==="cipher")coach("repair","修机中…金圈出现时<b>点金圈校准</b>，指针落在金区里成功，失败的噪音会引来守夜人。");
+      if(c.kind==="gate")G.gateTouched=true;
+      if(c.kind==="cipher")coach("repair","解码中…金圈出现时<b>点金圈调频</b>，指针落在金区里成功，失败的噪音会引来夜巡人。");
     }
   }else if(p.channel)p.channel=null;
   // 逃生判定
@@ -1278,7 +1334,7 @@ function updatePlayer(dt){
     if(g.open&&Math.abs(p.y-800)<96&&((g.side==="west"&&p.x<118)||(g.side==="east"&&p.x>WORLD.w-118)))
       escapeSurvivor(p);
 }
-/* ---------- 校准 QTE ---------- */
+/* ---------- 调频 QTE ---------- */
 function updateQTE(dt){
   const p=player();
   const repairing=p&&p.channel&&p.channel.kind==="cipher"&&!G.spectate;
@@ -1313,13 +1369,13 @@ function resolveQTE(manual){
   if(ok){
     sfx.qteOk();
     if(c){c.prog=Math.min(100,c.prog+4);if(c.prog>=100){p.channel=null;cipherComplete(c,p);}}
-    toast("校准成功，进度 +4%");
+    toast("调频成功，进度 +4%");
   }else{
     sfx.qteBad();
     if(c)c.prog=Math.max(0,c.prog-4);
     makeNoise(p.x,p.y,640);
-    toast("校准失败！噪音引来了守夜人");
-    coach("qtefail","校准失败会发出噪音，他可能正在赶来。心跳变急就先停手躲一躲。");
+    toast("调频失败！噪音引来了夜巡人");
+    coach("qtefail","调频失败会发出噪音，他可能正在赶来。心跳变急就先停手躲一躲。");
   }
 }
 /* ---------- 对局推进 ---------- */
@@ -1351,7 +1407,7 @@ function updateMatch(dt){
     $("heart").style.transform="scale("+beat.toFixed(2)+")";
     G.heartT-=dt;
     if(G.heartT<=0){G.heartT=1.05-terror*.62;sfx.heart(terror);}
-    if(terror>.45)coach("heart","心跳这么急，他就在附近！<b>蹲行</b>或钻柜子躲开，或者往窗和木板边跑准备遛他。");
+    if(terror>.45)coach("heart","心跳这么急，他就在附近！<b>蹲行</b>或钻柜子躲开，或者往窗和栅门边跑准备牵制他。");
   }else hw.classList.remove("on");
   // 相机
   const tx=focus.x,ty=focus.y;
@@ -1379,24 +1435,24 @@ function finishMatch(){
     4:"四人全逃，完美之夜",3:"三人逃出，大获全胜",2:"两人逃出，险象环生",
     1:playerEscaped?"独自逃出，队友留在雾里":"只有一人逃出",0:"全军覆没，庄园赢了"};
   const descs={
-    4:"密码机一台接一台亮起，大门开启的瞬间四个人一起冲进雾里。守夜人的提灯在身后晃了晃，熄灭了。",
+    4:"信号塔一座接一座亮起，大门开启的瞬间四个人一起冲进雾里。夜巡人的提灯在身后晃了晃，熄灭了。",
     3:"三个人逃进了黎明前的雾里。回头看庄园时，窗口还亮着一盏灯——那是留给没出来的人的。",
     2:"两个人互相搀扶着跑出大门。这一局有救援、有拉扯，也有来不及的遗憾。",
-    1:playerEscaped?"你一个人冲出了大门，身后椅子上的倒计时还在响。赢了，但赢得不完整。":"你没能走出去，只有一个队友逃进了雾里。下次把救援和修机节奏再捏紧一点。",
-    0:"四把椅子都坐满了人，庄园恢复了安静。复盘一下：谁修机、谁救人、谁遛鬼，分工明确才能翻盘。"};
+    1:playerEscaped?"你一个人冲出了大门，身后笼子里的倒计时还在响。赢了，但赢得不完整。":"你没能走出去，只有一个队友逃进了雾里。下次把救援和解码节奏再捏紧一点。",
+    0:"四个笼子都关满了人，庄园恢复了安静。复盘一下：谁解码、谁救人、谁牵制，分工明确才能翻盘。"};
   $("endGrade").textContent=grade;
   $("endTitle").textContent=titles[escaped];
   $("endDesc").textContent=descs[escaped];
   $("endKind").textContent="对 局 结 算 · "+p.char.name+" 视角";
   $("scEscape").textContent=escaped+" / 4";
-  $("scCipher").textContent=ciphersHelped+" 台";
+  $("scCipher").textContent=ciphersHelped+" 座";
   $("scRescue").textContent=p.rescues+" 次";
   $("scKite").textContent=Math.round(p.kite)+"s";
   $("scTime").textContent=fmtTime(G.time);
   $("teamResult").innerHTML=G.survivors.map(s=>
     '<div class="tr"><span class="face" style="background:'+s.char.color+'">'+s.char.name[0]+
     "</span>"+s.char.name+(s.isPlayer?"（你）":"")+" · "+
-    (s.state==="escaped"?"✅ 逃出":"🪑 被淘汰")+"</div>").join("");
+    (s.state==="escaped"?"✅ 逃出":"⛓️ 被淘汰")+"</div>").join("");
   const st=saved.stats;st.matches++;
   if(playerEscaped)st.escapes++;
   st.teamEscapes+=escaped;st.rescues+=p.rescues;
@@ -1415,7 +1471,7 @@ function finishMatch(){
 function buildTeamBar(){
   $("teamBar").innerHTML=G.survivors.map((s,i)=>
     '<div class="mate" id="mate'+i+'"><span class="face" style="background:'+s.char.color+'">'+
-    s.char.name[0]+'</span><div><b>'+s.char.name+(s.isPlayer?"（你）":"")+'</b><span class="st">修机中</span>'+
+    s.char.name[0]+'</span><div><b>'+s.char.name+(s.isPlayer?"（你）":"")+'</b><span class="st">解码中</span>'+
     '<div class="pips"><i class="full"></i><i class="full"></i></div></div></div>').join("");
 }
 function updateCipherBar(){
@@ -1424,17 +1480,17 @@ function updateCipherBar(){
 }
 function survivorStatus(s){
   if(s.state==="escaped")return"✅ 已逃出";
-  if(s.state==="out")return"🪑 已淘汰";
-  if(s.state==="chaired")return"🪑 椅上 "+Math.ceil(s.chairTimer)+"s";
+  if(s.state==="out")return"⛓️ 已淘汰";
+  if(s.state==="chaired")return"⛓️ 笼中 "+Math.ceil(s.chairTimer)+"s";
   if(s.state==="carried")return"⚠ 被扛着";
   if(s.state==="downed")return"⚠ 倒地";
   if(s.state==="hidden")return"躲藏中";
   if(G.hunter.target===s&&G.hunter.state==="chase")return"🏃 被追击";
   if(s.channel){
-    return {cipher:"⚙ 修机中",rescue:"🛟 救援中",heal:"✚ 治疗中",gate:"🔓 开门中",chest:"🎁 开箱中"}[s.channel.kind]||"行动中";
+    return {cipher:"⚙ 解码中",rescue:"🛟 救援中",heal:"✚ 治疗中",gate:"🔓 开门中",chest:"🎁 开箱中"}[s.channel.kind]||"行动中";
   }
   if(s.hp===1)return"受伤";
-  return s.isPlayer?"行动中":"寻找密码机";
+  return s.isPlayer?"行动中":"寻找信号塔";
 }
 function updateHUD(){
   if(!G)return;
@@ -1450,21 +1506,21 @@ function updateHUD(){
   const p=player(),chaired=G.survivors.find(s=>s.state==="chaired");
   let obj;
   if(G.spectate)obj="观战中 · 逃出 "+G.survivors.filter(s=>s.state==="escaped").length+" / 4";
-  else if(p.state==="chaired")obj="你被挂上椅子了，等队友来救";
+  else if(p.state==="chaired")obj="队友正在赶来 · 反复点「挣扎」拖延倒计时";
   else if(p.state==="downed")obj="你倒地了，队友会来扶你";
-  else if(chaired&&!chaired.isPlayer)obj="队友 "+chaired.char.name+" 上椅了，去救他（"+Math.ceil(chaired.chairTimer)+"s）";
+  else if(chaired&&!chaired.isPlayer)obj="队友 "+chaired.char.name+" 入笼了，去救他（"+Math.ceil(chaired.chairTimer)+"s）";
   else if(G.powered)obj=G.gates.some(g=>g.open)?"大门已开，从大门逃出去！":"大门通电了，去开门逃生";
-  else obj="破译密码机 "+ciphersDone()+" / 5 · 还差 "+(5-ciphersDone())+" 台";
+  else obj="解码信号塔 "+ciphersDone()+" / 5 · 还差 "+(5-ciphersDone())+" 座";
   if($("objective").textContent!==obj)$("objective").textContent=obj;
   if(G.spectate)return;
   const c=playerContext(),a=playerActionContext();
   $("interactTx").textContent=c?c.label:"互动";
   $("interactIc").textContent=c?c.icon:"✋";
-  $("interactSub").textContent=c?c.sub:"靠近目标使用";
+  $("interactSub").textContent=c?c.sub:"靠近目标";
   $("btnInteract").classList.toggle("dim",!c);
   $("btnInteract").classList.toggle("ready",!!c&&(c.kind==="rescue"||c.kind==="gate"));
-  $("actionTx").textContent=a?a.label:"翻窗";
-  $("actionSub").textContent=a?a.sub:"木板/窗边可用";
+  $("actionTx").textContent=a?a.label:"穿窗";
+  $("actionSub").textContent=a?a.sub:"窗/栅边";
   $("btnAction").classList.toggle("dim",!a);
   $("btnAction").classList.toggle("ready",!!a&&G.hunter.state==="chase"&&G.hunter.target===p);
   const skillBtn=$("btnSkill");
@@ -1488,7 +1544,7 @@ function updateHUD(){
     $("channelFill").style.width=pct+"%";
   }else if(ch&&ch.kind==="cipher"){
     bar.classList.add("on");
-    $("channelLab").textContent="破译中 "+Math.floor(ch.target.prog)+"%";
+    $("channelLab").textContent="解码中 "+Math.floor(ch.target.prog)+"%";
     $("channelFill").style.width=ch.target.prog+"%";
   }else bar.classList.remove("on");
 }
@@ -1715,7 +1771,7 @@ function drawWorld(c,zoom,t){
     c.save();c.scale(dir,1);c.fillText(gate.open?"出口 →":G.powered?"大门 "+Math.floor(gate.prog)+"%":"大门（未通电）",34*dir,-124);c.restore();
     c.restore();
   }
-  // 密码机
+  // 信号塔
   for(const cm of G.ciphers){
     if(cm.x<viewL||cm.x>viewR||cm.y<viewT||cm.y>viewB)continue;
     const x=X(cm.x),y=Y(cm.y);
@@ -1753,10 +1809,10 @@ function drawWorld(c,zoom,t){
       c.fillText(Math.floor(cm.prog)+"%",0,-62);
     }
     if(cm.done){c.fillStyle="#b7e4bf";c.font="bold 13px sans-serif";c.textAlign="center";
-      c.fillText("✓ 已破译",0,-56);}
+      c.fillText("✓ 已解码",0,-56);}
     c.restore();
   }
-  // 椅子
+  // 笼子
   for(const chair of G.chairs){
     if(chair.x<viewL||chair.x>viewR||chair.y<viewT||chair.y>viewB)continue;
     const x=X(chair.x),y=Y(chair.y);
@@ -1814,7 +1870,7 @@ function drawWorld(c,zoom,t){
     c.fillStyle="#b7d99a";c.beginPath();c.arc(0,0,5,0,6.29);c.fill();
     c.restore();
   }
-  // 木板
+  // 栅门
   for(const p of G.pallets){
     if(p.state==="broken")continue;
     const x=X(p.x),y=Y(p.y);
@@ -1980,10 +2036,10 @@ function drawMarkers(c,zoom,X,Y,t){
     marks.push({x:gate.x,y:gate.y,color:"#7fd08c",label:gate.open?"出口":"大门"});
   }else{
     const cands=G.ciphers.filter(cm=>!cm.done).sort((a,b)=>dist(p,a)-dist(p,b));
-    if(cands[0])marks.push({x:cands[0].x,y:cands[0].y,color:"#e8c87e",label:"密码机"});
+    if(cands[0])marks.push({x:cands[0].x,y:cands[0].y,color:"#e8c87e",label:"信号塔"});
   }
   const dh=dist(p,G.hunter);
-  if(dh<430)marks.push({x:G.hunter.x,y:G.hunter.y,color:"#ff3049",label:"守夜人",danger:true});
+  if(dh<430)marks.push({x:G.hunter.x,y:G.hunter.y,color:"#ff3049",label:"夜巡人",danger:true});
   for(const m of marks){
     let sx=X(m.x),sy=Y(m.y);
     const onScreen=sx>50&&sx<VW-50&&sy>70&&sy<VH-60;
@@ -2021,7 +2077,7 @@ function updateCoverMeta(){
   const st=saved.stats;
   $("coverMeta").textContent=st.matches
     ?"已打 "+st.matches+" 局 · 逃出 "+st.escapes+" 次 · 最高评级 "+st.best+" · 横屏游玩"
-    :"横屏游玩 · 左手摇杆移动，右手修机 / 翻窗 / 放技能";
+    :"横屏游玩 · 左手摇杆移动，右手解码 / 穿窗 / 放技能 · 适龄 12+";
 }
 function renderCharList(){
   const list=$("charList");list.innerHTML="";
@@ -2049,7 +2105,7 @@ function renderStats(){
   const st=saved.stats;
   $("statsLine").textContent=st.matches
     ?"你在雾夜庄园打了 "+st.matches+" 局，最高评级 "+st.best+"。"
-    :"还没有打过一局。第一局先跟着金箭头修机，队友会帮你。";
+    :"还没有打过一局。第一局先跟着金箭头解码，队友会帮你。";
   const cells=[["对局场次",st.matches],["个人逃出",st.escapes+" 次"],
     ["团队总逃出",st.teamEscapes+" 人"],["救援队友",st.rescues+" 次"],
     ["大胜局（逃 3+）",st.wins+" 局"],["最高评级",st.best]];
@@ -2090,6 +2146,7 @@ let joyId=null,joyCx=0,joyCy=0;
 function joyStart(e){
   if(mode!=="play"||(G&&G.spectate))return;
   joyId=e.pointerId;joyCx=e.clientX;joyCy=e.clientY;
+  $("joyHint").classList.add("hide");
   joyBase.style.display="block";
   joyBase.style.left=(joyCx-59)+"px";joyBase.style.top=(joyCy-59)+"px";
   joyNub.style.left="33px";joyNub.style.top="33px";
@@ -2106,7 +2163,7 @@ function joyMove(e){
 }
 function joyEnd(e){
   if(e.pointerId!==joyId)return;
-  joyId=null;input.x=0;input.y=0;input.mag=0;joyBase.style.display="none";
+  joyId=null;input.x=0;input.y=0;input.mag=0;joyBase.style.display="none";$("joyHint").classList.remove("hide");
 }
 joyZone.addEventListener("pointerdown",joyStart);
 joyZone.addEventListener("pointermove",joyMove);
@@ -2166,7 +2223,7 @@ function makeDemo(){
     lockers:LOCKER_SPOTS.map(s=>({x:s[0],y:s[1],occupant:null})),
     chests:CHEST_SPOTS.map(s=>({x:s[0],y:s[1],opened:false})),
     gates:GATE_SPOTS.map(s=>({x:s.x,y:s.y,side:s.side,prog:0,open:false})),
-    qte:null,qteNext:5,heartT:0,endTimer:-1};
+    qte:null,qteNext:5,heartT:0,endTimer:-1,gateTouched:false};
 }
 makeDemo();
 /* ================= 主循环 ================= */
