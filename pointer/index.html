@@ -10,10 +10,11 @@
   :root{
     color-scheme: light dark;
     --bg:#eef1f8; --bg2:#e2e8f5; --panel:#ffffff; --panel2:#f4f6fc;
-    --ink:#141a2e; --muted:#5b6580; --line:#d5dcee;
-    --mint:#0aa873; --mint-soft:rgba(10,168,115,.16);
-    --gold:#d99400; --gold-soft:rgba(217,148,0,.20);
-    --coral:#e63b52; --coral-soft:rgba(230,59,82,.13);
+    --ink:#141a2e; --muted:#42506e; --line:#c3cfe6;
+    --mint:#0aa873; --mint-soft:rgba(10,168,115,.16); --mint-text:#046c4a;
+    --gold:#d99400; --gold-soft:rgba(217,148,0,.20); --gold-text:#8a5a00;
+    --coral:#e63b52; --coral-soft:rgba(230,59,82,.13); --coral-text:#b81330; --coral-solid:#c81e3a;
+    --pop-bg:rgba(255,255,255,.94);
     --blue:#2f6bff;
     --dial-face:#fbfcff; --dial-ring:#c9d4ec; --tick:#9aa8c7; --tick-major:#54648c;
     --needle:#141a2e; --shadow:0 18px 44px rgba(20,26,46,.14);
@@ -22,10 +23,11 @@
   @media (prefers-color-scheme: dark){
     :root{
       --bg:#0a0f1e; --bg2:#0e1528; --panel:#121a30; --panel2:#0e1528;
-      --ink:#eef2ff; --muted:#98a4c4; --line:#263257;
-      --mint:#2ee6a8; --mint-soft:rgba(46,230,168,.15);
-      --gold:#ffd166; --gold-soft:rgba(255,209,102,.18);
-      --coral:#ff5a6e; --coral-soft:rgba(255,90,110,.14);
+      --ink:#eef2ff; --muted:#b6c1de; --line:#2e3d68;
+      --mint:#2ee6a8; --mint-soft:rgba(46,230,168,.15); --mint-text:#3ff0b4;
+      --gold:#ffd166; --gold-soft:rgba(255,209,102,.18); --gold-text:#ffd166;
+      --coral:#ff5a6e; --coral-soft:rgba(255,90,110,.14); --coral-text:#ff8a97; --coral-solid:#d92c44;
+      --pop-bg:rgba(8,12,26,.92);
       --blue:#6f9bff;
       --dial-face:#101830; --dial-ring:#2b3a66; --tick:#43548a; --tick-major:#aebadd;
       --needle:#eef2ff; --shadow:0 18px 44px rgba(0,0,0,.45);
@@ -48,7 +50,7 @@
   }
   button{font:inherit;cursor:pointer;min-height:44px}
   button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-  .wrap{max-width:1120px;margin:0 auto;padding:14px 16px 20px}
+  .wrap{max-width:1240px;margin:0 auto;padding:16px 22px 22px}
 
   /* ---------- HUD ---------- */
   .hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -64,21 +66,21 @@
     background:var(--panel);color:var(--ink);font-size:17px;font-weight:800;
     display:inline-flex;align-items:center;justify-content:center;padding:0;
   }
-  .hearts{letter-spacing:2px;color:var(--coral);font-size:16px}
-  .hearts .lost{color:var(--line)}
-  #comboChip{color:var(--gold);border-color:var(--gold)}
+  .hearts{letter-spacing:2px;color:var(--coral-text);font-size:16px}
+  .hearts .lost{color:var(--muted);opacity:.45}
+  #comboChip{color:var(--gold-text);border-color:var(--gold-text);background:var(--gold-soft)}
   .progress-row{display:flex;align-items:center;gap:10px;margin:2px 2px 12px;font-size:13px;color:var(--muted);font-weight:600}
   .progress-track{flex:1;height:9px;border-radius:99px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
   .progress-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--mint),var(--gold));transition:width .35s ease}
   #goalText{white-space:nowrap}
 
   /* ---------- Layout ---------- */
-  .stage-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+  .stage-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
   .dial-card{
     position:relative;background:var(--panel);border:1px solid var(--line);
-    border-radius:26px;box-shadow:var(--shadow);padding:14px;
+    border-radius:26px;box-shadow:var(--shadow);padding:18px;
   }
-  .dial-wrap{position:relative;width:min(100%,560px);margin:0 auto;aspect-ratio:1}
+  .dial-wrap{position:relative;width:min(100%,660px,calc(100dvh - 215px));margin:0 auto;aspect-ratio:1}
   svg.dial{width:100%;height:100%;display:block}
   .banner{
     position:absolute;left:50%;top:12px;transform:translateX(-50%) translateY(-6px);
@@ -89,13 +91,16 @@
   }
   @media (prefers-color-scheme: dark){.banner{background:var(--gold);color:#141a2e}}
   .banner.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  .banner.warn{background:var(--coral);color:#fff}
+  .banner.warn{background:var(--coral-solid);color:#fff}
   .judge-pop{
     position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    text-align:center;pointer-events:none;z-index:6;opacity:0;width:90%;
+    text-align:center;pointer-events:none;z-index:6;opacity:0;
+    width:max-content;max-width:92%;background:var(--pop-bg);
+    border:1.5px solid var(--line);border-radius:20px;padding:12px 22px;
+    box-shadow:0 14px 34px rgba(10,15,30,.28);
   }
-  .judge-pop .word{font-size:clamp(30px,7vw,46px);font-weight:900;letter-spacing:1px;line-height:1.05;text-shadow:0 2px 0 var(--panel)}
-  .judge-pop .sub{font-size:15px;font-weight:700;color:var(--muted);margin-top:4px;text-shadow:0 1px 0 var(--panel)}
+  .judge-pop .word{font-size:clamp(30px,7vw,46px);font-weight:900;letter-spacing:1px;line-height:1.05}
+  .judge-pop .sub{font-size:15.5px;font-weight:800;color:var(--ink);margin-top:5px;line-height:1.45}
   .judge-pop.pop{animation:pop .72s ease forwards}
   @keyframes pop{0%{opacity:0;transform:translate(-50%,-44%) scale(.72)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%) scale(1)}}
   .countdown{
@@ -117,9 +122,9 @@
   .particle{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:6}
 
   .tap-btn{
-    display:block;width:min(100%,560px);margin:12px auto 2px;border:0;border-radius:18px;
+    display:block;width:min(100%,660px);margin:14px auto 2px;border:0;border-radius:18px;
     padding:16px 20px;font-size:21px;font-weight:900;letter-spacing:2px;
-    background:linear-gradient(135deg,var(--mint),#17b6c9);color:#fff;
+    background:linear-gradient(135deg,#046c4a,#0b7d94);color:#fff;
     box-shadow:0 10px 26px var(--mint-soft),inset 0 -3px 0 rgba(0,0,0,.18);
   }
   .tap-btn:active{transform:translateY(2px) scale(.995)}
@@ -127,7 +132,7 @@
   .tap-btn[disabled]{opacity:.45}
 
   /* ---------- Side panel ---------- */
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:20px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:22px;position:sticky;top:16px}
   .panel h1{font-size:40px;margin:0 0 6px;letter-spacing:2px;line-height:1.1}
   .panel h1 .accent{color:var(--mint)}
   .tagline{color:var(--muted);font-size:15px;line-height:1.65;margin:0 0 16px}
@@ -147,11 +152,14 @@
   }
   .start-btn:active{transform:translateY(2px)}
   .best-line{text-align:center;color:var(--muted);font-size:13px;font-weight:600;margin:12px 0 0}
-  .best-line b{color:var(--gold);font-size:16px}
+  .best-line b{color:var(--gold-text);font-size:16px}
   .legend{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
   .legend h2{font-size:14px;margin:0 0 10px;letter-spacing:1px}
   .legend ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13.5px;color:var(--muted);line-height:1.5}
   .legend li{display:flex;gap:9px;align-items:flex-start}
+  .legend li b{color:var(--ink)}
+  .score-rule{margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.75;color:var(--muted)}
+  .score-rule b{color:var(--ink)}
   .swatch{flex:0 0 auto;width:22px;height:12px;border-radius:6px;margin-top:3px}
   .sw-mint{background:var(--mint)} .sw-gold{background:var(--gold)} .sw-red{background:var(--coral)}
   .sw-tick{background:repeating-linear-gradient(90deg,var(--tick-major) 0 2px,transparent 2px 7px);height:14px}
@@ -186,7 +194,7 @@
   .sheet .sub{color:var(--muted);font-size:14.5px;line-height:1.65;margin:0 0 16px}
   .sheet .primary{
     width:100%;border:0;border-radius:16px;padding:15px;font-size:18px;font-weight:900;letter-spacing:1px;
-    background:linear-gradient(135deg,var(--mint),#17b6c9);color:#fff;margin-top:8px;
+    background:linear-gradient(135deg,#046c4a,#0b7d94);color:#fff;margin-top:8px;
   }
   .sheet .secondary{
     width:100%;border:1.5px solid var(--line);background:transparent;color:var(--ink);
@@ -195,7 +203,7 @@
   .rating{display:flex;align-items:center;gap:16px;margin:6px 0 16px}
   .rating .grade{
     flex:0 0 auto;width:82px;height:82px;border-radius:24px;display:flex;align-items:center;justify-content:center;
-    font-size:48px;font-weight:900;background:var(--gold-soft);color:var(--gold);border:2px solid var(--gold);
+    font-size:48px;font-weight:900;background:var(--gold-soft);color:var(--gold-text);border:2px solid var(--gold-text);
   }
   .rating .score{font-size:38px;font-weight:900;line-height:1.05}
   .rating .score small{font-size:13px;color:var(--muted);font-weight:700;display:block;margin-top:3px}
@@ -209,10 +217,27 @@
 
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+  /* standby dial on the cover: visibly a demo, never a leftover live zone */
+  body:not(.playing) #zoneArc{opacity:.34}
+  body:not(.playing) #perfectArc,body:not(.playing) #perfectEdge{opacity:.4}
+  body:not(.playing) #needle{opacity:.72}
+
+  @media (min-width:821px){
+    .dial-card{display:flex;flex-direction:column;justify-content:center;min-height:calc(100dvh - 146px)}
+    body:not(.playing) .dial-card,body:not(.playing) .panel{min-height:calc(100dvh - 42px)}
+    .panel{display:flex;flex-direction:column}
+    #coverPanel,#livePanel{display:flex;flex-direction:column;flex:1}
+    #coverPanel .legend{margin-top:auto}
+    #coverPanel .best-line{margin-bottom:18px}
+    #livePanel .ghost-btn{margin-top:auto}
+    .dial-wrap{align-self:center}
+    .tap-btn{align-self:center}
+  }
+
   @media (max-width:820px){
     .wrap{padding:10px 12px 16px}
     .stage-grid{grid-template-columns:1fr;gap:12px}
-    .panel{padding:16px}
+    .panel{padding:16px;position:static}
     .panel h1{font-size:32px}
     .dial-wrap{width:min(100%,430px)}
     body:not(.playing) .panel{order:-1}
@@ -262,6 +287,7 @@
                   stroke-linecap="round" transform="rotate(-90 200 200)" opacity="0"/>
           <!-- target zone -->
           <path id="zoneArc" fill="none" stroke="var(--mint)" stroke-width="34" stroke-linecap="round" opacity=".92"/>
+          <path id="perfectEdge" fill="none" stroke="var(--panel)" stroke-width="40" stroke-linecap="butt"/>
           <path id="perfectArc" fill="none" stroke="var(--gold)" stroke-width="34" stroke-linecap="butt"/>
           <path id="zoneCore" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".65"/>
           <!-- stopped marker after a miss -->
@@ -296,23 +322,27 @@
         <p class="tagline">指针不停转，<b>转进亮区的那一瞬间点下去</b>。越靠近金色中心分越高；点早、点晚、或者眼睁睁让它转过去，都算失误。</p>
         <div class="mode-row" role="group" aria-label="选择模式">
           <button class="mode-btn sel" data-mode="challenge">闯关<small>10 关通关</small></button>
-          <button class="mode-btn" data-mode="endless">无尽<small>看能连中多少</small></button>
+          <button class="mode-btn" data-mode="endless">无尽<small>看能命中多少</small></button>
           <button class="mode-btn" data-mode="practice">练习<small>不扣命练手感</small></button>
         </div>
         <p class="mode-desc" id="modeDesc"></p>
         <button class="start-btn" id="startBtn">开始游戏</button>
-        <p class="best-line" id="bestLine">还没有记录，来打第一局</p>
+        <p class="best-line" id="bestLine">本次打开还没有记录，来打第一局</p>
         <div class="legend">
           <h2>表盘怎么看</h2>
           <ul>
             <li><span class="swatch sw-mint"></span><span><b>绿色亮区</b>：指针尖端进入这里点，就是命中。</span></li>
             <li><span class="swatch sw-gold"></span><span><b>金色中心</b>：点中这里是 Perfect，100 分，还能攒命。</span></li>
-            <li><span class="swatch sw-red"></span><span><b>红色外圈</b>：这次机会剩多少。圈缩完还没点，指针就转过亮区了，算错过。</span></li>
+            <li><span class="swatch sw-red"></span><span><b>红色外圈</b>：指针离错过还剩多少路程。圈缩完还没点，就是转过亮区了，算错过。只按指针实际转过的角度算，不按时间偷跑。</span></li>
             <li><span class="swatch sw-tick"></span><span><b>长刻度</b>：每 30° 一条，帮你预判指针还要转多久到亮区。</span></li>
           </ul>
+          <div class="score-rule">
+            <b>怎么计分</b>：点中金色中心 <b>Perfect 100 分</b>；点在亮区内侧约六成 <b>「漂亮」60 分</b>；擦着亮区边缘 <b>「命中」30 分</b>。
+            连击 5 次起总分 ×1.5，10 次起 ×2，每次判定都会写清算式。每打出 5 次 Perfect 回 1 条命，闯关每过一关也回 1 条（最多 3 条）。
+          </div>
           <div class="keys">
-            操作：<kbd>点击 / 轻触</kbd> 或 <kbd>空格</kbd> 判定 · <kbd>P</kbd> 暂停<br>
-            连击 5 次起分数 ×1.5，10 次起 ×2；每打出 5 次 Perfect 回 1 条命（最多 3 条）。
+            操作：<kbd>点击 / 轻触</kbd> 或 <kbd>空格</kbd> 判定 · <kbd>P</kbd> 暂停（大小写都行）<br>
+            最高分按模式分别记，只记<b>本次打开</b>的成绩，刷新页面清零。
           </div>
         </div>
       </div>
@@ -324,6 +354,7 @@
           <div class="stat"><div class="v" id="statAcc">—</div><div class="k">命中率</div></div>
           <div class="stat"><div class="v" id="statBestCombo">0</div><div class="k">最高连击</div></div>
         </div>
+        <div class="score-rule"><b>计分</b>：Perfect 100 · 漂亮 60 · 命中 30；连击 5+ ×1.5，10+ ×2。</div>
         <p class="stage-note" id="stageNote"></p>
         <button class="ghost-btn" id="quitBtn">结束这一局</button>
       </div>
@@ -359,7 +390,7 @@
     <p class="sub" id="resultSub"></p>
     <div class="rating">
       <div class="grade" id="gradeVal">C</div>
-      <div class="score"><span id="finalScore">0</span><span class="new-best" id="newBestTag" hidden>新纪录</span>
+      <div class="score"><span id="finalScore">0</span><span class="new-best" id="newBestTag" hidden>本次新纪录</span>
         <small id="finalScoreSub">总分</small></div>
     </div>
     <div class="result-grid">
@@ -384,8 +415,8 @@ var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduc
 
 /* ---------- config ---------- */
 var MODES={
-  challenge:{name:"闯关",desc:"10 关一路打上去：指针越来越快、亮区越来越窄，后面还会反向、漂移。3 条命，通关第 10 关算赢。"},
-  endless:{name:"无尽",desc:"没有终点：每连中 5 次就加速一档、亮区窄一圈。3 条命，看你能连中多少次、冲到多少分。"},
+  challenge:{name:"闯关",desc:"10 关一路打上去：指针越来越快、亮区越来越窄，后面还会反向、漂移。3 条命，每过一关回 1 条，通关第 10 关算赢。"},
+  endless:{name:"无尽",desc:"没有终点：每命中 5 次就加速一档、亮区窄一圈。3 条命，看你能命中多少次、冲到多少分。"},
   practice:{name:"练习",desc:"不扣命、速度温和，每次都会告诉你早了还是晚了多少。练好手感再去闯关，随时可以结束看成绩。"}
 };
 /* speed deg/s, half = zone half-width deg, need = hits to clear */
@@ -402,18 +433,22 @@ var STAGES=[
   {speed:215,half:12,   need:6, alt:true, drift:14, note:"最后一关。打完这 6 次，你就是稳指针本人。"}
 ];
 var GRACE=26;          /* degrees past zone before it counts as missed-by-waiting */
-var MAX_TARGET_MS=7000;
+/* No wall-clock timeout: a chance only expires after the needle has
+   physically travelled spawnDist + zoneHalf + GRACE degrees. */
 
 /* ---------- state ---------- */
 var state="cover";     /* cover | countdown | playing | frozen | paused | stageclear | over */
 var mode="challenge";
 var angle=320, dir=1, speed=55, zoneHalf=26, perfectHalf=8;
-var target=60, targetAge=0, spawnDist=180;
+var target=60, spawnDist=140, travelled=0; /* degrees needle has covered toward this target */
 var score=0,lives=3,combo=0,bestCombo=0,hits=0,perfects=0,attempts=0;
 var earlyCount=0,lateCount=0,passedCount=0,perfectBank=0;
 var stageIdx=0,stageHits=0,endlessLevel=0;
 var sessionBest={challenge:0,endless:0,practice:0};
-var muted=false,lastTs=0,bannerTimer=0,freezeUntil=0,countdownTimers=[];
+var muted=false,lastTs=0,bannerTimer=0,countdownTimers=[],freezeTimer=0;
+var runToken=0;        /* bumped on start/home/over so stale timers can't hit a new run */
+var lockUntil=0;       /* judge input ignored until this timestamp (countdown/respawn grace) */
+var pausedFrom="playing";
 var audioCtx=null;
 
 function stageCfg(){return STAGES[Math.min(stageIdx,STAGES.length-1)]}
@@ -442,16 +477,13 @@ function arcPath(r,center,half){
 function draw(){
   $("needle").setAttribute("transform","rotate("+norm360(angle).toFixed(2)+" 200 200)");
   $("zoneArc").setAttribute("d",arcPath(132,target,zoneHalf));
+  $("perfectEdge").setAttribute("d",arcPath(132,target,perfectHalf));
   $("perfectArc").setAttribute("d",arcPath(132,target,perfectHalf));
   $("zoneCore").setAttribute("d",arcPath(132,target,Math.max(2,zoneHalf-4)));
   var ring=$("chanceRing");
-  if(state==="playing"||state==="frozen"||state==="countdown"){
-    var along=signedDiff(angle,target)*dir;           /* <0 approaching, >0 passed center */
+  if(state==="playing"||state==="frozen"){
     var total=spawnDist+zoneHalf+GRACE;
-    var travelled=spawnDist+along;
     var frac=Math.max(0,Math.min(1,1-travelled/total));
-    var timeFrac=Math.max(0,1-targetAge/MAX_TARGET_MS);
-    frac=Math.min(frac,timeFrac);
     var C=2*Math.PI*178;
     ring.setAttribute("stroke-dasharray",(C*frac).toFixed(1)+" "+C.toFixed(1));
     ring.setAttribute("opacity",frac<0.32?"1":"0.55");
@@ -530,7 +562,7 @@ function updateHUD(){
     $("progressFill").style.width=(stageHits/cfg.need*100)+"%";
   }else if(mode==="endless"){
     $("stageChip").textContent="无尽 · 第 "+(endlessLevel+1)+" 档";
-    $("goalText").textContent="再连中 "+(5-(hits%5))+" 次加速";
+    $("goalText").textContent="再命中 "+(5-(hits%5))+" 次加速";
     $("progressFill").style.width=((hits%5)/5*100)+"%";
   }else{
     $("stageChip").textContent="练习模式";
@@ -545,8 +577,25 @@ function updateHUD(){
 function showBest(){
   var b=sessionBest[mode];
   $("bestLine").innerHTML=b>0
-    ? MODES[mode].name+"模式 · 本次打开最高分 <b>"+b+"</b>"
-    : "还没有记录，来打第一局";
+    ? MODES[mode].name+"模式 · 本次打开最高分 <b>"+b+"</b>（刷新清零）"
+    : "本次打开还没有记录，来打第一局（记录刷新后清零）";
+}
+function syncTapBtn(){
+  var b=$("tapBtn");
+  b.disabled=state!=="playing";
+  b.firstChild.textContent=state==="countdown"?"准备…":(state==="frozen"?"稳住…":"点！");
+}
+function clearTransient(){
+  $("missMark").setAttribute("opacity","0");
+  $("judgePop").classList.remove("pop");
+  $("banner").className="banner";$("banner").textContent="";clearTimeout(bannerTimer);
+  $("flash").className="flash";
+  $("countdown").classList.remove("show");
+  $("centerText").textContent="";
+}
+function clearRunTimers(){
+  countdownTimers.forEach(clearTimeout);countdownTimers=[];
+  clearTimeout(freezeTimer);
 }
 
 /* ---------- game flow ---------- */
@@ -561,10 +610,14 @@ function applyStageParams(){
   }
   perfectHalf=Math.max(3.2,zoneHalf*0.27);
 }
-function spawnTarget(){
-  spawnDist=105+Math.random()*115;                    /* degrees ahead in travel direction */
+function spawnTarget(first){
+  /* Always ahead in the travel direction and always < 180°, so the signed
+     angle can never wrap around and look "already passed". Distance scales
+     with speed so the needle never arrives sooner than ~0.8s. */
+  var want=speed*((first?1.15:0.9)+Math.random()*0.55);
+  spawnDist=Math.max(first?130:108,Math.min(168,want));
   target=norm360(angle+dir*spawnDist);
-  targetAge=0;
+  travelled=0;
   $("missMark").setAttribute("opacity","0");
 }
 function resetRun(){
@@ -572,14 +625,16 @@ function resetRun(){
   earlyCount=0;lateCount=0;passedCount=0;perfectBank=0;
   stageIdx=0;stageHits=0;endlessLevel=0;dir=1;
   angle=norm360(-70+Math.random()*40);
-  applyStageParams();spawnTarget();updateHUD();
+  applyStageParams();spawnTarget(true);updateHUD();
   $("stageNote").innerHTML=mode==="challenge"
     ? "<b>第 1 关</b> · "+STAGES[0].note
-    : (mode==="endless"?"<b>无尽模式</b> · 每连中 5 次加速一档、亮区窄一圈，方向也会开始交替。":"<b>练习模式</b> · 不扣命。每次点完看提示：早了就多等，晚了就提前。");
-  $("centerText").textContent="";
+    : (mode==="endless"?"<b>无尽模式</b> · 每命中 5 次加速一档、亮区窄一圈，方向也会开始交替。":"<b>练习模式</b> · 不扣命。每次点完看提示：早了就多等，晚了就提前。");
+  clearTransient();
 }
 function startGame(){
   ensureAudio();
+  runToken++;clearRunTimers();
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   hideAllOverlays();
   window.scrollTo(0,0);
   resetRun();
@@ -589,57 +644,78 @@ function startGame(){
   runCountdown();
 }
 function runCountdown(){
-  state="countdown";
+  state="countdown";syncTapBtn();
+  lockUntil=performance.now()+3*460+220;   /* input locked for the whole countdown */
+  var token=runToken;
   var cd=$("countdown");cd.classList.add("show");
   countdownTimers.forEach(clearTimeout);countdownTimers=[];
   ["3","2","1"].forEach(function(n,i){
     countdownTimers.push(setTimeout(function(){
+      if(token!==runToken||state!=="countdown")return;
       cd.textContent=n;cd.classList.remove("tick");void cd.offsetWidth;cd.classList.add("tick");
       beep(440,.12,"sine",0,.12);
     },i*460));
   });
   countdownTimers.push(setTimeout(function(){
+    if(token!==runToken||state!=="countdown")return;
     cd.textContent="点！";beep(880,.2,"sine",0,.16);
-    state="playing";targetAge=0;
+    state="playing";syncTapBtn();
     if(mode==="challenge"&&stageIdx===0)banner("第 1 关 · 指针进绿区就点",false,2000);
     setTimeout(function(){cd.classList.remove("show")},380);
   },3*460));
 }
+function readyCountdown(ms){
+  /* short "准备" lock used on resume / next stage */
+  state="countdown";syncTapBtn();
+  lockUntil=performance.now()+ms+180;
+  var token=runToken;
+  var cd=$("countdown");cd.classList.add("show");cd.textContent="准备";
+  countdownTimers.forEach(clearTimeout);countdownTimers=[];
+  countdownTimers.push(setTimeout(function(){
+    if(token!==runToken||state!=="countdown")return;
+    cd.classList.remove("show");state="playing";syncTapBtn();
+  },ms));
+}
 function goHome(){
+  runToken++;clearRunTimers();
   state="cover";hideAllOverlays();
   window.scrollTo(0,0);
   document.body.classList.remove("playing");
   $("hud").hidden=true;$("progressRow").hidden=true;$("tapBtn").hidden=true;
   $("coverPanel").hidden=false;$("livePanel").hidden=true;
-  dir=1;speed=55;zoneHalf=26;perfectHalf=8;target=60;
-  showBest();updateHUD();
+  /* wipe every trace of the last run off the dial and HUD */
+  score=0;lives=3;combo=0;bestCombo=0;hits=0;perfects=0;attempts=0;
+  stageIdx=0;stageHits=0;endlessLevel=0;
+  dir=1;speed=55;zoneHalf=26;perfectHalf=8;target=60;angle=320;travelled=0;spawnDist=140;
+  clearTransient();
+  $("centerText").textContent="演示表盘 · 未开始";
+  showBest();updateHUD();syncTapBtn();draw();
 }
 function hideAllOverlays(){
   ["pauseOverlay","stageOverlay","resultOverlay"].forEach(function(id){$(id).classList.remove("show")});
 }
 function pauseGame(){
-  if(state!=="playing"&&state!=="countdown")return;
-  countdownTimers.forEach(clearTimeout);countdownTimers=[];
+  if(state!=="playing"&&state!=="countdown"&&state!=="frozen")return;
+  if(state==="frozen"&&mode!=="practice"&&lives<=0)return;   /* death already decided, no pausing out of it */
+  pausedFrom=state;
+  clearRunTimers();              /* freeze/countdown timers die here, nothing runs in background */
   $("countdown").classList.remove("show");
-  state="paused";
+  state="paused";syncTapBtn();
   $("pauseSub").textContent=(mode==="challenge"?"第 "+(stageIdx+1)+" 关":MODES[mode].name+"模式")+
     " · 得分 "+score+" · 已命中 "+hits+" 次。指针停住了，喘口气。";
   $("pauseOverlay").classList.add("show");
 }
 function resumeGame(){
   hideAllOverlays();ensureAudio();
-  /* short re-count so nobody gets ambushed */
-  state="countdown";
-  var cd=$("countdown");cd.classList.add("show");cd.textContent="准备";
-  countdownTimers.forEach(clearTimeout);countdownTimers=[];
-  countdownTimers.push(setTimeout(function(){
-    cd.classList.remove("show");state="playing";targetAge=Math.min(targetAge,MAX_TARGET_MS-1500);
-  },520));
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  if(pausedFrom==="frozen")spawnTarget(true);   /* fresh zone, never resume mid-freeze */
+  readyCountdown(520);           /* short re-count so nobody gets ambushed */
 }
 
 /* ---------- judging ---------- */
 function judge(){
   if(state!=="playing")return;
+  if(performance.now()<lockUntil)return;   /* countdown / respawn grace: not an attempt */
   attempts++;
   var d=signedDiff(angle,target);        /* signed angular error */
   var along=d*dir;                        /* <0 early, >0 late */
@@ -652,11 +728,12 @@ function judge(){
 function onHit(kind,along){
   hits++;combo++;bestCombo=Math.max(bestCombo,combo);
   var base=kind==="perfect"?100:(kind==="great"?60:30);
-  var gained=Math.round(base*mult());
+  var m=mult(),gained=Math.round(base*m);
+  var math=m>1?base+" × "+m+" 连击 = +"+gained:"+"+gained+" 分";
   score+=gained;
   if(kind==="perfect"){
     perfects++;perfectBank++;
-    judgePop("PERFECT！","正中金心 +"+gained+(combo>=5?"（连击 ×"+mult()+"）":""),"var(--gold)");
+    judgePop("PERFECT！","正中金心 · "+math,"var(--gold-text)");
     flash("gold");particles("var(--gold)");sndPerfect();buzz(18);
     if(perfectBank>=5){
       perfectBank=0;
@@ -664,10 +741,10 @@ function onHit(kind,along){
       else banner("5 次 Perfect！手感正热",false,1600);
     }
   }else if(kind==="great"){
-    judgePop("漂亮","靠近中心 +"+gained,"var(--mint)");
+    judgePop("漂亮","亮区内侧 · "+math,"var(--mint-text)");
     flash("good");sndGood();buzz(10);
   }else{
-    judgePop("命中","擦着亮区边缘 +"+gained+(along<0?"，再晚一丢丢更准":"，再早一丢丢更准"),"var(--mint)");
+    judgePop("命中","擦着亮区边缘 · "+math+(along<0?"，再晚一丢丢更准":"，再早一丢丢更准"),"var(--mint-text)");
     flash("good");sndGood();buzz(10);
   }
   advanceAfterHit();
@@ -690,14 +767,15 @@ function advanceAfterHit(){
 }
 function stageClear(){
   sndStage();buzz([30,40,30]);
+  clearTransient();
   if(stageIdx>=STAGES.length-1){endRun(true);return}
-  state="stageclear";
+  state="stageclear";syncTapBtn();
   var next=STAGES[stageIdx+1];
   var changes=["指针更快（"+next.speed+"°/秒）","亮区更窄"];
   if(next.alt&&!stageCfg().alt)changes.push("每命中一次就反向");
   if(next.drift&&!stageCfg().drift)changes.push("亮区开始漂移");
   var healed=false;
-  if((stageIdx+1)%2===0&&lives<3){lives++;healed=true}
+  if(lives<3){lives++;healed=true}   /* every clear refunds a life: next stage never starts on death's door */
   $("stageTitle").textContent="第 "+(stageIdx+1)+" 关通过！";
   $("stageSub").innerHTML="当前得分 <b>"+score+"</b>"+(healed?"，奖励 1 条命 ♥":"")+
     "。<br>下一关（第 "+(stageIdx+2)+" 关）："+changes.join("、")+"。<br>"+next.note;
@@ -706,14 +784,14 @@ function stageClear(){
 }
 function nextStage(){
   hideAllOverlays();
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   stageIdx++;stageHits=0;
+  if(lives<1)lives=1;
   applyStageParams();
   $("stageNote").innerHTML="<b>第 "+(stageIdx+1)+" 关</b> · "+stageCfg().note;
-  spawnTarget();updateHUD();
+  spawnTarget(true);updateHUD();   /* generous first zone, needle starts far from it */
   banner("第 "+(stageIdx+1)+" 关"+(stageCfg().alt?" · 命中就反向":"")+(stageCfg().drift?" · 亮区漂移":""),false,1900);
-  state="countdown";
-  var cd=$("countdown");cd.classList.add("show");cd.textContent="准备";
-  setTimeout(function(){cd.classList.remove("show");if(state==="countdown")state="playing"},520);
+  readyCountdown(650);
 }
 function onMiss(along,passed){
   combo=0;
@@ -721,29 +799,35 @@ function onMiss(along,passed){
   if(passed){passedCount++;word="错过了";sub="指针已经转过亮区——别等太久"}
   else if(along<0){earlyCount++;word="太早了";sub="还没进亮区，差约 "+Math.round(Math.abs(along))+"°，多等一拍"}
   else{lateCount++;word="太晚了";sub="已经转出亮区，过了约 "+Math.round(along)+"°，提前一拍"}
-  judgePop(word,sub,"var(--coral)");
+  judgePop(word,sub,"var(--coral-text)");
   flash("bad");sndMiss();buzz(85);
   if(!reduced){var c=$("dialCard");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}
-  /* freeze briefly and mark where the needle stopped, so the error is readable */
+  /* brief slow-down (needle keeps creeping, see loop) + a mark where it was,
+     so the error is readable without a 1s+ dead freeze */
   var mark=$("missMark");
   mark.setAttribute("transform","rotate("+norm360(angle).toFixed(1)+" 200 200)");
   mark.setAttribute("opacity","1");
   if(mode!=="practice")lives--;
   updateHUD();
+  var token=runToken;
+  state="frozen";syncTapBtn();
   if(mode!=="practice"&&lives<=0){
-    state="frozen";freezeUntil=performance.now()+900;
-    setTimeout(function(){endRun(false)},950);
+    freezeTimer=setTimeout(function(){
+      if(token!==runToken||state!=="frozen")return;
+      endRun(false);
+    },650);
     return;
   }
-  state="frozen";freezeUntil=performance.now()+720;
-  setTimeout(function(){
-    if(state!=="frozen")return;
-    spawnTarget();state="playing";
-  },740);
+  freezeTimer=setTimeout(function(){
+    if(token!==runToken||state!=="frozen")return;
+    spawnTarget();state="playing";syncTapBtn();
+    lockUntil=performance.now()+180;   /* stray tap right at respawn doesn't count */
+  },450);
 }
 function endRun(won){
   if(state==="over")return;
-  state="over";hideAllOverlays();
+  runToken++;clearRunTimers();   /* no pending freeze/countdown can fire into the next run */
+  state="over";hideAllOverlays();clearTransient();syncTapBtn();
   var isBest=score>sessionBest[mode];
   if(isBest)sessionBest[mode]=score;
   var acc=attempts?hits/attempts:0;
@@ -756,20 +840,20 @@ function endRun(won){
   $("resultTitle").textContent=won?"通关！十关全过":(mode==="practice"?"练习结束":"这一局结束");
   $("resultSub").textContent=won
     ?"从热身关一路打到反向漂移，你的手是真的稳。"
-    :(mode==="endless"?"连中 "+hits+" 次，冲到第 "+(endlessLevel+1)+" 档。"
+    :(mode==="endless"?"命中 "+hits+" 次，冲到第 "+(endlessLevel+1)+" 档。"
       :(mode==="practice"?"看看自己是偏早还是偏晚，下次针对性调整。"
         :"倒在第 "+(stageIdx+1)+" 关，还差 "+Math.max(0,stageCfg().need-stageHits)+" 次命中就能过关。"));
   $("gradeVal").textContent=grade;
   $("finalScore").textContent=score;
   $("newBestTag").hidden=!isBest||score===0;
-  $("finalScoreSub").textContent=MODES[mode].name+"模式总分"+(sessionBest[mode]>score?" · 本次最高 "+sessionBest[mode]:"");
+  $("finalScoreSub").textContent=MODES[mode].name+"模式总分 · 本次打开最高 "+sessionBest[mode]+"（刷新清零）";
   $("rReach").textContent=mode==="challenge"?(won?"10 / 10":(stageIdx+1)+" / 10"):(mode==="endless"?"第 "+(endlessLevel+1)+" 档":hits+" 次");
   $("rReachK").textContent=mode==="challenge"?"到达关卡":(mode==="endless"?"加速档位":"命中次数");
   $("rAcc").textContent=attempts?Math.round(acc*100)+"%":"—";
   $("rPerfect").textContent=perfects;
   $("rCombo").textContent=bestCombo;
   var tip;
-  if(won)tip="想再挑战：去<b>无尽模式</b>冲连中，或者重打闯关刷 S 评级（通关且命中率 85% 以上）。";
+  if(won)tip="想再挑战：去<b>无尽模式</b>冲命中数，或者重打闯关刷 S 评级（通关且命中率 85% 以上）。";
   else if(passedCount>=2&&passedCount>=earlyCount&&passedCount>=lateCount)
     tip="差在哪：你有 <b>"+passedCount+" 次</b>是眼睁睁让指针转过去的。盯住红色外圈，圈快缩完就必须出手，擦边命中也比错过强。";
   else if(earlyCount>lateCount+1)
@@ -791,19 +875,25 @@ function loop(ts){
   requestAnimationFrame(loop);
   if(!lastTs)lastTs=ts;
   var dt=Math.min(50,ts-lastTs);lastTs=ts;
-  if(state==="cover"||state==="over"||state==="stageclear"){
-    angle=norm360(angle+dir*speed*dt/1000*0.55);
+  if(state==="cover"){
+    angle=norm360(angle+dir*speed*dt/1000*0.55);   /* idle demo spin, home only */
+  }else if(state==="frozen"){
+    angle=norm360(angle+dir*speed*dt/1000*0.35);   /* creep, don't dead-stop */
   }else if(state==="playing"){
-    angle=norm360(angle+dir*speed*dt/1000);
-    targetAge+=dt;
     var cfg=mode==="challenge"?stageCfg():null;
     var drift=cfg&&cfg.drift?cfg.drift:0;
+    var step=(speed+drift)*dt/1000;                /* closing speed in degrees */
+    angle=norm360(angle+dir*speed*dt/1000);
     if(drift)target=norm360(target-dir*drift*dt/1000);
-    var along=signedDiff(angle,target)*dir;
-    if(along>zoneHalf+GRACE||targetAge>MAX_TARGET_MS){
-      attempts++;onMiss(along,true);
+    travelled+=step;
+    /* Missed only once the needle has physically passed the zone + grace.
+       dt is capped at 50ms and rAF halts in background, so time away from
+       the tab can never manufacture a miss. */
+    if(travelled>spawnDist+zoneHalf+GRACE){
+      attempts++;onMiss(travelled-spawnDist,true);
     }
   }
+  /* paused / countdown / stageclear / over: needle holds still */
   draw();
 }
 requestAnimationFrame(loop);
@@ -822,16 +912,22 @@ $("dialCard").addEventListener("pointerdown",function(e){
 });
 document.addEventListener("keydown",function(e){
   if(e.repeat)return;
-  if(e.code==="Space"||e.code==="Enter"){
+  var key=(e.key||"").toLowerCase();
+  if(e.code==="Space"||e.code==="Enter"||key===" "){
     if(state==="playing"){e.preventDefault();judge()}
+    else if(state==="countdown"||state==="frozen"){
+      e.preventDefault();   /* locked: no early judge, no re-clicking the focused start button */
+    }
     else if(state==="cover"&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();startGame()}
-  }else if(e.code==="KeyP"||e.code==="Escape"){
-    if(state==="playing"||state==="countdown")pauseGame();
+    /* paused / stageclear / over: let Enter/Space activate the focused sheet button */
+  }else if(key==="p"||e.code==="KeyP"||e.code==="Escape"){
+    /* e.key covers CapsLock/Shift ("P"); e.code covers layouts where key differs */
+    if(state==="playing"||state==="countdown"||state==="frozen")pauseGame();
     else if(state==="paused")resumeGame();
   }
 });
 document.addEventListener("visibilitychange",function(){
-  if(document.hidden&&(state==="playing"||state==="countdown"))pauseGame();
+  if(document.hidden&&(state==="playing"||state==="countdown"||state==="frozen"))pauseGame();
 });
 
 document.querySelectorAll(".mode-btn").forEach(function(btn){
@@ -854,7 +950,7 @@ $("resumeBtn").addEventListener("click",resumeGame);
 $("restartBtn").addEventListener("click",startGame);
 $("homeBtn").addEventListener("click",goHome);
 $("quitBtn").addEventListener("click",function(){
-  if(state==="playing"||state==="frozen"||state==="countdown")endRun(false);
+  if(state==="playing"||state==="frozen"||state==="countdown"||state==="paused")endRun(false);
 });
 $("nextStageBtn").addEventListener("click",nextStage);
 $("stageHomeBtn").addEventListener("click",goHome);
@@ -863,7 +959,8 @@ $("resultHomeBtn").addEventListener("click",goHome);
 
 /* init */
 $("modeDesc").textContent=MODES[mode].desc;
-showBest();updateHUD();draw();
+$("centerText").textContent="演示表盘 · 未开始";
+showBest();updateHUD();syncTapBtn();draw();
 })();
 </script>
 </body>
