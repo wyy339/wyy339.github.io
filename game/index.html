@@ -11,14 +11,15 @@
     --teal:#7fd8c9;--amber:#e0aa4e;--red:#e5484d;--blood:#ff3b30;
     --bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;color:var(--ink);min-height:100dvh;display:grid;place-items:center;
+  html,body{height:100%;overflow:hidden}
+  body{margin:0;color:var(--ink);min-height:100vh;min-height:100dvh;display:grid;place-items:center;
     background:radial-gradient(900px 600px at 85% -10%,rgba(127,216,201,.10),transparent 60%),
       radial-gradient(760px 540px at -10% 110%,rgba(224,170,78,.12),transparent 60%),var(--bg);
     font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif}
   button{font:inherit;cursor:pointer}
   button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-  .phone{position:relative;width:min(430px,100vw);margin:0 auto;
-    height:min(860px,calc(100dvh - 32px));border-radius:38px;overflow:hidden;
+  .phone{position:relative;width:min(1080px,calc(100vw - 32px));margin:0 auto;
+    height:min(608px,calc(100dvh - 32px),calc((100vw - 32px)*.5625));border-radius:28px;overflow:hidden;
     background:#0a0d12;border:1px solid rgba(224,190,130,.3);
     box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 8px #14161c,0 0 60px rgba(224,170,78,.10);
     touch-action:none;user-select:none;-webkit-user-select:none}
@@ -71,13 +72,14 @@
     opacity:0;pointer-events:none;transition:.25s;max-width:92%}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
-  .controls{position:absolute;left:0;right:0;bottom:0;z-index:6;display:none;justify-content:space-between;
+  .controls{position:absolute;left:0;right:0;bottom:0;z-index:8;display:none;justify-content:space-between;
     align-items:flex-end;gap:8px;padding:0 12px calc(14px + var(--bottom));pointer-events:none}
   .controls.on{display:flex}
-  .ctl-group{display:flex;gap:7px;align-items:flex-end;pointer-events:auto}
+  .ctl-col{pointer-events:auto}
+  .ctl{pointer-events:auto}
   .ctl{width:54px;height:54px;border-radius:50%;border:1.5px solid rgba(230,210,170,.45);
     background:rgba(18,16,14,.55);color:#fff3d9;font-size:15px;font-weight:900;padding:0;
-    display:grid;place-items:center;touch-action:none}
+    display:grid;place-items:center;touch-action:none;-webkit-touch-callout:none}
   .ctl svg{width:24px;height:24px}
   .ctl.pressed{background:rgba(224,170,78,.5);border-color:var(--amber)}
   .ctl.big{width:68px;height:68px;white-space:nowrap;background:rgba(224,170,78,.3);border-color:rgba(224,170,78,.8);color:#ffe9bb}
@@ -100,9 +102,9 @@
   .coach{position:absolute;left:50%;bottom:calc(136px + var(--bottom));transform:translateX(-50%);z-index:7;
     display:none;align-items:center;gap:9px;max-width:93%;width:max-content;
     background:rgba(10,26,24,.9);border:1px solid rgba(127,216,201,.55);color:#d8f5ee;
-    font-size:13.5px;font-weight:700;line-height:1.5;border-radius:14px;padding:9px 8px 9px 14px}
+    font-size:13.5px;font-weight:700;line-height:1.5;border-radius:14px;padding:9px 8px 9px 14px;pointer-events:none}
   .coach.on{display:flex}
-  .coach button{flex:0 0 auto;background:none;border:0;color:#9fd8cd;font-size:12.5px;padding:6px 7px;min-height:32px}
+  .coach button{pointer-events:auto;flex:0 0 auto;background:none;border:0;color:#9fd8cd;font-size:12.5px;padding:6px 7px;min-height:32px}
   .item-panel{position:absolute;left:12px;right:12px;bottom:calc(132px + var(--bottom));z-index:7;display:none;
     background:rgba(14,12,10,.92);border:1px solid rgba(224,190,130,.5);border-radius:18px;padding:11px 12px 12px}
   .item-panel.on{display:block}
@@ -234,60 +236,80 @@
     padding:13px 15px;margin-bottom:16px}
   .end-choices .label{color:var(--amber);font-weight:900;font-size:13px;letter-spacing:.14em;margin-bottom:8px}
   .end-choices ol{margin:0;padding-left:19px;line-height:1.85;font-size:13.5px;color:#e6ddc8}
-  @media (max-width:520px){
-    .phone{width:100vw;height:100dvh;border-radius:0;border:0;box-shadow:none}
-  }
   @media (max-height:700px){
     .cover-title{font-size:44px}.cover-line{font-size:14.5px}
     .sheet-title{font-size:24px}.char-face{width:56px;height:70px}
     .char-info p{font-size:12px}.motive-opt{padding:8px 11px}
     .btn-start{padding:14px;font-size:17px}
   }
-  @media (max-width:380px){
-    .ctl{width:50px;height:50px}.ctl.big{width:62px;height:62px}
-    .ctl.decode{width:112px}.ctl.act{width:70px}
-    .ip-grid b{font-size:14px}
-  }
-  .rotate-hint{position:absolute;left:50%;bottom:calc(198px + var(--bottom));transform:translateX(-50%);z-index:8;
-    display:none;align-items:center;gap:9px;width:max-content;max-width:93%;
-    background:rgba(16,14,10,.92);border:1px solid rgba(224,170,78,.65);color:#ffe9b0;
-    font-size:13.5px;font-weight:700;border-radius:999px;padding:9px 8px 9px 15px}
-  .rotate-hint button{flex:0 0 auto;background:none;border:0;color:#cbbd9c;font-size:12.5px;padding:6px 8px;min-height:32px}
-  @media (orientation:portrait) and (max-width:560px){
-    .phone.playing:not(.rotate-dismissed):not(.panel-on) .rotate-hint{display:flex}
-  }
-  #btnCharStart,#btnChoiceContinue{position:sticky;bottom:0;box-shadow:0 -12px 28px rgba(6,7,10,.85)}
+  #btnCharStart,#btnChoiceContinue,#btnHowStart{position:sticky;bottom:0;box-shadow:0 -12px 28px rgba(6,7,10,.85)}
+  /* 横屏布局：真实横屏、竖屏旋转后、桌面宽框都走这一套，不出现竖屏界面 */
+  .phone.land .hud{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:14px;padding:8px 16px 0}
+  .phone.land .hud-top{grid-column:1/-1}
+  .phone.land .heart{width:40px;height:40px}.phone.land .icon-btn{width:36px;height:36px}
+  .phone.land .objective{margin-top:5px;padding:5px 10px;font-size:13px}
+  .phone.land .bars{margin-top:5px}
+  .phone.land .danger{grid-column:1/-1;justify-self:center;margin-top:5px}
+  .phone.land .banner{top:15%}.phone.land .toast{top:104px}
+  .phone.land .controls{padding:0 18px calc(12px + var(--bottom))}
+  .phone.land .ctl{width:60px;height:60px}
+  .phone.land .ctl.big{width:72px;height:72px}
+  .phone.land .ctl.decode{width:134px;height:56px}
+  .phone.land .ctl.act{width:84px;height:54px}
+  .phone.land .coach{bottom:calc(16px + var(--bottom));max-width:42%}
+  .phone.land .item-panel{left:50%;right:auto;transform:translateX(-50%);width:min(540px,54%);bottom:calc(16px + var(--bottom))}
+  .phone.land .cover-body{width:min(520px,88%);margin-left:auto;margin-right:auto;padding:14px 22px calc(14px + var(--bottom))}
+  .phone.land .cover-title{font-size:42px}.phone.land .chips{margin-bottom:10px}
+  .phone.land .cover-line{margin:4px 0 10px}
+  .phone.land .cover-meta{margin-top:7px}
+  .phone.land .sheet{width:min(840px,100%);margin-left:auto;margin-right:auto;padding:10px 18px calc(10px + var(--bottom))}
+  .phone.land .sheet-title{font-size:23px;margin:2px 0 3px}
+  .phone.land .sheet-line{font-size:12.5px;margin-bottom:8px}
+  .phone.land .char-list{grid-template-columns:repeat(3,1fr)}
+  .phone.land .char-card{flex-direction:column;text-align:center;align-items:center;padding:7px 9px;gap:6px}
+  .phone.land .char-face{width:52px;height:64px}
+  .phone.land .char-info p{font-size:11.5px}
+  .phone.land .motive-label{margin:9px 0 6px;font-size:13px}
+  .phone.land .motive-list{grid-template-columns:repeat(3,1fr);margin-bottom:9px}
+  .phone.land .motive-opt{flex-direction:column;align-items:flex-start;gap:3px;padding:7px 10px}
+  .phone.land .motive-opt span{text-align:left}
+  .phone.land .choice-opts{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  .phone.land .choice-opt{padding:11px 13px}
+  .phone.land .gallery-grid{grid-template-columns:repeat(3,1fr)}
+  .phone.land .how-rows{grid-template-columns:1fr 1fr}
+  .phone.land .how-row{padding:8px 11px}
+  .phone.land .pause-body{width:min(820px,calc(100% - 36px));padding:16px 20px}
+  .phone.land .end-body{width:min(700px,100%);margin-left:auto;margin-right:auto}
+  .phone.land .end-title{font-size:32px}
+  /* 选角页在横屏高度内一屏放下：标题、角色、动机、开始按钮都不用滑 */
+  .phone.land #screen-char .sheet-line{display:none}
+  .phone.land #screen-char .sheet-title{font-size:20px}
+  .phone.land #screen-char .btn-back{min-height:30px;padding:4px 12px}
+  .phone.land #screen-char .char-face{width:44px;height:54px}
+  .phone.land #screen-char .char-card{gap:4px;padding:6px 8px}
+  .phone.land #screen-char .char-info p{margin:2px 0 4px;line-height:1.4}
+  .phone.land #screen-char .motive-label{margin:7px 0 5px}
+  .phone.land #screen-char .motive-label small{display:inline;margin-left:8px}
+  .phone.land #screen-char .char-face{width:40px;height:48px}
+  .phone.land #screen-char .char-info b{font-size:17px}
+  .phone.land #screen-char .char-info p{font-size:11px;line-height:1.35}
+  .phone.land #screen-char .char-info .ability{font-size:11px;padding:2px 8px}
   @media (orientation:landscape) and (max-height:560px){
-    .phone{width:100vw;height:100dvh;border-radius:0;border:0;box-shadow:none}
-    .hud{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:14px;padding:8px 16px 0}
-    .hud-top{grid-column:1/-1}
-    .heart{width:40px;height:40px}.icon-btn{width:36px;height:36px}
-    .objective{margin-top:5px;padding:5px 10px;font-size:13px}
-    .bars{margin-top:5px}
-    .danger{grid-column:1/-1;justify-self:center;margin-top:5px}
-    .banner{top:15%}.toast{top:104px}
-    .controls{padding:0 18px calc(12px + var(--bottom))}
-    .coach{bottom:calc(16px + var(--bottom));max-width:44%}
-    .item-panel{left:50%;right:auto;transform:translateX(-50%);width:min(620px,64vw);bottom:calc(16px + var(--bottom))}
-    .cover-body{width:min(620px,94vw);margin-left:auto;margin-right:auto;padding-bottom:calc(14px + var(--bottom))}
-    .cover-title{font-size:42px}.chips{margin-bottom:10px}
-    .sheet{width:min(820px,100%);margin-left:auto;margin-right:auto}
-    .char-list{grid-template-columns:repeat(3,1fr)}
-    .char-card{flex-direction:column;text-align:center;align-items:center}
-    .motive-list{grid-template-columns:repeat(3,1fr)}
-    .motive-opt{flex-direction:column;align-items:flex-start;gap:3px}
-    .motive-opt span{text-align:left}
-    .gallery-grid{grid-template-columns:repeat(3,1fr)}
-    .how-rows{grid-template-columns:1fr 1fr}
-    .pause-body{width:min(820px,calc(100% - 36px))}
-    .end-body{width:min(700px,100%);margin-left:auto;margin-right:auto}
-    .end-title{font-size:32px}
+    .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;border:0;box-shadow:none}
   }
+  /* 手机竖着拿也直接横屏：整块画面旋转 90 度填满屏幕，不出现竖屏 */
+  @media (orientation:portrait) and (max-width:900px){
+    .phone{position:fixed;left:50%;top:50%;margin:0;
+      width:100vh;width:100dvh;height:100vw;border-radius:0;border:0;box-shadow:none;
+      transform:translate(-50%,-50%) rotate(90deg);flex:none}
+    .phone.shake{animation:shakeLand .4s}
+  }
+  @keyframes shakeLand{0%,100%{transform:translate(-50%,-50%) rotate(90deg) translateX(0)}20%{transform:translate(-50%,-50%) rotate(90deg) translateX(-7px)}45%{transform:translate(-50%,-50%) rotate(90deg) translateX(6px)}70%{transform:translate(-50%,-50%) rotate(90deg) translateX(-4px)}}
   @media (prefers-reduced-motion:reduce){.objective .dot{animation:none}.phone.shake{animation:none}}
 </style>
 </head>
 <body>
-    <div class="phone" id="phone">
+    <div class="phone land" id="phone">
       <canvas id="game" aria-label="雾夜庄园追逃游戏画面"></canvas>
       <div class="heartpulse" id="heartpulse"></div>
       <div class="hitflash" id="hitflash"></div>
@@ -322,7 +344,6 @@
         <div class="b-line" id="bannerLine"></div>
       </div>
       <div class="toast" id="toast"></div>
-      <div class="rotate-hint" id="rotateHint"><span>横过手机玩，视野更宽，左右手更好操作</span><button id="btnRotateClose" type="button">就竖着玩</button></div>
       <div class="coach" id="coach"><span id="coachText"></span><button id="btnCoachClose" type="button">知道了</button></div>
 
       <div class="item-panel" id="itemPanel">
@@ -371,7 +392,7 @@
             <button id="btnHowCover" type="button">怎么玩</button>
             <button id="btnSoundCover" type="button">声音：开</button>
           </div>
-          <div class="cover-meta">进入游戏后横过手机，视野更宽；第一次玩有一句句的引导</div>
+          <div class="cover-meta">横屏游玩 · 按住左下角 ◀ ▶ 走动，右手跳跃 / 互动</div>
         </div>
       </div>
 
@@ -481,11 +502,13 @@
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id);};
+function setText(el,txt){if(el&&el.textContent!==txt)el.textContent=txt;} /* 每帧调用时只在变化时写 DOM */
 var phone=$("phone"),canvas=$("game"),ctx=canvas.getContext("2d");
 var W=400,H=760,DPR=1,viewScale=1;
 function resize(){
-  var r=phone.getBoundingClientRect();
-  var rw=Math.max(300,r.width),rh=Math.max(300,r.height);
+  /* offsetWidth/Height 是旋转前的布局尺寸：竖屏旋转成横屏时拿到的是横屏宽高 */
+  var rw=Math.max(300,phone.offsetWidth),rh=Math.max(300,phone.offsetHeight);
+  phone.classList.toggle("land",rw>rh);
   if(rw>rh){H=560;viewScale=rh/H;W=rw/viewScale;}      /* landscape: wider field of view */
   else{W=400;viewScale=rw/W;H=rh/viewScale;}          /* portrait: consistent logical size */
   DPR=Math.min(2,window.devicePixelRatio||1);
@@ -493,7 +516,9 @@ function resize(){
   ctx.setTransform(DPR*viewScale,0,0,DPR*viewScale,0,0);
 }
 window.addEventListener("resize",resize);
-window.addEventListener("orientationchange",function(){setTimeout(resize,60);});
+window.addEventListener("orientationchange",function(){setTimeout(resize,60);setTimeout(resize,320);});
+document.addEventListener("fullscreenchange",function(){setTimeout(resize,60);});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",resize);
 function groundY(){return H-(W>H?124:158);}
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 function lerp(a,b,t){return a+(b-a)*t;}
@@ -570,6 +595,10 @@ var tutorialDone=!!saved.tutorialDone,coachDismissed=false,pendingTrig=null,hitF
 if(saved.unlocked)unlocked=saved.unlocked;
 if(saved.soundOn===false)soundOn=false;
 var jumpBuffer=0,actQueued=false,unlocked={};
+function clearKeys(){
+  keys.left=keys.right=keys.crouch=keys.sprint=keys.act=false;
+  document.querySelectorAll(".ctl.pressed").forEach(function(el){el.classList.remove("pressed");});
+}
 function queueJump(){if(mode==="play")jumpBuffer=.22;}
 var heartTimer=0,heartStrength=0,crowTimer=6;
 var fogPuffs=[],dust=[];
@@ -607,7 +636,7 @@ function newHunter(x,a,b,speed){
     lastSeenX:x,loseT:0,stunT:0,recoverT:0,vaultT:0,breakT:0,searchT:0,alert:0,swingT:0,prevX:x};
 }
 function buildZone(n){
-  var z={n:n,worldW:2450,spawn:180,platforms:[],covers:[],windows:[],pallets:[],
+  var z={n:n,worldW:2450,spawn:340,platforms:[],covers:[],windows:[],pallets:[],
     pickups:[],items:[],cipher:null,gateLever:null,goalX:2260,step:0,done:false,
     objective:"",targetX:0,doorOpen:false};
   if(n===0){
@@ -662,7 +691,7 @@ function buildZone(n){
       z.line="荆棘近路把你送到了机关附近——可他就在你身后，脚步声越来越近。";
       z.objective="机关就在前面，他在身后";z.targetX=1760;
     }else if(route==="corridor"){
-      z.spawn=180;z.hunterAt={x:1620,a:1180,b:2050,speed:88};
+      z.spawn=340;z.hunterAt={x:1620,a:1180,b:2050,speed:88};
       z.line="花廊远路给了他时间：提灯的光，正守在开门机关旁边。";
       z.objective="他守着机关，先引开他";z.targetX=1760;
     }else if(route==="sewer"){
@@ -685,6 +714,7 @@ function startGame(charId,motiveId){
   CHARACTERS.forEach(function(c){if(c.id===charId)ch=c;});
   selectedChar=ch.id;selectedMotive=motiveId||selectedMotive||"shelter";
   coachDismissed=false;pendingTrig=null;hitFx=null;allyX=null;
+  clearKeys();resize();
   G={zone:0,hp:100,stam:100,san:90,item:null,light:true,ciphers:0,hits:0,
      skillOk:0,skillFail:0,elapsed:0,resultText:"",skill:null,skillTimer:3.4,
      char:ch,motive:selectedMotive,clues:0,kindness:0,brave:0,cunning:0,ally:false,
@@ -786,7 +816,8 @@ function updateBars(){
   if(!G)return;
   [["hp","hpVal","hpBar"],["stam","stamVal","stamBar"],["san","sanVal","sanBar"]].forEach(function(m){
     var v=Math.round(clamp(G[m[0]],0,100));
-    $(m[1]).textContent=v;$(m[2]).style.width=v+"%";
+    setText($(m[1]),String(v));
+    if($(m[2]).style.width!==v+"%")$(m[2]).style.width=v+"%";
   });
 }
 function renderGallery(){
@@ -924,7 +955,7 @@ function showChoice(def,onDone){
   $("coach").classList.remove("on");
   $("itemPanel").classList.remove("on");
   phone.classList.remove("panel-on");
-  keys.left=keys.right=keys.crouch=keys.sprint=keys.act=false;
+  clearKeys();
   $("choiceKicker").textContent=def.kicker||"抉 择";
   $("choiceTitle").textContent=def.title;
   $("choiceText").textContent=def.text;
@@ -1295,12 +1326,12 @@ function updateCoach(){
   if($("itemPanel").classList.contains("on"))txt="";
   else if(G.skill)txt="";
   else if(hunter&&hunter.state==="chase")txt="被发现了！按住「跑」拉开，窗边翻窗、木板边放板";
-  else if(L.n===0&&L.step===0)txt="往右走到长桌，选一样装备（只能拿一样）";
+  else if(L.n===0&&L.step===0)txt="按住左下角的 ▶ 往右走，到长桌选一样装备（只能拿一样）";
   else if(nearCipher()||nearLever())txt="左手按住「"+(nearLever()?"开门":"破译")+"」，金圈出现时右手点「校准」";
   else if(L.n===0&&L.cipher&&!L.cipher.done)txt="往右找密码机。心跳越急他越近，蹲进沙发能躲";
   else if(L.n===1&&G.coachT<9)txt="翻窗能拉开距离；他靠近木板时点「放板」砸晕他";
   else if(L.n>=1){tutorialDone=true;saveGame();}
-  if(txt){$("coachText").textContent=txt;coach.classList.add("on");}
+  if(txt){setText($("coachText"),txt);coach.classList.add("on");}
   else coach.classList.remove("on");
 }
 /* ---------- player update ---------- */
@@ -1329,7 +1360,7 @@ function updatePlayer(dt){
     if(t&&Math.abs(hunter.x-t.ref.x)<300&&!nearCipher()&&!nearLever())doTapInteract(t);
     else if(nearWindow()&&p.onGround&&!nearCipher()&&!nearLever())doVault(nearWindow(),0);
     else if(t&&!nearCipher()&&!nearLever())doTapInteract(t);
-    else if(L.n===0&&L.step===0&&p.x>330)toast("在下面三张卡里选一样装备");
+    else if(L.n===0&&L.step===0&&p.x>400)toast("在下面三张卡里选一样装备");
   }
   /* decoding / gate opening (hold) */
   var holding=false;
@@ -1340,14 +1371,14 @@ function updatePlayer(dt){
       L.cipher.progress=clamp(L.cipher.progress+rate*dt,0,100);
       p.typing+=dt*11;
       if(Math.floor(p.typing)!==Math.floor(p.typing-dt*11))sfx.type();
-      $("progNum").textContent="破译 "+Math.floor(L.cipher.progress)+"%";
+      setText($("progNum"),"破译 "+Math.floor(L.cipher.progress)+"%");
       updateSkillTimer(dt,L.cipher.x);
       if(L.cipher.progress>=100)completeCipher();
     }else if(nearLever()){
       holding=true;p.decoding=true;p.face=1;p.dir=1;
       L.gateLever.progress=clamp(L.gateLever.progress+16.5*dt,0,100);
       p.typing+=dt*8;
-      $("progNum").textContent="开门 "+Math.floor(L.gateLever.progress)+"%";
+      setText($("progNum"),"开门 "+Math.floor(L.gateLever.progress)+"%");
       updateSkillTimer(dt,L.gateLever.x);
       if(L.gateLever.progress>=100)completeGate();
     }
@@ -1355,7 +1386,7 @@ function updatePlayer(dt){
   if(!holding&&mode==="play"&&!G.skill){
     if(!(L.cipher&&L.cipher.progress>0&&!L.cipher.done)&&
        !(L.gateLever&&L.gateLever.progress>0&&!L.gateLever.done))
-      $("progNum").textContent="";
+      setText($("progNum"),"");
   }
 
   p.crouch=keys.crouch&&p.onGround&&!holding;
@@ -1459,24 +1490,24 @@ function updatePlayer(dt){
     }
   });
   /* equipment panel appears at the long table; you cannot walk past it empty-handed */
-  var panelOn=L.n===0&&L.step===0&&p.x>350&&mode==="play";
+  var panelOn=L.n===0&&L.step===0&&p.x>430&&mode==="play";
   $("itemPanel").classList.toggle("on",panelOn);
   phone.classList.toggle("panel-on",panelOn);
   var decodeBtn=$("ctlDecode");
   var dLabel=nearLever()?"按住开门":"按住破译";
   if(p.decoding)dLabel=nearLever()?"开门中…":"破译中…";
-  decodeBtn.textContent=dLabel;
+  setText(decodeBtn,dLabel);
   decodeBtn.classList.toggle("ready",!!(nearCipher()||nearLever()));
   var useBtn=$("ctlUse"),uLabel="互动",uReady=false;
   var nt=nearestTapItem();
   if(nt&&Math.abs(hunter.x-nt.ref.x)<300){uLabel="放板";uReady=true;}
   else if(nearWindow()&&p.onGround){uLabel="翻窗";uReady=true;}
   else if(nt){uLabel="放板";uReady=true;}
-  else if(L.n===0&&L.step===0&&p.x>330){uLabel="选装备";uReady=true;}
-  useBtn.textContent=uLabel;
+  else if(L.n===0&&L.step===0&&p.x>400){uLabel="选装备";uReady=true;}
+  setText(useBtn,uLabel);
   useBtn.classList.toggle("ready",uReady);
   var jumpBtn=$("ctlJump");
-  jumpBtn.textContent=G.skill?"校准":(nearWindow()&&player.onGround?"翻窗":"跳");
+  setText(jumpBtn,G.skill?"校准":(nearWindow()&&player.onGround?"翻窗":"跳"));
   jumpBtn.classList.toggle("calibrate",!!G.skill);
   jumpBtn.classList.toggle("ready",!G.skill&&!!nearWindow()&&player.onGround);
   updateCoach();
@@ -1670,8 +1701,8 @@ function updateHunter(dt){
   }
   if(heartStrength>.55)G.san=clamp(G.san-dt*1.5,0,100);
   var danger=$("danger");
-  if(h.state==="chase"){danger.textContent="他发现你了——跑！翻窗或放板甩开他";danger.classList.add("on");}
-  else if(heartStrength>.52){danger.textContent="心跳变急——他在附近，准备躲";danger.classList.add("on");}
+  if(h.state==="chase"){setText(danger,"他发现你了——跑！翻窗或放板甩开他");danger.classList.add("on");}
+  else if(heartStrength>.52){setText(danger,"心跳变急——他在附近，准备躲");danger.classList.add("on");}
   else danger.classList.remove("on");
 }
 function startChase(){
@@ -3457,13 +3488,39 @@ function draw(){
 
 /* ---------- input ---------- */
 function bindHold(id,on,off){
-  var el=$(id);
-  function start(e){e.preventDefault();el.classList.add("pressed");on();}
-  function end(e){if(e)e.preventDefault();el.classList.remove("pressed");if(off)off();}
-  el.addEventListener("pointerdown",start);
-  el.addEventListener("pointerup",end);
-  el.addEventListener("pointercancel",end);
-  el.addEventListener("pointerleave",end);
+  var el=$(id),active={};
+  /* 不 preventDefault：touch-action:none 已防滚动/缩放，吞掉事件反而会让部分
+     内置浏览器把点按判定为取消，按钮看起来没反应 */
+  function start(key,e){
+    if(active[key])return;
+    active[key]=true;el.classList.add("pressed");on();
+  }
+  function end(key,e){
+    if(!active[key])return;
+    delete active[key];
+    if(Object.keys(active).length===0){
+      el.classList.remove("pressed");if(off)off();
+      if(document.activeElement===el)el.blur();
+    }
+  }
+  /* pointer 事件（现代浏览器） */
+  el.addEventListener("pointerdown",function(e){start("p"+e.pointerId,e);});
+  /* 松手监听放 window：手指滑出按钮再松开也能停，不会卡住一直走 */
+  window.addEventListener("pointerup",function(e){end("p"+e.pointerId,e);});
+  window.addEventListener("pointercancel",function(e){end("p"+e.pointerId,e);});
+  /* touch 事件兜底：部分微信内置浏览器不支持 pointer 事件，只靠它按钮会没反应 */
+  el.addEventListener("touchstart",function(e){
+    for(var i=0;i<e.changedTouches.length;i++)start("t"+e.changedTouches[i].identifier,e);
+  },{passive:false});
+  el.addEventListener("touchend",function(e){
+    for(var i=0;i<e.changedTouches.length;i++)end("t"+e.changedTouches[i].identifier,e);
+  },{passive:false});
+  el.addEventListener("touchcancel",function(e){
+    for(var i=0;i<e.changedTouches.length;i++)end("t"+e.changedTouches[i].identifier,e);
+  },{passive:false});
+  /* mouse 兜底（桌面） */
+  el.addEventListener("mousedown",function(e){start("mouse",e);});
+  window.addEventListener("mouseup",function(e){end("mouse",e);});
   el.addEventListener("contextmenu",function(e){e.preventDefault();});
 }
 bindHold("ctlLeft",function(){keys.left=true;},function(){keys.left=false;});
@@ -3479,9 +3536,6 @@ document.querySelectorAll("#itemPanel [data-item]").forEach(function(btn){
 });
 $("btnCoachClose").addEventListener("click",function(){
   coachDismissed=true;tutorialDone=true;saveGame();$("coach").classList.remove("on");
-});
-$("btnRotateClose").addEventListener("click",function(){
-  phone.classList.add("rotate-dismissed");
 });
 var KEYMAP={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",
   ArrowDown:"crouch",KeyS:"crouch",ShiftLeft:"sprint",ShiftRight:"sprint",KeyE:"act"};
@@ -3523,6 +3577,7 @@ document.addEventListener("click",function(e){
 });
 function pauseGame(){
   if(mode!=="play")return;
+  clearKeys();
   mode="pause";
   $("screen-pause").classList.add("active");
   refreshModal();
