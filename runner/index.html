@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<title>地铁酷跑</title>
+<title>赶末班车</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #160f2e; }
@@ -31,13 +31,14 @@
   .iconBtn:active { transform: scale(.92); }
   #power { position: absolute; top: 108px; left: 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 800; }
   .powerTag { background: rgba(20,10,50,.55); border-radius: 10px; padding: 4px 10px; border: 2px solid; width: fit-content; }
-  #toast { position: absolute; top: 24%; left: 50%; transform: translate(-50%,-50%) scale(.8); font-size: 34px; font-weight: 900;
+  #toast { position: absolute; top: 34%; left: 50%; transform: translate(-50%,-50%) scale(.8); font-size: 34px; font-weight: 900;
     color: #ffd93b; text-shadow: 0 3px 0 rgba(150,60,0,.6), 0 8px 24px rgba(0,0,0,.5); opacity: 0; white-space: nowrap; }
   #toast.pop { animation: pop .9s ease-out forwards; }
   @keyframes pop { 0%{opacity:0;transform:translate(-50%,-30%) scale(.6)} 18%{opacity:1;transform:translate(-50%,-55%) scale(1.15)}
     35%{transform:translate(-50%,-60%) scale(1)} 75%{opacity:1} 100%{opacity:0;transform:translate(-50%,-95%) scale(1)} }
-  #hint { position: absolute; top: 122px; left: 50%; transform: translateX(-50%); font-size: 19px; font-weight: 900;
-    background: rgba(20,10,50,.6); padding: 10px 22px; border-radius: 999px; border: 2px solid rgba(255,255,255,.4); white-space: nowrap; }
+  #hint { position: absolute; top: 122px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 92vw;
+    font-size: clamp(15px, 4.6vw, 19px); font-weight: 900; line-height: 1.4; text-align: center;
+    background: rgba(20,10,50,.6); padding: 10px 18px; border-radius: 999px; border: 2px solid rgba(255,255,255,.4); }
   .panel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
     text-align: center; padding: 24px; pointer-events: auto; }
   .hidden { display: none !important; }
@@ -64,7 +65,13 @@
   .midBtn { pointer-events: auto; cursor: pointer; font-family: inherit; font-size: 21px; font-weight: 900; color: #fff;
     background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.5); border-radius: 999px; padding: 13px 44px; margin-top: 14px; min-height: 52px; }
   .midBtn:active { transform: scale(.95); }
-  @media (prefers-reduced-motion: reduce) { .bigBtn { animation: none; } }
+  #rotatePanel { display: none; z-index: 30; background: linear-gradient(180deg, #2b1a5e, #160f2e); }
+  #rotatePanel .rotIcon { font-size: 64px; animation: rotHint 1.6s ease-in-out infinite; }
+  #rotatePanel .rotTitle { margin-top: 18px; font-size: 34px; font-weight: 900; letter-spacing: 3px; }
+  #rotatePanel .rotSub { margin-top: 10px; font-size: 16px; font-weight: 700; opacity: .85; }
+  @keyframes rotHint { 0%,100% { transform: rotate(0); } 50% { transform: rotate(90deg); } }
+  @media (orientation: landscape) and (max-height: 540px) { #rotatePanel { display: flex; } }
+  @media (prefers-reduced-motion: reduce) { .bigBtn, #rotatePanel .rotIcon { animation: none; } }
 </style>
 </head>
 <body>
@@ -81,12 +88,12 @@
       <button class="iconBtn hidden" id="pauseBtn" aria-label="暂停">⏸</button>
     </div>
     <div id="toast"></div>
-    <div id="hint" class="hidden">👈 左右滑换道 · 上滑跳 · 下滑铲 👉</div>
+    <div id="hint" class="hidden">左右滑换道 · 上滑跳 · 下滑铲</div>
   </div>
 
   <div class="panel" id="startPanel">
-    <h1>地铁酷跑</h1>
-    <div class="tagline">保安大叔追上来了，快跑！</div>
+    <h1>赶末班车</h1>
+    <div class="tagline">末班车要开了，保安大叔在后面追！</div>
     <div class="howto">左右滑换轨道 · 上滑跳过路障<br>下滑滑铲钻限高牌 · 吃金币攒连击</div>
     <button class="bigBtn" id="startBtn">开始跑</button>
   </div>
@@ -104,6 +111,12 @@
     <button class="midBtn" id="resumeBtn">继续跑</button>
     <button class="midBtn" id="restartBtn">重新开始</button>
   </div>
+
+  <div class="panel" id="rotatePanel">
+    <div class="rotIcon">📱</div>
+    <div class="rotTitle">请竖屏游玩</div>
+    <div class="rotSub">把手机竖起来，末班车马上开</div>
+  </div>
 </div>
 
 <script>
@@ -120,7 +133,9 @@ function resize() {
 window.addEventListener("resize", resize); resize();
 
 /* ---------- audio (synth, no files) ---------- */
-let AC = null, muted = false;
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+let AC = null, muted = store.get("ganmobanche-muted") === "1";
 function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === "suspended") AC.resume(); return AC; }
 function tone(f0, f1, dur, type, vol, delay) {
   if (muted) return; const ac = audio(); if (!ac) return;
@@ -130,7 +145,7 @@ function tone(f0, f1, dur, type, vol, delay) {
   g.gain.setValueAtTime(vol || .15, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
   o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .02);
 }
-const sCoin = c => { const b = 880 * Math.pow(1.059, Math.min(c, 24)); tone(b, b, .07, "square", .06); tone(b * 1.5, b * 1.5, .12, "square", .06, .05); };
+const sCoin = c => { const b = 740 * Math.pow(1.059, Math.min(c, 10)); tone(b, b, .07, "triangle", .1); tone(b * 1.5, b * 1.5, .12, "triangle", .09, .05); };
 const sJump = () => tone(320, 760, .18, "sine", .12);
 const sSlide = () => tone(500, 160, .16, "triangle", .1);
 const sSwoosh = () => tone(900, 300, .1, "triangle", .05);
@@ -144,8 +159,8 @@ const VIEW = 118;                 // spawn distance
 let state = "menu";               // menu | run | over | pause
 let lane = 0, px = 0;             // target lane / continuous x (lane units)
 let jumpY = 0, vy = 0, sliding = 0, runPhase = 0, tilt = 0;
-let speed = 0, dist = 0, score = 0, coins = 0, combo = 0, comboT = 0, mult = 1;
-let best = 0, shake = 0, guardT = 0, hintT = 0, invincible = 0, deadT = 0;
+let speed = 0, dist = 0, score = 0, coins = 0, combo = 0, comboT = 0, mult = 1, bestMult = 1, jumpBuffer = 0, guardX = 0;
+let best = parseInt(store.get("ganmobanche-best") || "0", 10) || 0, shake = 0, guardT = 0, hintT = 0, invincible = 0, deadT = 0;
 let magnet = 0, shield = false, doubleT = 0;
 let obstacles = [], coinArr = [], powers = [], particles = [], floaters = [];
 let spawnZ = 60, lastT = performance.now(), menuT = 0;
@@ -155,12 +170,12 @@ const STATIONS = ["中央站", "梧桐路", "滨江大道", "老城门", "大学
 
 function reset() {
   lane = 0; px = 0; jumpY = 0; vy = 0; sliding = 0; tilt = 0;
-  speed = 25; dist = 0; score = 0; coins = 0; combo = 0; comboT = 0; mult = 1;
-  shake = 0; guardT = 2.4; hintT = 4.5; invincible = 0; deadT = 0;
+  speed = 25; dist = 0; score = 0; coins = 0; combo = 0; comboT = 0; mult = 1; bestMult = 1; jumpBuffer = 0; guardX = W / 2 + W * .13;
+  shake = 0; guardT = 3.2; hintT = 4.5; invincible = 0; deadT = 0;
   magnet = 0; shield = false; doubleT = 0;
   obstacles = []; coinArr = []; powers = []; particles = []; floaters = [];
-  spawnZ = 74;
-  addCoins(0, 34, 6, 0);
+  spawnZ = 150;
+  addCoins(0, 34, 6, 0); addCoins(-1, 66, 6, 0); addCoins(1, 98, 6, 0); addCoins(0, 128, 6, 1);
 }
 
 /* ---------- spawning: always leave a way through ---------- */
@@ -367,7 +382,7 @@ function drawCoin(c, t) {
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
   ctx.strokeStyle = "#b87800"; ctx.lineWidth = Math.max(1, r * .14); ctx.stroke();
   ctx.fillStyle = "#b87800"; ctx.font = `900 ${r * 1.05}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText("¥", 0, r * .06); ctx.restore(); ctx.textBaseline = "alphabetic";
+  ctx.fillText("★", 0, r * .08); ctx.restore(); ctx.textBaseline = "alphabetic";
 }
 const POWER_STYLE = { magnet: ["🧲", "#ff5a8a", "磁铁"], shield: ["🛡️", "#3ec6e0", "护盾"], double: ["⭐", "#ffd93b", "双倍分"] };
 function drawPower(p, t) {
@@ -448,16 +463,17 @@ function start() {
   $("hint").classList.remove("hidden");
   toast("快跑！");
 }
-function gameOver() {
+function gameOver(cause) {
   state = "over"; deadT = 0; shake = 14; sCrash();
+  $("overTitle").textContent = { train: "撞上列车了！", low: "撞上路障了！", high: "撞上限高牌了！" }[cause] || "被抓住了！";
   burst(W / 2 + px * LANE_W * W * .115, H * .8, 34, ["#ffd93b", "#ff5a5a", "#fff"], 260);
   const final = Math.floor(score), isBest = final > best;
-  if (isBest) best = final;
+  if (isBest) { best = final; store.set("ganmobanche-best", String(best)); }
   setTimeout(() => {
     if (state !== "over") return;
     $("finalScore").textContent = final.toLocaleString();
     $("newBest").textContent = isBest && final > 0 ? "🎉 新纪录！" : "最高 " + best.toLocaleString();
-    $("finalStats").innerHTML = `🪙 金币 ${coins} &nbsp;·&nbsp; 🏃 ${Math.floor(dist)} 米<br>连击最高 ×${mult}`;
+    $("finalStats").innerHTML = `🪙 金币 ${coins} &nbsp;·&nbsp; 🏃 ${Math.floor(dist)} 米<br>连击最高 ×${bestMult}`;
     $("overPanel").classList.remove("hidden"); $("pauseBtn").classList.add("hidden"); $("hint").classList.add("hidden");
   }, 750);
 }
@@ -469,40 +485,39 @@ $("startBtn").onclick = start; $("againBtn").onclick = start;
 $("pauseBtn").onclick = () => pause(true);
 $("resumeBtn").onclick = () => pause(false);
 $("restartBtn").onclick = start;
-$("soundBtn").onclick = e => { muted = !muted; e.currentTarget.textContent = muted ? "🔇" : "🔊"; if (!muted) sPower(); };
+$("soundBtn").textContent = muted ? "🔇" : "🔊";
+$("soundBtn").onclick = e => { muted = !muted; store.set("ganmobanche-muted", muted ? "1" : "0");
+  e.currentTarget.textContent = muted ? "🔇" : "🔊"; if (!muted) sPower(); };
+const landMq = window.matchMedia("(orientation: landscape) and (max-height: 540px)");
+const onLand = () => { if (landMq.matches) pause(true); };
+if (landMq.addEventListener) landMq.addEventListener("change", onLand); else if (landMq.addListener) landMq.addListener(onLand);
 
 /* ---------- input ---------- */
 function move(dir) { if (state !== "run") return; const nl = Math.max(-1, Math.min(1, lane + dir)); if (nl !== lane) { lane = nl; sSwoosh(); } }
 function jump() {
   if (state !== "run") return;
   if (jumpY <= 0) { vy = 8.6; sliding = 0; sJump(); }
+  else jumpBuffer = .12;
 }
 function slide() {
   if (state !== "run") return;
   if (jumpY > 0) vy = Math.min(vy, -15);
   sliding = .62; sSlide();
 }
-let tx = 0, ty = 0, touching = false;
-cv.addEventListener("touchstart", e => { const t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; touching = true; }, { passive: true });
-cv.addEventListener("touchmove", e => {
-  if (!touching) return; const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+const pointers = new Map();
+cv.addEventListener("pointerdown", e => pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, used: false }));
+cv.addEventListener("pointermove", e => {
+  const p = pointers.get(e.pointerId);
+  if (!p || p.used) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
   if (Math.max(Math.abs(dx), Math.abs(dy)) > 26) {
+    p.used = true;
     if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1); else dy < 0 ? jump() : slide();
-    tx = t.clientX; ty = t.clientY;
-  }
-  e.preventDefault();
-}, { passive: false });
-cv.addEventListener("touchend", () => touching = false);
-let mx = 0, my = 0, mDown = false;
-cv.addEventListener("mousedown", e => { mx = e.clientX; my = e.clientY; mDown = true; });
-window.addEventListener("mousemove", e => {
-  if (!mDown) return; const dx = e.clientX - mx, dy = e.clientY - my;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) > 30) {
-    if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1); else dy < 0 ? jump() : slide();
-    mx = e.clientX; my = e.clientY;
   }
 });
-window.addEventListener("mouseup", () => mDown = false);
+const endPointer = e => pointers.delete(e.pointerId);
+cv.addEventListener("pointerup", endPointer);
+cv.addEventListener("pointercancel", endPointer);
 window.addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
   if (["arrowleft", "arrowright", "arrowup", "arrowdown", " "].includes(k)) e.preventDefault();
@@ -515,18 +530,22 @@ window.addEventListener("keydown", e => {
 });
 
 /* ---------- update ---------- */
+const domCache = {};
+function setText(id, txt) { if (domCache[id] !== txt) { domCache[id] = txt; $(id).textContent = txt; } }
 function update(dt) {
   menuT += dt;
   if (state === "menu") { dist += 17 * dt; runPhase += dt * 11; speed = 17; return; }
   if (state !== "run") { if (state === "over") deadT += dt; return; }
   speed = Math.min(56, 25 + dist * .011);
   dist += speed * dt;
-  mult = 1 + Math.floor(combo / 12);
+  mult = 1 + Math.floor(combo / 12); if (mult > bestMult) bestMult = mult;
   score += speed * dt * 1.6 * mult * (doubleT > 0 ? 2 : 1);
   px += (lane - px) * Math.min(1, dt * 11);
   tilt += ((lane - px) * .5 - tilt) * Math.min(1, dt * 10);
+  if (jumpBuffer > 0) jumpBuffer -= dt;
   if (jumpY > 0 || vy > 0) { jumpY += vy * dt; vy -= 24 * dt; if (jumpY <= 0) { jumpY = 0; vy = 0;
-    burst(W / 2 + px * LANE_W * W * .115, groundY(0), 7, ["rgba(255,255,255,.8)"], 90); } }
+    burst(W / 2 + px * LANE_W * W * .115, groundY(0), 7, ["rgba(255,255,255,.8)"], 90);
+    if (jumpBuffer > 0) { jumpBuffer = 0; vy = 8.6; sliding = 0; sJump(); } } }
   if (sliding > 0) sliding -= dt;
   runPhase += dt * (7 + speed * .22);
   if (guardT > 0) guardT -= dt;
@@ -541,6 +560,7 @@ function update(dt) {
   while (spawnZ < VIEW) spawnZ += spawnPattern(spawnZ);
 
   const playerX = W / 2 + px * LANE_W * W * .115;
+  guardX += (playerX + W * .13 - guardX) * Math.min(1, dt * 3);
   for (const o of obstacles) {
     o.z -= speed * dt;
     const near = Math.abs(o.lane - px) < .58;
@@ -554,9 +574,9 @@ function update(dt) {
       const hit = o.type === "train" ? true : o.type === "low" ? jumpY < .82 : (sliding <= 0 || jumpY > .25);
       if (hit) {
         if (shield) {
-          shield = false; invincible = 1.6; shake = 9; toast("护盾挡下了！"); sPower();
+          shield = false; invincible = 1.6; shake = 9; guardT = Math.max(guardT, 1.8); toast("护盾挡下了！"); sPower();
           burst(playerX, H * .78, 26, ["#3ec6e0", "#fff"], 240);
-        } else { gameOver(); return; }
+        } else { gameOver(o.type); return; }
       }
     }
   }
@@ -582,15 +602,16 @@ function update(dt) {
   }
   powers = powers.filter(p => !p.got && p.z > -6);
 
-  $("score").textContent = Math.floor(score).toLocaleString();
-  $("coinPill").textContent = "🪙 " + coins;
-  $("mult").textContent = "×" + mult + (combo > 2 ? " 连击" + combo : "");
-  $("dist").textContent = Math.floor(dist) + "m";
+  setText("score", Math.floor(score).toLocaleString());
+  setText("coinPill", "🪙 " + coins);
+  setText("mult", "×" + mult + (combo > 2 ? " 连击" + combo : ""));
+  setText("dist", Math.floor(dist) + "m");
   const tags = [];
   if (magnet > 0) tags.push(`<span class="powerTag" style="border-color:#ff5a8a">🧲 ${Math.ceil(magnet)}s</span>`);
   if (shield) tags.push(`<span class="powerTag" style="border-color:#3ec6e0">🛡️ 护盾</span>`);
   if (doubleT > 0) tags.push(`<span class="powerTag" style="border-color:#ffd93b">⭐ 双倍 ${Math.ceil(doubleT)}s</span>`);
-  $("power").innerHTML = tags.join("");
+  const powerHtml = tags.join("");
+  if (domCache.power !== powerHtml) { domCache.power = powerHtml; $("power").innerHTML = powerHtml; }
 }
 function collectCoin(c) {
   c.got = true; coins++; combo++; comboT = 2.6;
@@ -606,21 +627,21 @@ function draw(t) {
   if (shake > 0) ctx.translate(rnd(-shake, shake) * .5, rnd(-shake, shake) * .5);
   drawSky(); drawGroundBase(); drawBuildings(lastDt); drawGround();
 
-  const items = [];
-  for (const o of obstacles) items.push({ z: o.z + o.len, f: () => o.type === "train" ? drawTrain(o) : drawBarrier(o) });
-  for (const c of coinArr) if (!c.got) items.push({ z: c.z, f: () => drawCoin(c, t) });
-  for (const p of powers) if (!p.got) items.push({ z: p.z, f: () => drawPower(p, t) });
-  items.sort((a, b) => b.z - a.z).forEach(i => i.f());
-
-  // station sign sweeping overhead now and then
   const signZ = 130 - ((dist * 1) % 260);
-  if (state === "run" && signZ < VIEW && signZ > 2) {
-    const u = unit(signZ), y = groundY(signZ) - 3.6 * u, cx = W / 2 - px * .32 * u;
+  const signBlocked = obstacles.some(o => o.z < signZ + 8 && o.z + o.len > signZ - 8);
+  if (state === "run" && signZ < VIEW && signZ > 14 && !signBlocked) {
+    const u = unit(signZ), y = groundY(signZ) - 4.15 * u, cx = W / 2 - px * .32 * u;
     ctx.fillStyle = "#16203c"; rr(cx - 2.5 * u, y, 5 * u, .95 * u, u * .1); ctx.fill();
     ctx.strokeStyle = "#3ec6e0"; ctx.lineWidth = Math.max(1.5, u * .05); rr(cx - 2.5 * u, y, 5 * u, .95 * u, u * .1); ctx.stroke();
     ctx.fillStyle = "#fff"; ctx.font = `900 ${Math.max(7, u * .52)}px sans-serif`; ctx.textAlign = "center";
     ctx.fillText("🚇 " + STATIONS[stationIdx % STATIONS.length], cx, y + u * .66);
   }
+
+  const items = [];
+  for (const o of obstacles) items.push({ z: o.z + o.len, f: () => o.type === "train" ? drawTrain(o) : drawBarrier(o) });
+  for (const c of coinArr) if (!c.got) items.push({ z: c.z, f: () => drawCoin(c, t) });
+  for (const p of powers) if (!p.got) items.push({ z: p.z, f: () => drawPower(p, t) });
+  items.sort((a, b) => b.z - a.z).forEach(i => i.f());
 
   // player
   const u0 = W * .115, gx = W / 2 + px * LANE_W * u0, gy = groundY(0);
@@ -639,8 +660,12 @@ function draw(t) {
   }
   // guard chases at the start, then falls behind
   if (state === "run" && guardT > 0) {
-    const k = guardT / 2.4, gyY = H * (1.06 - (1 - k) * .26), gs = u0 * (1.42 - (1 - k) * .65);
-    drawRunner(gx + W * .17 + Math.sin(t * 2) * 6, gyY, gs, runPhase * 1.05, "run", true);
+    const k = Math.min(1, guardT / 3.2);
+    drawRunner(guardX + W * .16 * (1 - k), H * (1.16 - k * .18), u0 * (1.5 - k * .28), runPhase * 1.05, "run", true);
+  }
+  if (state === "over") {
+    const k = Math.min(1, deadT * 1.6);
+    drawRunner(gx + W * .2 * (1 - k * .4), H * (1.14 - k * .16), u0 * (1.5 - k * .25), t * 11, "run", true);
   }
   if (state === "menu") drawRunner(W * .22, H * .87, u0 * 1.02, runPhase, "run", false);
 
