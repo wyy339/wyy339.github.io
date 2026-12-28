@@ -138,7 +138,13 @@
   .cover-meta{margin-top:11px;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.6}
   .cover-meta button{background:none;border:0;color:var(--amber);font-size:13px;padding:8px 4px;min-height:36px}
   .end-grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,7,10,.28) 0%,rgba(6,7,10,.94) 60%,#06070a 100%)}
-  .end-body{position:relative;margin-top:auto;padding:20px 22px calc(20px + var(--bottom));max-height:100%;overflow-y:auto}
+  /* 结算：内容在上方滚动，按钮栏固定底部，第一屏就能点 */
+  .end-body{position:relative;flex:1;min-height:0;width:100%;display:flex;flex-direction:column}
+  .end-scroll{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;
+    display:flex;flex-direction:column;padding:20px 22px 6px}
+  .end-scroll>*:first-child{margin-top:auto}
+  .end-actions{flex:0 0 auto;padding:10px 22px calc(16px + var(--bottom));
+    background:linear-gradient(180deg,rgba(6,7,10,0),rgba(6,7,10,.94) 30%)}
   .end-kind{color:var(--amber);font-size:13px;font-weight:900;letter-spacing:.3em}
   .end-title{font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;font-weight:900;font-size:40px;line-height:1.2;margin:8px 0}
   .end-desc{line-height:1.8;color:#ece2c9;font-size:15.5px;margin:0 0 16px}
@@ -150,8 +156,12 @@
     background:linear-gradient(180deg,#f0c06a,var(--amber));color:#2a1a02}
   .btn-ghost{width:100%;margin-top:10px;border:1px solid rgba(230,210,170,.45);background:rgba(14,13,11,.6);
     color:var(--amber);border-radius:16px;padding:14px;font-size:15.5px;font-weight:700}
-  .pause-body{position:relative;margin:auto;width:calc(100% - 36px);max-height:94%;overflow-y:auto;touch-action:pan-y;background:rgba(18,17,15,.95);
+  /* 暂停：说明在上方滚动，三个按钮固定在卡片底部 */
+  .pause-body{position:relative;margin:auto;width:calc(100% - 36px);max-height:94%;min-height:0;
+    display:flex;flex-direction:column;background:rgba(18,17,15,.95);
     border:1px solid rgba(224,190,130,.4);border-radius:22px;padding:24px 22px;text-align:center}
+  .pause-scroll{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  .pause-actions{flex:0 0 auto;padding-top:12px}
   .pause-body h3{font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;font-size:26px;margin:0 0 8px}
   .pause-body p{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 14px;text-align:left}
 
@@ -250,7 +260,13 @@
   .phone.land .objective{margin-top:5px;padding:5px 10px;font-size:13px}
   .phone.land .bars{margin-top:5px}
   .phone.land .danger{grid-column:1/-1;justify-self:center;margin-top:5px}
-  .phone.land .banner{top:15%}.phone.land .toast{top:104px}
+  /* 上方约 140px 整块留给 HUD：横幅挪到画面中段，提示条挪到按钮上方，都不压血条 */
+  .phone.land .banner{top:36%;left:50%;right:auto;width:min(680px,86%);transform:translate(-50%,10px)}
+  .phone.land .banner.show{transform:translate(-50%,0)}
+  .phone.land .banner .b-chapter{font-size:12px}
+  .phone.land .banner .b-title{font-size:27px;margin:3px 0 2px}
+  .phone.land .banner .b-line{font-size:13.5px;line-height:1.55}
+  .phone.land .toast{top:auto;bottom:calc(146px + var(--bottom));max-width:min(620px,74%)}
   .phone.land .controls{padding:0 18px calc(12px + var(--bottom))}
   .phone.land .ctl{width:60px;height:60px}
   .phone.land .ctl.big{width:72px;height:72px}
@@ -281,6 +297,12 @@
   .phone.land .pause-body{width:min(820px,calc(100% - 36px));padding:16px 20px}
   .phone.land .end-body{width:min(700px,100%);margin-left:auto;margin-right:auto}
   .phone.land .end-title{font-size:32px}
+  .phone.land .end-desc{font-size:14.5px;line-height:1.65;margin-bottom:10px}
+  .phone.land .end-score{margin-bottom:10px}
+  .phone.land .end-tip,.phone.land .end-choices{margin-bottom:10px}
+  .phone.land .end-actions .btn-again{padding:13px;font-size:17px}
+  .phone.land .end-actions .btn-ghost,.phone.land .pause-actions .btn-ghost{padding:11px;margin-top:8px}
+  .phone.land .pause-actions .btn-start{padding:13px;font-size:17px}
   /* 选角页在横屏高度内一屏放下：标题、角色、动机、开始按钮都不用滑 */
   .phone.land #screen-char .sheet-line{display:none}
   .phone.land #screen-char .sheet-title{font-size:20px}
@@ -430,6 +452,7 @@
         <div class="cover-grad"></div>
         <div class="pause-body">
           <h3>暂停</h3>
+          <div class="pause-scroll">
           <div class="how-rows">
             <div class="how-row"><span class="k">◀ ▶</span><p><b>走动</b>，按住「跑」疾跑（耗体力），「跳」跳跃、窗边变「翻窗」。</p></div>
             <div class="how-row"><span class="k">按住破译</span><p>左手按住破译 / 开门，金圈出现时<b>右手点「校准」</b>，指针进金区才算成功。</p></div>
@@ -439,9 +462,12 @@
             <div class="how-row"><span class="k">心跳</span><p>右上角爱心跳得越急、屏幕越红，他离你越近。挨三刀才倒下，绷带回血。</p></div>
           </div>
           <p>电脑键盘：方向键移动 · 空格跳/翻窗/校准 · 按住 E 破译 · F 开关灯</p>
+          </div>
+          <div class="pause-actions">
           <button class="btn-start" id="btnResume">继续游戏</button>
           <button class="btn-ghost" id="btnPauseRestart">同角色重新开始这一局</button>
           <button class="btn-ghost" id="btnPauseCover">回到封面</button>
+          </div>
         </div>
       </div>
 
@@ -478,6 +504,7 @@
       <div class="overlay" id="screen-ending">
         <div class="end-grad"></div>
         <div class="end-body">
+         <div class="end-scroll">
           <div class="end-kind" id="endKind">结局</div>
           <div class="end-title" id="endTitle"></div>
           <p class="end-desc" id="endDesc"></p>
@@ -492,9 +519,12 @@
             <div class="label">你 的 选 择</div>
             <ol id="endChoiceList"></ol>
           </div>
+         </div>
+         <div class="end-actions">
           <button class="btn-again" id="btnAgain">再来一局（同角色 · 同理由）</button>
           <button class="btn-ghost" id="btnChangeChar">换个角色 / 理由再闯</button>
           <button class="btn-ghost" id="btnGalleryEnd">看结局图鉴</button>
+         </div>
         </div>
       </div>
     </div>
@@ -581,7 +611,7 @@ function startAmbient(){
 function stopAmbient(){if(ambient){try{ambient.o.stop();}catch(e){}ambient=null;}}
 
 /* ---------- state ---------- */
-var mode="cover",G=null,L=null,player=null,hunter=null,camX=0,time=0;
+var mode="cover",G=null,L=null,player=null,hunter=null,camX=0,time=0,unlocked={};
 var keys={left:false,right:false,crouch:false,sprint:false,act:false};
 var SAVE_KEY="wuye-zhuangyuan-v1",saved={};
 try{saved=JSON.parse(localStorage.getItem(SAVE_KEY)||"{}")||{};}catch(e){saved={};}
@@ -592,9 +622,9 @@ function saveGame(){
 }
 var selectedChar=saved.lastChar||"ailin",selectedMotive=saved.lastMotive||"shelter";
 var tutorialDone=!!saved.tutorialDone,coachDismissed=false,pendingTrig=null,hitFx=null;
-if(saved.unlocked)unlocked=saved.unlocked;
+if(saved.unlocked&&typeof saved.unlocked==="object")unlocked=saved.unlocked;
 if(saved.soundOn===false)soundOn=false;
-var jumpBuffer=0,actQueued=false,unlocked={};
+var jumpBuffer=0,actQueued=false;
 function clearKeys(){
   keys.left=keys.right=keys.crouch=keys.sprint=keys.act=false;
   document.querySelectorAll(".ctl.pressed").forEach(function(el){el.classList.remove("pressed");});
@@ -798,6 +828,7 @@ function loadZone(n){
 var bannerTimer=null;
 function showBanner(ch,title,line){
   $("bannerChapter").textContent=ch;$("bannerTitle").textContent=title;$("bannerLine").textContent=line;
+  $("toast").classList.remove("show");clearTimeout(toastTimer); /* 横幅和提示条只留一个 */
   $("banner").classList.add("show");
   clearTimeout(bannerTimer);
   bannerTimer=setTimeout(function(){$("banner").classList.remove("show");},G&&G.zone===0&&G.ciphers===0?4600:3200);
@@ -805,6 +836,7 @@ function showBanner(ch,title,line){
 var toastTimer=null;
 function toast(msg,ms){
   var t=$("toast");t.textContent=msg;t.classList.add("show");
+  $("banner").classList.remove("show");clearTimeout(bannerTimer); /* 提示条出现时横幅让位，不叠字 */
   clearTimeout(toastTimer);
   toastTimer=setTimeout(function(){t.classList.remove("show");},ms||2400);
 }
@@ -1325,7 +1357,7 @@ function updateCoach(){
   var txt="";
   if($("itemPanel").classList.contains("on"))txt="";
   else if(G.skill)txt="";
-  else if(hunter&&hunter.state==="chase")txt="被发现了！按住「跑」拉开，窗边翻窗、木板边放板";
+  else if(hunter&&hunter.state==="chase")txt=""; /* 被追时只留红条警告，气泡不重复 */
   else if(L.n===0&&L.step===0)txt="按住左下角的 ▶ 往右走，到长桌选一样装备（只能拿一样）";
   else if(nearCipher()||nearLever())txt="左手按住「"+(nearLever()?"开门":"破译")+"」，金圈出现时右手点「校准」";
   else if(L.n===0&&L.cipher&&!L.cipher.done)txt="往右找密码机。心跳越急他越近，蹲进沙发能躲";
@@ -1701,14 +1733,15 @@ function updateHunter(dt){
   }
   if(heartStrength>.55)G.san=clamp(G.san-dt*1.5,0,100);
   var danger=$("danger");
-  if(h.state==="chase"){setText(danger,"他发现你了——跑！翻窗或放板甩开他");danger.classList.add("on");}
+  if(h.state==="chase"){setText(danger,"他发现你了——按住「跑」拉开，翻窗或放板甩开他");danger.classList.add("on");}
   else if(heartStrength>.52){setText(danger,"心跳变急——他在附近，准备躲");danger.classList.add("on");}
   else danger.classList.remove("on");
+  if(danger.classList.contains("on")&&$("banner").classList.contains("show"))$("banner").classList.remove("show");
 }
 function startChase(){
   hunter.state="chase";hunter.loseT=0;hunter.lastSeenX=player.x;
   player.detect=0;sfx.spotted();
-  toast("他发现你了——跑！翻窗或放板甩开他",3000);
+  /* 警告只留 HUD 下的红条一句，不再叠 toast */
   G.san=clamp(G.san-5,0,100);updateBars();
 }
 function hitPlayer(){
@@ -3414,7 +3447,7 @@ function drawTargetMarker(gy){
   /* hunter off-screen: red edge marker with distance in steps */
   var hx=hunter.x-camX;
   if(hx<-30||hx>W+30){
-    var hdir=hx<0?-1:1,hex=hdir<0?56:W-56,hey=H*.27;
+    var hdir=hx<0?-1:1,hex=hdir<0?56:W-56,hey=H*.5; /* 中段高度，避开顶部 HUD 的理智条 */
     var steps=Math.max(1,Math.round(Math.abs(hunter.x-player.x)/50));
     var hot=hunter.state==="chase"||steps<=7;
     ctx.fillStyle=hot?"rgba(90,10,14,.9)":"rgba(30,12,12,.82)";
