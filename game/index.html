@@ -369,6 +369,88 @@
       --bottom:max(env(safe-area-inset-left,0px),var(--bottom-padding,0px))}
   }
   @media (prefers-reduced-motion:reduce){.objective .dot{animation:none}.phone.shake{animation:none}.rotate-hint svg{animation:none}}
+
+  /* ===== 哥特金边按钮：与封面同款（酒红 + 鎏金 + 提灯光） ===== */
+  .btn-start,.btn-again{position:relative;overflow:hidden;letter-spacing:.14em;color:#ffeec4;
+    background:linear-gradient(180deg,#a32436 0%,#7c1626 45%,#5c0f1e 100%);
+    border:1px solid #e8c37a;
+    box-shadow:inset 0 0 0 1px rgba(60,20,8,.85),inset 0 1px 0 rgba(255,230,180,.55),
+      inset 0 -10px 18px rgba(0,0,0,.45),0 10px 28px rgba(124,22,38,.5),0 0 22px rgba(224,170,78,.28);
+    text-shadow:0 2px 6px rgba(0,0,0,.65);transition:transform .12s,box-shadow .2s,filter .2s}
+  .btn-start::before,.btn-again::before{content:"";position:absolute;inset:3px;border:1px solid rgba(232,195,122,.55);
+    border-radius:12px;pointer-events:none}
+  .btn-start::after,.btn-again::after{content:"";position:absolute;top:0;bottom:0;width:46%;left:-60%;
+    background:linear-gradient(100deg,transparent,rgba(255,236,190,.42),transparent);
+    transform:skewX(-18deg);animation:btnShine 3.2s ease-in-out infinite;pointer-events:none}
+  @keyframes btnShine{0%,55%{left:-60%}85%,100%{left:120%}}
+  .btn-start:hover,.btn-again:hover{filter:brightness(1.14)}
+  .btn-start:active,.btn-again:active{transform:translateY(2px) scale(.995);
+    box-shadow:inset 0 0 0 1px rgba(60,20,8,.85),inset 0 2px 12px rgba(0,0,0,.55),0 4px 14px rgba(124,22,38,.5)}
+  .btn-ghost,.cover-sub button,.btn-back{color:#f3dfae;letter-spacing:.06em;
+    background:linear-gradient(180deg,rgba(52,40,26,.94),rgba(18,14,10,.96));
+    border:1px solid rgba(224,190,130,.65);
+    box-shadow:inset 0 1px 0 rgba(255,230,180,.28),inset 0 0 0 1px rgba(0,0,0,.6),0 6px 18px rgba(0,0,0,.45);
+    transition:transform .12s,border-color .2s,box-shadow .2s,background .2s}
+  .btn-ghost:hover,.cover-sub button:hover,.btn-back:hover{border-color:#e8c37a;
+    background:linear-gradient(180deg,rgba(92,20,32,.92),rgba(26,14,16,.96));
+    box-shadow:inset 0 1px 0 rgba(255,230,180,.35),0 0 18px rgba(224,170,78,.3)}
+  .btn-ghost:active,.cover-sub button:active,.btn-back:active{transform:translateY(1px) scale(.99)}
+  .choice-opt{position:relative;padding-left:36px;
+    background:linear-gradient(135deg,rgba(40,29,27,.97),rgba(16,13,16,.97));
+    border:1px solid rgba(224,190,130,.45);
+    box-shadow:inset 0 1px 0 rgba(255,230,180,.16),0 8px 22px rgba(0,0,0,.42);
+    transition:transform .15s,border-color .2s,background .2s,box-shadow .2s}
+  .choice-opt::before{content:"";position:absolute;left:16px;top:50%;width:9px;height:9px;
+    transform:translateY(-50%) rotate(45deg);background:linear-gradient(135deg,#f0c06a,#9a6a24);
+    box-shadow:0 0 9px rgba(224,170,78,.75)}
+  .choice-opt:hover{border-color:#e8c37a;transform:translateX(3px);
+    background:linear-gradient(135deg,rgba(92,20,32,.94),rgba(24,14,18,.97));
+    box-shadow:inset 0 1px 0 rgba(255,230,180,.25),0 0 20px rgba(224,170,78,.28)}
+  .choice-opt:active{transform:translateX(3px) scale(.99)}
+  .choice-opt:disabled::before{background:#5c5546;box-shadow:none}
+  .phone.land .choice-opt{padding-left:34px}
+  .char-card,.motive-opt{background:linear-gradient(160deg,rgba(36,29,31,.95),rgba(14,12,16,.97));
+    box-shadow:inset 0 1px 0 rgba(255,230,180,.14),0 8px 20px rgba(0,0,0,.4);
+    transition:transform .15s,border-color .2s,box-shadow .2s,background .2s}
+  .char-card:hover,.motive-opt:hover{border-color:rgba(232,195,122,.8);transform:translateY(-2px)}
+  .char-card.selected{border-color:#e8c37a;
+    background:linear-gradient(160deg,rgba(124,22,38,.6),rgba(30,16,20,.97));
+    box-shadow:0 0 0 1px rgba(232,195,122,.55),0 0 26px rgba(224,170,78,.38)}
+  .motive-opt.selected{border-color:#7fd8c9;box-shadow:0 0 20px rgba(127,216,201,.32)}
+  .char-card .pick{background:linear-gradient(180deg,#f0c06a,#c9963e)}
+  .char-info .ability{background:linear-gradient(180deg,#a8ecdc,#5fc4b2)}
+  .ctl{background:radial-gradient(circle at 32% 28%,rgba(96,78,54,.88),rgba(20,16,14,.8) 62%,rgba(10,8,8,.9));
+    border:1.5px solid rgba(232,195,122,.62);color:#fff3d9;text-shadow:0 1px 4px #000;
+    box-shadow:inset 0 1px 0 rgba(255,236,190,.42),inset 0 -8px 14px rgba(0,0,0,.55),0 8px 20px rgba(0,0,0,.5);
+    transition:transform .08s,box-shadow .15s,background .15s,color .15s}
+  .ctl.act,.ctl.decode{color:#e6d9ba}
+  .ctl.pressed{background:radial-gradient(circle at 50% 42%,rgba(240,192,106,.97),rgba(160,102,36,.92));
+    color:#2a1a02;text-shadow:none;transform:scale(.93);
+    box-shadow:0 0 26px rgba(224,170,78,.78),inset 0 1px 0 #fff3d0}
+  .ctl.big{background:radial-gradient(circle at 32% 28%,#b03044,#7c1626 58%,#4d0e1a);
+    border-color:#e8c37a;color:#ffeec4;
+    box-shadow:inset 0 1px 0 rgba(255,230,180,.55),inset 0 -10px 16px rgba(0,0,0,.5),
+      0 10px 24px rgba(124,22,38,.55),0 0 20px rgba(224,170,78,.25)}
+  .ctl.big.pressed{background:radial-gradient(circle at 50% 42%,#f0c06a,#c9963e);color:#2a1a02}
+  .ctl.decode.ready,.ctl.act.ready{background:linear-gradient(180deg,#f0c06a,#c9963e);
+    color:#2a1a02;text-shadow:none;border-color:#ffe9b0;
+    box-shadow:0 0 24px rgba(224,170,78,.6),inset 0 1px 0 #fff3d0}
+  .ctl.lamp{color:#ffe9b0;border-color:rgba(232,195,122,.8)}
+  .icon-btn,.heart{background:radial-gradient(circle at 32% 28%,rgba(80,64,44,.85),rgba(16,13,11,.82) 70%);
+    border-color:rgba(232,195,122,.55);
+    box-shadow:inset 0 1px 0 rgba(255,236,190,.35),0 6px 16px rgba(0,0,0,.45)}
+  .ip-grid button{background:linear-gradient(160deg,rgba(52,40,26,.96),rgba(18,14,10,.97));
+    border:1px solid rgba(224,190,130,.6);
+    box-shadow:inset 0 1px 0 rgba(255,230,180,.25),0 8px 20px rgba(0,0,0,.42);
+    transition:transform .12s,border-color .2s,background .2s}
+  .ip-grid button:hover{border-color:#e8c37a}
+  .ip-grid button:active{transform:scale(.97);border-color:#e8c37a;
+    background:linear-gradient(160deg,rgba(124,22,38,.9),rgba(30,14,18,.97))}
+  .how-row .k{background:linear-gradient(180deg,#f0c06a,#c9963e)}
+  .cover-title span{background:linear-gradient(180deg,#ffe9b0,#e0aa4e 55%,#9a6a24);
+    -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+  @media (prefers-reduced-motion:reduce){.btn-start::after,.btn-again::after{animation:none}
+    .choice-opt:hover,.char-card:hover,.motive-opt:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -452,10 +534,10 @@
         <div class="cover-body">
           <div class="cover-kicker">破 译 · 躲 藏 · 逃 出 庄 园</div>
           <div class="cover-title">雾夜<span>庄园</span></div>
-          <p class="cover-line">提灯的守夜人在走廊里巡逻，心跳越快他离你越近。破译三台密码机，打开铁门——在他抓住你之前。</p>
+          <p class="cover-line">提灯的守夜人在走廊里巡逻，心跳越快他离你越近。破译三台密码机，打开铁门——在他抓住你之前。十三个结局，每一次选择都算数。</p>
           <button class="btn-start" id="btnStart">进入庄园</button>
           <div class="cover-sub">
-            <button id="btnGalleryCover" type="button">结局图鉴 <span id="coverUnlock">0 / 9</span></button>
+            <button id="btnGalleryCover" type="button">结局图鉴 <span id="coverUnlock">0 / 13</span></button>
             <button id="btnHowCover" type="button">怎么玩</button>
             <button id="btnSoundCover" type="button">声音：开</button>
           </div>
@@ -542,7 +624,7 @@
         <div class="sheet">
           <div class="sheet-head"><button class="btn-back" id="btnGalleryBack" type="button">← 返回</button></div>
           <div class="sheet-kicker">结 局 图 鉴</div>
-          <div class="sheet-title">九个结局 <span id="unlockCount" style="color:var(--amber);font-size:19px"></span></div>
+          <div class="sheet-title">十三个结局 <span id="unlockCount" style="color:var(--amber);font-size:19px"></span></div>
           <p class="sheet-line">解锁过的会亮起来。没解锁的只给一句暗示——怎么触发，留给你的选择去试。</p>
           <div class="gallery-grid" id="endingGrid"></div>
         </div>
@@ -704,7 +786,15 @@ var ENDINGS={
   burn:{kind:"火焰结局",name:"点燃庄园",hint:"够勇敢的人，会想烧掉一切",
     desc:"火光顺着温室的藤蔓爬满整座庄园，画像、名单、日记一起卷曲成灰。守夜人站在火里，第一次笑了——像是终于等到了这一天。你在晨光和灰烬里走出大门。"},
   stay:{kind:"隐藏结局",name:"新的守夜人",hint:"善意和线索都够时，还有一个选择",
-    desc:"你接过那盏提灯，他如释重负地走进雾里，背影越来越年轻。铁门在你身后合上。下一个雨夜，会有人听见你的脚步声，和一句轻轻的：别怕，我带你出去。"}
+    desc:"你接过那盏提灯，他如释重负地走进雾里，背影越来越年轻。铁门在你身后合上。下一个雨夜，会有人听见你的脚步声，和一句轻轻的：别怕，我带你出去。"},
+  clock:{kind:"钟声结局",name:"时间重新流动",hint:"艾琳专属：找到父亲的怀表后，铁门前敲响大钟",
+    desc:"钟声荡开雾气时，整座庄园的烛火一起亮了。守夜人站在光里，摘下帽子，向你深深鞠了一躬——他的影子在晨光里一点点变淡，像一句迟到了十年的晚安。怀表在你口袋里轻轻走着，父亲的时间，重新开始流动了。"},
+  press:{kind:"头版结局",name:"明天的头版",hint:"沈夜专属：留好那张多出来的照片，铁门前举起相机",
+    desc:"闪光灯亮起的瞬间，他没有躲。照片洗出来时，编辑部鸦雀无声：提灯的年轻人站在铁门前，眼神疲惫得像守了一百年。第二天的头版标题是《雾夜庄园的守夜人》。从此每个雨夜，庄园门口都会多一束花。"},
+  heal:{kind:"治愈结局",name:"第一个病人",hint:"白鸢专属：读完那本病历，铁门前走过去给他包扎",
+    desc:"你撕开绷带时，他僵住了——一百年了，第一次有人不是逃，而是走过来。你处理好他手腕上那道旧伤，轻声说：『守夜的人，也该有人看一眼。』天亮时铁门自己开了，他站在门内，第一次睡了个好觉。"},
+  sell:{kind:"交易结局",name:"交差",hint:"秘密线专属：答应雇主的交易，铁门前把名字卖掉",
+    desc:"钱到账的那一刻，你听见对讲机里传来一声叹息，声音和守夜人一模一样。你买了新房子，换了城市，只是每个雨夜，手机都会响一次，来电显示是空号。你知道，有些名字卖掉之后，就再也买不回来了。"}
 };
 
 function newPlayer(x){
@@ -794,7 +884,7 @@ function startGame(charId,motiveId){
   var ch=CHARACTERS[0];
   CHARACTERS.forEach(function(c){if(c.id===charId)ch=c;});
   selectedChar=ch.id;selectedMotive=motiveId||selectedMotive||"shelter";
-  coachDismissedZone=-1;coachCurrent="";coachHoldUntil=0;pendingTrig=null;hitFx=null;allyX=null;
+  coachDismissedZone=-1;coachCurrent="";coachHoldUntil=0;pendingTrig=null;hitFx=null;allyX=null;catX=null;
   runCount++; /* 前 3 局给气泡引导，之后不再打扰 */
   clearKeys();resize();
   G={zone:0,hp:100,stam:100,san:90,item:null,light:true,ciphers:0,hits:0,
@@ -857,6 +947,8 @@ function loadZone(n){
     L.line="你撕走的画布还在口袋里发烫。他已经冲进图书馆搜你了，先躲开第一波！";
     L.objective="先躲开搜查，再破译";L.targetX=L.cipher.x;
   }
+  if(n===1&&F.clockWound){hunter.speed-=14;hunter.chaseSpeed-=12;}
+  if(n>=2&&F.pianoCalm)hunter.chaseSpeed-=12;
   if(n===1&&F.nameFragment)
     L.line="信里那个名字在你脑子里发烫。图书馆的日记里，一定有下半句。";
   if(n===2&&G.ally)
@@ -1131,6 +1223,11 @@ function showChoice(def,onDone){
   if(G.ally)tags+="<span>同伴：阿澈</span>";
   else if(F.leftBandage)tags+="<span>给阿澈留了绷带</span>";
   else if(F.abandoned)tags+="<span>丢下了阿澈</span>";
+  if(F.clockWound)tags+="<span>座钟重新走动</span>";
+  if(F.pianoCalm)tags+="<span>安魂曲</span>";
+  if(F.cat)tags+="<span>同伴：雾团</span>";
+  if(F.keepsake)tags+="<span>找到了信物</span>";
+  if(F.sellDeal)tags+="<span>答应了交易</span>";
   if(F.route)tags+="<span>"+({thorns:"荆棘近路",corridor:"花廊远路",sewer:"下水道"}[F.route])+"</span>";
   $("choiceStats").innerHTML=
     "<span>线索 "+G.clues+"</span>"
@@ -1356,9 +1453,7 @@ function choiceDef(id){
       result:"井盖下是干涸的水道，墙上刻满了历代逃亡者的记号。最后一个记号旁写着：『他其实每次都放水。』你从水道钻出，正落在开门机关背面，机关已被旧锁链松动了一截。",
       gain:"分支【下水道】：线索 +1，机关预开 35%，他还在远处搜你",
       apply:function(){G.clues++;G.san=clamp(G.san-6,0,100);G.flags.route="sewer";}}]};
-  if(id==="final")return{kicker:"最 后 的 抉 择",title:"铁门开了，你怎么做？",
-    text:"铁门缓缓打开，门外是雾散的天光。身后，提灯的光和脚步声一起逼近。这一刻的选择，就是你今晚的结局。",
-    options:[
+  if(id==="final"){var fopts=[
      {label:"立刻冲出铁门",sub:"什么都不管，活下去再说",
       result:G.flags.leftBandage&&!G.ally
         ?"你冲向铁门。身后传来阿澈的喊声——他自己爬出来了，正把一排花盆推倒挡住守夜人：『快走！绷带我记下了！』"
@@ -1385,7 +1480,31 @@ function choiceDef(id){
       locked:function(){return G.kindness<3||G.clues<2;},
       lockHint:"需要善意 ≥3 且线索 ≥2（当前善意 "+G.kindness+" · 线索 "+G.clues+"）",
       result:"你向他伸出手：『你走吧，今晚换我。』他怔了很久，把提灯递过来，灯柄还带着百年的温度。",
-      gain:"隐藏结局",ending:"stay",apply:function(){}}]};
+      gain:"隐藏结局",ending:"stay",apply:function(){}}];
+    if(c.id==="ailin")fopts.push(
+     {label:"敲响庄园的大钟",sub:"让停了一百年的时间，重新走起来",
+      locked:function(){return !G.flags.keepsake;},lockHint:"需要先找到父亲的怀表（铁门区灌木上）",
+      result:"你举起怀表，庄园深处的大钟轰然敲响。雾气被钟声一层层震开，守夜人停下脚步，仰头听完了整整十二下。",
+      gain:"钟声结局",ending:"clock",apply:function(){}});
+    if(c.id==="shenye")fopts.push(
+     {label:"举起相机，拍下他的脸",sub:"这一张，值一个头版",
+      locked:function(){return !G.flags.keepsake;},lockHint:"需要先留好那张多出来的照片（铁门区）",
+      result:"你转身举起相机。闪光灯亮起，他站在光里没有躲，眼神疲惫得像守了一百年。快门声落下时，雾气开始退了。",
+      gain:"头版结局",ending:"press",apply:function(){}});
+    if(c.id==="baiyuan")fopts.push(
+     {label:"走过去，给他包扎伤口",sub:"医生不逃病人",
+      locked:function(){return !G.flags.keepsake;},lockHint:"需要先读完那本病历（铁门区的医疗包）",
+      result:"你迎着提灯的光走过去，撕开绷带。他僵在原地，任由你处理他手腕上那道守了一百年的旧伤。",
+      gain:"治愈结局",ending:"heal",apply:function(){}});
+    if(G.flags.motive==="secret")fopts.push(
+     {label:"把他的名字卖给雇主",sub:"价钱翻三倍，交差走人",
+      locked:function(){return !G.flags.sellDeal;},lockHint:"需要先在对讲机里答应雇主的交易",
+      result:"你对着对讲机念出了那个名字。提灯的光猛地暗下去，身后传来一声长长的叹息，声音和雇主一模一样。",
+      gain:"交易结局",ending:"sell",apply:function(){}});
+    return{kicker:"最 后 的 抉 择",title:"铁门开了，你怎么做？",
+      text:"铁门缓缓打开，门外是雾散的天光。身后，提灯的光和脚步声一起逼近。这一刻的选择，就是你今晚的结局。",
+      options:fopts};
+  }
   if(id==="ash")return{kicker:"第 二 区 · 图 书 馆",title:"灰烬里的名字",
     text:"日记烧了，密码机吐不出名单，只吐出一捧灰。灰里有没烧透的纸角，笔画还看得清——拼不拼，看你。",
     options:[
@@ -1416,6 +1535,181 @@ function choiceDef(id){
      {label:"把信放回暗格",sub:"别人的信，不该拿",
       result:"你把信推回暗格，砖块严丝合缝。有些秘密，看见了就够了，不必带走。",
       gain:"善意 +1 · 理智 +6",apply:function(){G.kindness++;G.san=clamp(G.san+6,0,100);}}]};
+
+  if(id==="clock"){
+    var copts=[
+     {label:"给座钟上发条",sub:"让它重新走起来，打乱他的节奏",
+      result:"发条上满的那一刻，座钟的摆锤重新荡起来，整座门厅的心跳都跟着稳了。远处提灯的光晃了晃——守夜人的巡逻节奏，被钟声打乱了。",
+      gain:"分支【座钟重新走动】：图书馆里守夜人更慢",
+      apply:function(){G.cunning++;G.flags.clockWound=true;}},
+     {label:"把耳朵贴上去听",sub:"钟摆后面，好像有人在说话",
+      result:"你贴着冰凉的钟身，听见里面有细细的耳语，一遍遍念着同一个名字，只差最后一个字。记下这段笔画，铁门前拼得上。",
+      gain:"线索 +1 · 理智 -8",
+      apply:function(){G.clues++;G.san=clamp(G.san-8,0,100);}},
+     {label:"让它继续停着",sub:"停了十年，就别惊动它了",
+      result:"你收回手。座钟沉默地立在雾里，指针停在 2:47——和你进门时，墙上所有钟停下的时间一模一样。",
+      gain:"理智 +6",apply:function(){G.san=clamp(G.san+6,0,100);}}];
+    if(c.id==="ailin")copts.push(
+     {label:"打开钟门检修（艾琳专属）",sub:"父亲说过，停摆的钟里藏着话",
+      result:"钟门内侧刻着一行小字，是父亲的笔迹：『艾琳，如果你看到这行字，别哭。把时间拨正，带我回家。』你咬着牙修好齿轮，座钟重新走起来，父亲的时间也重新走起来。",
+      gain:"分支【父亲的刻字】：线索 +1，图书馆守夜人更慢，理智 +8",
+      apply:function(){G.clues++;G.san=clamp(G.san+8,0,100);G.flags.clockWound=true;G.flags.fatherClock=true;}});
+    return{kicker:"第 一 区 · 门 厅",title:"停在 2:47 的座钟",
+      text:"走廊拐角立着一座落地座钟，摆锤停了，指针停在 2:47。你凑近时，钟面玻璃上浮起一层雾，雾里像有一张脸，慢慢睁开了眼睛。",
+      options:copts};
+  }
+  if(id==="piano"){
+    var popts2=[
+     {label:"坐下来，弹一首完整的曲子",sub:"用琴声把他定在原地",
+      result:"琴声响起时，提灯的光停在了书架那头。他站在原地听完了整首曲子，像个忘了巡逻的人。趁现在，去破译，或者去救人！",
+      gain:"分支【琴声定人】：守夜人被定住几秒，勇气 +1",
+      apply:function(){G.brave++;G.san=clamp(G.san+6,0,100);
+        if(hunter&&hunter.state!=="stunned"){hunter.state="recover";hunter.recoverT=3.6;hunter.alert=.3;}}},
+     {label:"轻轻合上琴盖",sub:"别吵醒这座庄园",
+      result:"琴盖合上的轻响里，雾气都安静下来。远处提灯的光转了个方向，往别处去了。你长出一口气。",
+      gain:"善意 +1 · 理智 +10 · 他暂时离开这片书架",
+      apply:function(){G.kindness++;G.san=clamp(G.san+10,0,100);
+        if(hunter&&hunter.state==="search"){hunter.state="patrol";hunter.alert=0;}}},
+     {label:"一拳砸向琴键",sub:"吵醒他，也吵醒自己",
+      result:"刺耳的和弦炸开在图书馆里，烛火齐齐一矮。提灯的光猛地转向这边——跑！你的手疼得发麻，心里却痛快极了。",
+      gain:"勇气 +1 · 守夜人被激怒并引来",
+      apply:function(){G.brave++;angerHunter(8);attractHunter(player.x);}}];
+    if(c.id==="baiyuan")popts2.push(
+     {label:"弹一首安魂曲（白鸢专属）",sub:"给守了一百年的人，弹首曲子",
+      result:"安魂曲的旋律漫过书架，提灯的光一点点柔和下来。你听见远处传来一声很轻的叹息，像有人终于放下了肩膀。从那以后，他的脚步慢了，心跳也不再那么急。",
+      gain:"分支【安魂曲】：守夜人之后全程更慢，善意 +1",
+      apply:function(){G.kindness++;G.san=clamp(G.san+8,0,100);G.flags.pianoCalm=true;
+        if(hunter)hunter.chaseSpeed-=12;}});
+    return{kicker:"第 二 区 · 图 书 馆",title:"自己响起的钢琴",
+      text:"书架深处传来钢琴声，一个音一个音，像有人在试琴。你绕过去——琴凳上没有人，琴键却自己起落，弹的是一首你从没听过、却莫名熟悉的曲子。",
+      options:popts2};
+  }
+  if(id==="cat")return{kicker:"第 三 区 · 温 室",title:"雾里的黑猫",
+    text:"花丛里蹲着一只黑猫，脖子上系着金色铃铛，牌子上刻着『雾团』。它一点都不怕雾，歪着头看你，尾巴尖轻轻晃。庄园里，居然还有活物。",
+    options:[
+     {label:"蹲下，伸出手等它过来",sub:"不催它，让它自己选",
+      result:"雾团盯着你看了很久，慢慢走过来，用头蹭了蹭你的手心，然后跟在了你脚边。铃铛声很轻，像一句『我带你出去』。",
+      gain:"同伴【雾团】：跟跑全程，理智慢慢恢复；他靠近时它会先炸毛警告你",
+      apply:function(){G.kindness++;G.san=clamp(G.san+12,0,100);G.flags.cat=true;catX=null;}},
+     {label:"跟着它走",sub:"猫认路，尤其在这种地方",
+      result:"雾团领你钻进花丛深处，那里藏着一包绷带和一杯没凉透的咖啡——像是上一个逃亡者留下的。它蹲在旁边，看你用完，才消失在雾里。",
+      gain:"生命 +30 · 理智 +15 · 机敏 +1",
+      apply:function(){G.hp=clamp(G.hp+30,0,100);G.san=clamp(G.san+15,0,100);G.cunning++;}},
+     {label:"赶走它",sub:"带着累赘，活不长",
+      result:"你挥了挥手。雾团退后两步，回头看了你一眼，铃铛声消失在雾里。你告诉自己这是对的，可心里空了一块。",
+      gain:"机敏 +1 · 理智 -6",
+      apply:function(){G.cunning++;G.san=clamp(G.san-6,0,100);}}]};
+  if(id==="personal"){
+    if(c.id==="ailin")return{kicker:"第 四 区 · 铁 门",title:"灌木上的怀表",
+      text:"灌木枝上挂着一只怀表，表链缠在荆棘里，指针停在 2:47。表盖内侧的刻痕你闭着眼睛都认得——那是父亲的手艺。十年了，它一直挂在这里，等你来拿。",
+      options:[
+       {label:"打开表盖",sub:"看看里面藏了什么",
+        result:"表盖里嵌着一张小小的全家福，边角被摩挲得发亮。照片背面写着：『守满一百年，或者等钟声响起。』你把怀表贴身收好——铁门前，你知道该怎么做了。",
+        gain:"信物【父亲的怀表】：铁门前多一个专属选择 · 线索 +1",
+        apply:function(){G.clues++;G.flags.keepsake=true;}},
+       {label:"给它上发条，听它走",sub:"十年没听过的声音",
+        result:"怀表重新走起来的声音细细的，像父亲在耳边说『别怕』。你攥着它，心跳慢慢稳下来。",
+        gain:"信物【父亲的怀表】：铁门前多一个专属选择 · 理智 +14",
+        apply:function(){G.san=clamp(G.san+14,0,100);G.flags.keepsake=true;}},
+       {label:"把怀表挂回灌木",sub:"有些东西，留在原地更好",
+        result:"你把怀表重新挂好，退后一步，鞠了一躬。雾气里，表链轻轻晃了晃，像有人在跟你告别。",
+        gain:"善意 +1 · 理智 +8（放弃信物，铁门前少一个选择）",
+        apply:function(){G.kindness++;G.san=clamp(G.san+8,0,100);}}]};
+    if(c.id==="shenye")return{kicker:"第 四 区 · 铁 门",title:"相机里多出的照片",
+      text:"你检查相机时愣住了：相册里多出一张你没拍过的照片——铁门前，提灯的年轻人站在雾里，看着镜头，像在等你按下快门。拍摄时间，是今晚 2:47。",
+      options:[
+       {label:"放大照片，仔细看",sub:"细节里全是真相",
+        result:"照片角落里，铁门的门环上刻着一行小字，是守夜人的名字。你记下笔画，手心全是汗——这张照片发出去，整个城市都会知道这座庄园。",
+        gain:"信物【多出的照片】：铁门前多一个专属选择 · 线索 +1",
+        apply:function(){G.clues++;G.flags.keepsake=true;}},
+       {label:"把底片贴身存好",sub:"头版的料，不能丢",
+        result:"你把存储卡塞进贴身口袋。记者的直觉告诉你：铁门前如果再拍一张，故事就完整了。",
+        gain:"信物【多出的照片】：铁门前多一个专属选择 · 勇气 +1",
+        apply:function(){G.brave++;G.flags.keepsake=true;}},
+       {label:"删掉这张照片",sub:"有些真相，不该见报",
+        result:"你按下删除键。屏幕暗下去的那一刻，雾气里传来一声极轻的『谢谢』。你决定，今晚只做一个逃出去的人。",
+        gain:"善意 +1 · 理智 +10（放弃信物，铁门前少一个选择）",
+        apply:function(){G.kindness++;G.san=clamp(G.san+10,0,100);}}]};
+    return{kicker:"第 四 区 · 铁 门",title:"石阶上的医疗包",
+      text:"铁门边的石阶上放着一个旧医疗包，帆布发霉，里面的病历却保存完好。第一页写着：『守夜人，右腕旧伤，雨夜加重。守了一百年，无人问诊。』字迹工整，像是写给后来的人看的。",
+      options:[
+       {label:"读完这本病历",sub:"先了解病人，再谈别的",
+        result:"病历记录了一百年的雨夜：他的伤、他的失眠、他送走的每一个人。最后一页只有一句：『如果有人看到这里，请替我看看他。』你合上病历，拿起绷带。",
+        gain:"信物【守夜人的病历】：铁门前多一个专属选择 · 线索 +1",
+        apply:function(){G.clues++;G.flags.keepsake=true;}},
+       {label:"整理药品，包扎自己",sub:"先照顾好自己",
+        result:"你用医疗包处理了伤口，又把剩下的绷带和药膏收好。医生的手，什么时候都不能抖。",
+        gain:"信物【守夜人的病历】：铁门前多一个专属选择 · 生命 +30",
+        apply:function(){G.hp=clamp(G.hp+30,0,100);G.flags.keepsake=true;}},
+       {label:"把医疗包留给后来的人",sub:"下一个进来的人，会需要它",
+        result:"你把医疗包放回石阶，摆得端端正正，又留了张纸条：『绷带在里面，铁门能开，别怕。』雾气里，提灯的光停了很久。",
+        gain:"善意 +2 · 理智 +8（放弃信物，铁门前少一个选择）",
+        apply:function(){G.kindness+=2;G.san=clamp(G.san+8,0,100);}}]};
+  }
+  if(id==="tomb")return{kicker:"第 四 区 · 铁 门",title:"铁门边的墓碑群",
+    text:"铁门旁立着一排墓碑，刻的全是历代守夜人的名字，最后一块是空的，碑面却已经打磨好了，日期刻的是今晚。"
+      +(G.ally?"阿澈站在你身后，声音发抖：『那块碑上……怎么有我的名字？』你回头，碑面干干净净，什么都没有。":""),
+    options:[
+     {label:"一块块读过去",sub:"名字是庄园的规矩，得记全",
+      result:"你从第一块读到最后一块。读到空碑时，雾气里传来钥匙串的声响，停在不远处，像在等你读完。你记住了所有名字，包括那个被涂掉的。",
+      gain:"线索 +1 · 理智 -10",
+      apply:function(){G.clues++;G.san=clamp(G.san-10,0,100);}},
+     {label:"给每块墓碑鞠躬",sub:"守了一百年的人，值得这一躬",
+      result:"你一块块鞠过去。鞠到空碑时，雾气散开一线，月光落在碑面上。远处提灯的光停了停，脚步慢了下来。",
+      gain:"善意 +1 · 理智 +10 · 他慢了下来",
+      apply:function(){G.kindness++;G.san=clamp(G.san+10,0,100);
+        if(hunter)hunter.chaseSpeed-=8;}},
+     {label:"推倒那块空碑",sub:"今晚，谁也别想把我留在这里",
+      result:"空碑倒进雾里，碎成两半。庄园深处传来一声怒吼，提灯的光猛地压过来——但你心里前所未有地痛快。",
+      gain:"勇气 +1 · 理智 +6 · 守夜人被激怒",
+      apply:function(){G.brave++;G.san=clamp(G.san+6,0,100);angerHunter(8);}}]};
+  if(id==="motiveEvent"){
+    if(G.flags.motive==="secret")return{kicker:"第 四 区 · 铁 门",title:"对讲机响了",
+      text:"口袋里的对讲机突然响起雇主的声音：『听着，价钱翻三倍。把守夜人的名字带出来，或者把那盏提灯带出来。交差，你就自由了。』电流声里，你隐约听见了钥匙串的声响。",
+      options:[
+       {label:"答应交易",sub:"三倍价钱，值得",
+        result:"你压低声音说：『成交。』对讲机那头沉默了两秒，传来一声极轻的叹息——那声音，你好像在走廊里听过。",
+        gain:"分支【答应交易】：铁门前多一个选择，把名字卖掉",
+        apply:function(){G.cunning++;G.flags.sellDeal=true;}},
+       {label:"拒绝：这单我不做了",sub:"有些钱，赚了睡不着",
+        result:"你关掉对讲机，把它扔进灌木。雾气里，提灯的光停了停，像是听见了你的话。今晚，你只为自己逃。",
+        gain:"勇气 +1 · 善意 +1 · 理智 +10",
+        apply:function(){G.brave++;G.kindness++;G.san=clamp(G.san+10,0,100);}},
+       {label:"假装答应，套他的话",sub:"先听听他到底是谁",
+        result:"你顺着话问下去，雇主却越说越慢，最后只剩电流声，和一句没说完的『守了一百年……』。你握着对讲机，后背发凉：雇主和守夜人，根本是同一个人。",
+        gain:"线索 +1 · 机敏 +1 · 铁门前仍可选择卖掉名字",
+        apply:function(){G.clues++;G.cunning++;G.flags.sellDeal=true;}}]};
+    if(G.flags.motive==="seek")return{kicker:"第 四 区 · 铁 门",title:"雾里的人影",
+      text:"铁门方向的雾里站着一个人影，穿着十年前的旧外套，背对着你，一动不动。你的呼吸停住了——那个背影，你在照片里看了十年。",
+      options:[
+       {label:"追上去",sub:"十年了，这次不能再错过",
+        result:"你冲进雾里，人影却始终在十步之外。追到铁门边时它散了，只在地上留下一枚旧纽扣，和父亲外套上的一模一样。身后，提灯的光追了上来。",
+        gain:"线索 +1 · 理智 -10 · 守夜人被引来",
+        apply:function(){G.clues++;G.san=clamp(G.san-10,0,100);attractHunter(player.x);}},
+       {label:"喊他的名字",sub:"庄园里，名字是有力量的",
+        result:"你喊出那个名字。雾气猛地一震，人影缓缓转过头——脸上只有雾。远处提灯的光停住了，像是也在听这一声喊。",
+        gain:"勇气 +1 · 理智 +8 · 守夜人被引来",
+        apply:function(){G.brave++;G.san=clamp(G.san+8,0,100);attractHunter(player.x);}},
+       {label:"站住，目送他走远",sub:"有些告别，不必追上去",
+        result:"你站着没动，看着人影一点点走进雾里，背影越来越淡，最后化作一缕月光。你轻声说：『我来找你了。你也该回家了。』",
+        gain:"善意 +1 · 理智 +14",
+        apply:function(){G.kindness++;G.san=clamp(G.san+14,0,100);}}]};
+    return{kicker:"第 四 区 · 铁 门",title:"雨停了",
+      text:"不知什么时候，雨停了。雾气散开一线，月亮从庄园尖顶后露出来，铁门在月光里泛着冷光。你这才想起，自己只是进来躲雨的——可这一夜，已经太长了。",
+      options:[
+       {label:"坐下来休息一会儿",sub:"喘口气，再走最后一段",
+        result:"你靠着石阶坐下，月光落在肩上。远处提灯的光在雾里晃动，慢慢朝这边来——休息够了，该走了。",
+        gain:"生命 +30 · 理智 +15 · 他正在靠近",
+        apply:function(){G.hp=clamp(G.hp+30,0,100);G.san=clamp(G.san+15,0,100);attractHunter(player.x);}},
+       {label:"趁月光赶路",sub:"天亮之前，冲出去",
+        result:"月光把路照得清清楚楚，你撒开腿往铁门跑，风声里全是自由的味道。",
+        gain:"体力回满 · 机敏 +1 · 短暂加速",
+        apply:function(){G.stam=100;G.cunning++;if(player)player.boostT=Math.max(player.boostT,2);}},
+       {label:"对着月亮许个愿",sub:"躲雨的人，也有愿望",
+        result:"你闭上眼睛许了个愿。再睁开时，雾气里有什么东西轻轻响了一声，像是庄园在回应你。铁门的方向，月光更亮了。",
+        gain:"善意 +1 · 理智 +12",
+        apply:function(){G.kindness++;G.san=clamp(G.san+12,0,100);}}]};
+  }
   return null;
 }
 
@@ -1858,6 +2152,7 @@ function updateHunter(dt){
   heartStrength=clamp(1-(dist2-70)/500,0,1);
   if(h.state==="chase")heartStrength=Math.max(heartStrength,.72);
   if(G.flags.abandoned&&L.n===2)heartStrength=Math.max(heartStrength,.4);
+  if(G.flags.cat&&dist2<760)heartStrength=Math.max(heartStrength,.38); /* 雾团先炸毛警告 */
   if(heartStrength>.06&&mode==="play"){
     heartTimer-=dt;
     if(heartTimer<=0){
@@ -1914,6 +2209,12 @@ function updateZoneLogic(){
   else if(L.n===1&&!G.flags.t_rescue&&p.x>1180)trig="rescue";
   else if(L.n===2&&!G.flags.t_fruit&&p.x>680)trig="fruit";
   else if(L.n===2&&!G.flags.t_mirror&&p.x>1280)trig="mirror";
+  else if(L.n===0&&L.doorOpen&&!G.flags.t_clock&&p.x>1680)trig="clock";
+  else if(L.n===1&&!G.flags.t_piano&&p.x>960)trig="piano";
+  else if(L.n===2&&!G.flags.t_cat&&p.x>1010)trig="cat";
+  else if(L.n===3&&G.coachT>2.2&&!G.flags.t_personal&&p.x>620)trig="personal";
+  else if(L.n===3&&G.coachT>2.2&&!G.flags.t_tomb&&p.x>1150)trig="tomb";
+  else if(L.n===3&&G.coachT>2.2&&!G.flags.t_motiveEvent&&p.x>1480)trig="motiveEvent";
   if(trig&&!pendingTrig)pendingTrig=trig;
   if(pendingTrig&&!hunterClose()){
     var fire=pendingTrig;pendingTrig=null;
@@ -1980,6 +2281,7 @@ function update(dt){
   if(G.flags.cryFollows&&L.n===0&&L.cipher&&!L.cipher.done)G.san=clamp(G.san-dt*.55,0,100);
   if(!G.light)G.san=clamp(G.san-dt*.8,0,100);
   if(G.item==="watch"&&hunter.state!=="chase")G.san=clamp(G.san+dt*.9,0,100);
+  if(G.flags.cat&&hunter.state!=="chase")G.san=clamp(G.san+dt*.5,0,100);
   if(G.san<=0){finish("lost");return;}
   if(Math.floor(time*4)!==Math.floor((time-dt)*4))updateBars();
   var targetCam=clamp(player.x-W*.42,0,Math.max(0,L.worldW-W));
@@ -2003,8 +2305,8 @@ function finish(forceKey){
   $("danger").classList.remove("on");
   var mm=Math.floor(G.elapsed/60),ss=Math.floor(G.elapsed%60);
   var timeStr=mm+":"+(ss<10?"0":"")+ss;
-  var rank=(key==="dawn"||key==="truth"||key==="together"||key==="stay")?"S":
-    (key==="escape"||key==="burn")?"A":key==="injured"?"B":(G.ciphers>=2?"C":"D");
+  var rank=(key==="dawn"||key==="truth"||key==="together"||key==="stay"||key==="clock"||key==="heal")?"S":
+    (key==="escape"||key==="burn"||key==="press")?"A":(key==="injured"||key==="sell")?"B":(G.ciphers>=2?"C":"D");
   $("endKind").textContent=e.kind+" · "+charOf().name+" · 已解锁 "+
     Object.keys(unlocked).length+" / "+Object.keys(ENDINGS).length;
   $("endTitle").textContent=e.name;
@@ -2019,6 +2321,11 @@ function finish(forceKey){
   if(G.ally)branch.push("救下阿澈同行");
   else if(F.leftBandage)branch.push("给阿澈留了绷带");
   else if(F.abandoned)branch.push("丢下了阿澈");
+  if(F.clockWound)branch.push("让座钟重新走动");
+  if(F.pianoCalm)branch.push("弹了安魂曲");
+  if(F.cat)branch.push("带走了雾团");
+  if(F.keepsake)branch.push("找到了信物");
+  if(F.sellDeal)branch.push("答应了雇主的交易");
   if(F.route)branch.push({thorns:"走荆棘近路",corridor:"走花廊远路",sewer:"钻下水道"}[F.route]);
   $("endDesc").textContent=e.desc+(branch.length?" 这一局的分支："+branch.join(" · ")+"。":"");
   $("scoreTime").textContent=timeStr;
@@ -3488,6 +3795,63 @@ function drawAlly(gy){
   ctx.fillStyle="#c9f2e9";ctx.font="700 11.5px 'Noto Sans SC',sans-serif";
   ctx.textAlign="center";ctx.fillText("阿澈",x,gy-121-bob);
 }
+
+var catX=null,catPhase=0;
+function drawCat(gy){
+  if(!G||!G.flags||!G.flags.cat||mode==="cover")return;
+  var target=player.x-player.face*(G.ally?122:66);
+  if(catX===null||Math.abs(catX-target)>420)catX=target;
+  var dx=target-catX;
+  catX+=dx*.09;
+  if(Math.abs(dx)>3)catPhase+=Math.abs(dx)*.05;
+  var x=catX-camX;
+  if(x<-70||x>W+70)return;
+  var face=dx<-2?-1:1;
+  var run=Math.min(1,Math.abs(dx)/60);
+  var bob=Math.abs(Math.sin(catPhase))*3*run;
+  var danger=hunter&&Math.abs(hunter.x-player.x)<430;
+  ctx.fillStyle="rgba(0,0,0,.42)";
+  ctx.beginPath();ctx.ellipse(x,gy+6,20,5,0,0,6.29);ctx.fill();
+  ctx.save();ctx.translate(x,gy-bob);ctx.scale(face,1);
+  ctx.strokeStyle="#14161c";ctx.lineCap="round";
+  ctx.lineWidth=danger?7:5;
+  ctx.beginPath();ctx.moveTo(-16,-16);
+  ctx.quadraticCurveTo(-28,-26-Math.sin(time*3.2)*3,-24,-40-(danger?8:0)+Math.cos(time*2.6)*3);
+  ctx.stroke();
+  var s1=Math.sin(catPhase),s2=Math.sin(catPhase+Math.PI);
+  limb(-11,-12,-11+s2*9*run,-1,5,"#14161c");
+  limb(-6,-12,-6+s1*9*run,-1,5,"#1d2027");
+  limb(9,-12,9+s1*9*run,-1,5,"#14161c");
+  limb(14,-12,14+s2*9*run,-1,5,"#1d2027");
+  var bg=ctx.createLinearGradient(0,-30,0,0);
+  bg.addColorStop(0,"#262a33");bg.addColorStop(1,"#101218");
+  ctx.fillStyle=bg;
+  ctx.beginPath();ctx.ellipse(0,-17,19,11.5,-.06,0,6.29);ctx.fill();
+  ctx.fillStyle="rgba(200,215,235,.16)";
+  ctx.beginPath();ctx.ellipse(-2,-24,13,4.6,-.1,0,6.29);ctx.fill();
+  ctx.fillStyle="#1d2027";
+  ctx.beginPath();ctx.arc(17,-25,9.6,0,6.29);ctx.fill();
+  ctx.beginPath();ctx.moveTo(10,-31);ctx.lineTo(11.5,-41);ctx.lineTo(16,-33);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(19,-33);ctx.lineTo(24,-41);ctx.lineTo(25,-30);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#c98a9a";
+  ctx.beginPath();ctx.moveTo(12,-33.5);ctx.lineTo(12.8,-38.4);ctx.lineTo(15,-34.4);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(21,-34.4);ctx.lineTo(23.4,-38.4);ctx.lineTo(23.8,-32.6);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#c9963e";ctx.lineWidth=2.6;
+  ctx.beginPath();ctx.arc(14.5,-21,7.4,.5,2.2);ctx.stroke();
+  ctx.fillStyle="#e0aa4e";ctx.beginPath();ctx.arc(11,-15.5,2.6,0,6.29);ctx.fill();
+  glow(21,-26,10,"rgba(240,192,106,.8)",.55);
+  ctx.fillStyle="#f0c06a";
+  ctx.beginPath();ctx.ellipse(20.4,-26,1.7,2.6,0,0,6.29);ctx.fill();
+  ctx.beginPath();ctx.ellipse(25,-26,1.5,2.4,0,0,6.29);ctx.fill();
+  ctx.fillStyle="#14161c";
+  ctx.fillRect(20,-28.2,.8,4.4);ctx.fillRect(24.6,-28,.8,4);
+  ctx.restore();
+  if(danger&&mode==="play"){
+    ctx.fillStyle="rgba(90,10,14,.88)";rr(x-32,gy-74,64,20,10);ctx.fill();
+    ctx.fillStyle="#ffd9d4";ctx.font="900 11px 'Noto Sans SC',sans-serif";ctx.textAlign="center";
+    ctx.fillText("雾团炸毛了",x,gy-60);
+  }
+}
 function drawHunter(gy){
   var h=hunter,x=h.x-camX;
   if(x<-220||x>W+220)return;
@@ -3892,6 +4256,7 @@ function draw(){
   }
   drawHunter(gy);
   drawAlly(gy);
+  drawCat(gy);
   drawPlayer(gy);
   if(mode==="play"&&Math.abs(hunter.x-player.x)<360){
     var hx2=hunter.x-camX,px2=player.x-camX;
