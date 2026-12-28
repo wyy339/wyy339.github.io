@@ -519,7 +519,7 @@ const WINDOWS=[
  {x:1834,y:800,dir:"h"},{x:798,y:1346,dir:"v"}
 ];
 const CIPHER_SPOTS=[[360,360],[1200,330],[2040,360],[420,1240],[1200,1280],[2040,1240],[1200,610]];
-const CHAIR_SPOTS=[[720,330],[1680,330],[720,1270],[1680,1270],[1200,1010],[330,800],[2070,800]];
+const CHAIR_SPOTS=[[720,330],[1680,330],[720,1270],[1680,1270],[1200,1010],[330,688],[2070,688]];
 const PALLET_SPOTS=[
  {x:798,y:700,dir:"v"},{x:1602,y:930,dir:"v"},{x:900,y:800,dir:"h"},{x:1500,y:800,dir:"h"},
  {x:500,y:640,dir:"h"},{x:1900,y:960,dir:"h"},{x:1200,y:520,dir:"h"},{x:1200,y:1080,dir:"h"},
@@ -546,9 +546,24 @@ function collide(x,y,r,extra){
   if(extra)for(const o of extra)if(circleHitsRect(x,y,r,o))return true;
   return false;
 }
+function overlapDepth(x,y,r,extra){
+  let depth=0;
+  const rects=extra?OBSTACLES.concat(extra):OBSTACLES;
+  for(const o of rects){
+    const cx=clamp(x,o.x,o.x+o.w),cy=clamp(y,o.y,o.y+o.h);
+    const ddx=x-cx,ddy=y-cy,d2=ddx*ddx+ddy*ddy;
+    if(d2>0){if(d2<r*r)depth=Math.max(depth,r-Math.sqrt(d2));}
+    else depth=Math.max(depth,r+Math.min(x-o.x,o.x+o.w-x,y-o.y,o.y+o.h-y));
+  }
+  return depth;
+}
 function moveEntity(e,dx,dy,extra){
-  if(!collide(e.x+dx,e.y,e.r,extra))e.x+=dx;else if(!collide(e.x+dx*.4,e.y,e.r,extra))e.x+=dx*.4;
-  if(!collide(e.x,e.y+dy,e.r,extra))e.y+=dy;else if(!collide(e.x,e.y+dy*.4,e.r,extra))e.y+=dy*.4;
+  // 若已卡进障碍（落点与墙重叠），允许朝减小重叠的方向移动脱困，避免永久卡死
+  let cur=overlapDepth(e.x,e.y,e.r,extra);
+  const tryAxis=(nx,ny)=>!collide(nx,ny,e.r,extra)||overlapDepth(nx,ny,e.r,extra)<cur-.01;
+  if(tryAxis(e.x+dx,e.y))e.x+=dx;else if(tryAxis(e.x+dx*.4,e.y))e.x+=dx*.4;
+  cur=overlapDepth(e.x,e.y,e.r,extra);
+  if(tryAxis(e.x,e.y+dy))e.y+=dy;else if(tryAxis(e.x,e.y+dy*.4))e.y+=dy*.4;
   e.x=clamp(e.x,60,WORLD.w-60);e.y=clamp(e.y,60,WORLD.h-60);
 }
 function segHitsRect(x1,y1,x2,y2,o){
@@ -735,6 +750,7 @@ function hitSurvivor(s){
 }
 function chairSurvivor(s,chair){
   const h=G.hunter;h.carry=null;s.state="chaired";s.chair=chair;chair.occupant=s;
+  s.channel=null;s.vault=null;s.crouch=false;
   s.x=chair.x;s.y=chair.y+8;s.chairCount++;
   s.chairTimer=s.chairCount===1?52:36;
   h.guardChair=chair;h.guardT=7;h.state="patrol";h.target=null;
@@ -745,7 +761,20 @@ function chairSurvivor(s,chair){
 function rescueSurvivor(rescuer,s){
   if(s.chair)s.chair.occupant=null;
   s.chair=null;s.state="free";s.hp=1;s.invuln=2.5;s.hitBoost=1.6;
-  s.x+=34;s.y+=20;rescuer.rescues++;
+  s.channel=null;s.vault=null;s.crouch=false;s.struggle=0;s.moving=false;
+  // 落点必须在空地上：从笼子周围由近到远找不与障碍/落栅重叠的位置，
+  // 否则落进墙里会被碰撞判定锁死、救下来也动不了
+  const extra=droppedPalletRects(),base=Math.atan2(rescuer.y-s.y,rescuer.x-s.x);
+  let placed=false;
+  for(const rad of [46,68,90,116,144]){
+    if(placed)break;
+    for(const off of [0,.55,-.55,1.1,-1.1,1.65,-1.65,2.2,-2.2,2.75,-2.75,Math.PI]){
+      const nx=s.x+Math.cos(base+off)*rad,ny=s.y+Math.sin(base+off)*rad;
+      if(nx<70||nx>WORLD.w-70||ny<70||ny>WORLD.h-70)continue;
+      if(!collide(nx,ny,s.r,extra)){s.x=nx;s.y=ny;placed=true;break;}
+    }
+  }
+  rescuer.rescues++;
   sfx.rescue();burst(s.x,s.y,"#7fd08c",16,100);
   feed(rescuer.char.name+" 救下了 "+s.char.name+"！","good");
   if(rescuer.isPlayer)toast("救援成功！带他拉开距离");
@@ -882,13 +911,14 @@ function processChannel(s,dt){
       if(kind==="rescue"&&target.state==="chaired")rescueSurvivor(s,target);
       else if(kind==="heal"&&(target.state==="free"||target.state==="downed")){
         target.hp=target.state==="downed"?1:2;
-        if(target.state==="downed"){target.state="free";target.invuln=1.5;}
+        if(target.state==="downed"){target.state="free";target.invuln=1.5;
+          target.channel=null;target.vault=null;target.crouch=false;}
         s.heals++;sfx.heal();burst(target.x,target.y,"#7fd08c",16,90);
         feed(s.char.name+" 治好了 "+target.char.name,"good");
         if(s.isPlayer)toast("治疗完成");
       }
       else if(kind==="selfheal"&&s.state==="downed"){
-        s.state="free";s.hp=1;s.invuln=1.5;sfx.heal();
+        s.state="free";s.hp=1;s.invuln=1.5;s.vault=null;s.crouch=false;sfx.heal();
         if(!s.isPlayer)feed(s.char.name+" 自救成功站起来了","good");
         if(s.isPlayer)toast("你站起来了，快跑！");
       }
@@ -1139,7 +1169,7 @@ function updateHunter(dt){
     if(h.channel.t>=h.channel.need){
       const ch=h.channel;h.channel=null;
       if(ch.kind==="pickup"&&ch.target.state==="downed"){
-        h.carry=ch.target;ch.target.state="carried";h.state="carry";
+        h.carry=ch.target;ch.target.state="carried";ch.target.channel=null;ch.target.vault=null;h.state="carry";
         feed(ch.target.isPlayer?"你被夜巡人扛走了！":"夜巡人扛起了 "+ch.target.char.name,"bad");
       }else if(ch.kind==="chair"&&h.carry)chairSurvivor(h.carry,ch.target);
       else if(ch.kind==="break"){ch.target.state="broken";sfx.pallet();
