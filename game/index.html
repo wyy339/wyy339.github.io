@@ -9,7 +9,9 @@
 <style>
   :root{--bg:#0a0d12;--line:rgba(190,170,130,.22);--ink:#f0ead9;--muted:#a89f8d;
     --teal:#7fd8c9;--amber:#e0aa4e;--red:#e5484d;--blood:#ff3b30;
-    --bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+    --bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    --safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);
+    --safe-t:env(safe-area-inset-top,0px);}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;overflow:hidden}
   body{margin:0;color:var(--ink);min-height:100vh;min-height:100dvh;display:grid;place-items:center;
@@ -32,7 +34,7 @@
   .heartpulse{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;
     background:radial-gradient(95% 85% at 50% 48%,transparent 52%,rgba(160,10,18,.55))}
 
-  .hud{position:absolute;top:0;left:0;right:0;z-index:6;padding:10px 12px 0;pointer-events:none;transition:opacity .18s}
+  .hud{position:absolute;top:0;left:0;right:0;z-index:6;padding:10px calc(12px + var(--safe-r)) 0 calc(12px + var(--safe-l));pointer-events:none;transition:opacity .18s}
   .hud-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
   .where{font-size:12.5px;white-space:nowrap;font-weight:900;letter-spacing:.1em;color:#fff8e6;text-shadow:0 2px 10px rgba(0,0,0,.9)}
   .where small{display:block;letter-spacing:.02em;color:#d8cdb2;font-weight:500;margin-top:1px;font-size:11.5px}
@@ -73,7 +75,7 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
   .controls{position:absolute;left:0;right:0;bottom:0;z-index:8;display:none;justify-content:space-between;
-    align-items:flex-end;gap:8px;padding:0 12px calc(14px + var(--bottom));pointer-events:none}
+    align-items:flex-end;gap:8px;padding:0 calc(12px + var(--safe-r)) calc(14px + var(--bottom)) calc(12px + var(--safe-l));pointer-events:none}
   .controls.on{display:flex}
   .ctl-col{pointer-events:auto}
   .ctl{pointer-events:auto}
@@ -141,9 +143,9 @@
   /* 结算：内容在上方滚动，按钮栏固定底部，第一屏就能点 */
   .end-body{position:relative;flex:1;min-height:0;width:100%;display:flex;flex-direction:column}
   .end-scroll{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;
-    display:flex;flex-direction:column;padding:20px 22px 6px}
+    display:flex;flex-direction:column;padding:20px calc(22px + var(--safe-r)) 6px calc(22px + var(--safe-l))}
   .end-scroll>*:first-child{margin-top:auto}
-  .end-actions{flex:0 0 auto;padding:10px 22px calc(16px + var(--bottom));
+  .end-actions{flex:0 0 auto;padding:10px calc(22px + var(--safe-r)) calc(16px + var(--bottom)) calc(22px + var(--safe-l));
     background:linear-gradient(180deg,rgba(6,7,10,0),rgba(6,7,10,.94) 30%)}
   .end-kind{color:var(--amber);font-size:13px;font-weight:900;letter-spacing:.3em}
   .end-title{font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;font-weight:900;font-size:40px;line-height:1.2;margin:8px 0}
@@ -157,7 +159,7 @@
   .btn-ghost{width:100%;margin-top:10px;border:1px solid rgba(230,210,170,.45);background:rgba(14,13,11,.6);
     color:var(--amber);border-radius:16px;padding:14px;font-size:15.5px;font-weight:700}
   /* 暂停：说明在上方滚动，三个按钮固定在卡片底部 */
-  .pause-body{position:relative;margin:auto;width:calc(100% - 36px);max-height:94%;min-height:0;
+  .pause-body{position:relative;margin:auto;width:calc(100% - 36px - var(--safe-l) - var(--safe-r));max-height:94%;min-height:0;
     display:flex;flex-direction:column;background:rgba(18,17,15,.95);
     border:1px solid rgba(224,190,130,.4);border-radius:22px;padding:24px 22px;text-align:center}
   .pause-scroll{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
@@ -252,9 +254,12 @@
     .char-info p{font-size:12px}.motive-opt{padding:8px 11px}
     .btn-start{padding:14px;font-size:17px}
   }
-  #btnCharStart,#btnChoiceContinue,#btnHowStart{position:sticky;bottom:0;box-shadow:0 -12px 28px rgba(6,7,10,.85)}
+  #btnChoiceContinue,#btnHowStart{position:sticky;bottom:0;box-shadow:0 -12px 28px rgba(6,7,10,.85)}
+  #screen-char .sheet{display:flex;flex-direction:column;height:100%;overflow:hidden}
+  .sheet-scroll{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding-bottom:10px}
+  #btnCharStart{flex:0 0 auto;box-shadow:0 -12px 28px rgba(6,7,10,.85)}
   /* 横屏布局：真实横屏、竖屏旋转后、桌面宽框都走这一套，不出现竖屏界面 */
-  .phone.land .hud{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:14px;padding:8px 16px 0}
+  .phone.land .hud{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:14px;padding:8px calc(16px + var(--safe-r)) 0 calc(16px + var(--safe-l))}
   .phone.land .hud-top{grid-column:1/-1}
   .phone.land .heart{width:40px;height:40px}.phone.land .icon-btn{width:36px;height:36px}
   .phone.land .objective{margin-top:5px;padding:5px 10px;font-size:13px}
@@ -267,18 +272,18 @@
   .phone.land .banner .b-title{font-size:27px;margin:3px 0 2px}
   .phone.land .banner .b-line{font-size:13.5px;line-height:1.55}
   .phone.land .toast{top:auto;bottom:calc(146px + var(--bottom));max-width:min(620px,74%)}
-  .phone.land .controls{padding:0 18px calc(12px + var(--bottom))}
+  .phone.land .controls{padding:0 calc(18px + var(--safe-r)) calc(12px + var(--bottom)) calc(18px + var(--safe-l))}
   .phone.land .ctl{width:60px;height:60px}
   .phone.land .ctl.big{width:72px;height:72px}
   .phone.land .ctl.decode{width:134px;height:56px}
   .phone.land .ctl.act{width:84px;height:54px}
   .phone.land .coach{bottom:calc(16px + var(--bottom));max-width:42%}
   .phone.land .item-panel{left:50%;right:auto;transform:translateX(-50%);width:min(540px,54%);bottom:calc(16px + var(--bottom))}
-  .phone.land .cover-body{width:min(520px,88%);margin-left:auto;margin-right:auto;padding:14px 22px calc(14px + var(--bottom))}
+  .phone.land .cover-body{width:min(500px,58%);margin-left:auto;margin-right:calc(18px + var(--safe-r));padding:14px 22px calc(14px + var(--bottom))}
   .phone.land .cover-title{font-size:42px}.phone.land .chips{margin-bottom:10px}
   .phone.land .cover-line{margin:4px 0 10px}
   .phone.land .cover-meta{margin-top:7px}
-  .phone.land .sheet{width:min(840px,100%);margin-left:auto;margin-right:auto;padding:10px 18px calc(10px + var(--bottom))}
+  .phone.land .sheet{width:min(840px,100%);margin-left:auto;margin-right:auto;padding:10px calc(18px + var(--safe-r)) calc(10px + var(--bottom)) calc(18px + var(--safe-l))}
   .phone.land .sheet-title{font-size:23px;margin:2px 0 3px}
   .phone.land .sheet-line{font-size:12.5px;margin-bottom:8px}
   .phone.land .char-list{grid-template-columns:repeat(3,1fr)}
@@ -294,7 +299,7 @@
   .phone.land .gallery-grid{grid-template-columns:repeat(3,1fr)}
   .phone.land .how-rows{grid-template-columns:1fr 1fr}
   .phone.land .how-row{padding:8px 11px}
-  .phone.land .pause-body{width:min(820px,calc(100% - 36px));padding:16px 20px}
+  .phone.land .pause-body{width:min(820px,calc(100% - 36px - var(--safe-l) - var(--safe-r)));padding:16px 20px}
   .phone.land .end-body{width:min(700px,100%);margin-left:auto;margin-right:auto}
   .phone.land .end-title{font-size:32px}
   .phone.land .end-desc{font-size:14.5px;line-height:1.65;margin-bottom:10px}
@@ -316,6 +321,26 @@
   .phone.land #screen-char .char-info b{font-size:17px}
   .phone.land #screen-char .char-info p{font-size:11px;line-height:1.35}
   .phone.land #screen-char .char-info .ability{font-size:11px;padding:2px 8px}
+  @media (max-height:400px),(orientation:portrait) and (max-width:900px){
+    .phone.land #screen-char .sheet{padding-top:6px;padding-bottom:calc(8px + var(--bottom))}
+    .phone.land #screen-char .sheet-kicker{font-size:11px}
+    .phone.land #screen-char .sheet-title{font-size:17px;margin:1px 0 3px}
+    .phone.land #screen-char .char-face{width:30px;height:38px}
+    .phone.land #screen-char .btn-back{min-height:26px;padding:3px 11px;font-size:12.5px}
+    .phone.land #screen-char .char-card{gap:3px;padding:5px 7px}
+    .phone.land #screen-char .char-info b{font-size:15.5px}
+    .phone.land #screen-char .char-info .role{font-size:11px}
+    .phone.land #screen-char .char-info p{font-size:10.5px;line-height:1.3;margin:1px 0 3px}
+    .phone.land #screen-char .char-info .ability{font-size:10.5px;padding:1px 7px}
+    .phone.land #screen-char .motive-label{margin:6px 0 4px;font-size:12.5px}
+    .phone.land #screen-char .motive-list{margin-bottom:2px}
+    .phone.land #screen-char .motive-opt{padding:5px 9px;gap:2px}
+    .phone.land #screen-char .motive-opt b{font-size:13px}
+    .phone.land #screen-char .motive-opt span{font-size:11px;line-height:1.35}
+    .phone.land #btnCharStart{padding:11px;font-size:16px}
+    .phone.land .cover-title{font-size:36px}
+    .phone.land .cover-line{font-size:13.5px;line-height:1.55}
+  }
   @media (orientation:landscape) and (max-height:560px){
     .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;border:0;box-shadow:none}
   }
@@ -327,10 +352,30 @@
     .phone.shake{animation:shakeLand .4s}
   }
   @keyframes shakeLand{0%,100%{transform:translate(-50%,-50%) rotate(90deg) translateX(0)}20%{transform:translate(-50%,-50%) rotate(90deg) translateX(-7px)}45%{transform:translate(-50%,-50%) rotate(90deg) translateX(6px)}70%{transform:translate(-50%,-50%) rotate(90deg) translateX(-4px)}}
-  @media (prefers-reduced-motion:reduce){.objective .dot{animation:none}.phone.shake{animation:none}}
+  /* 竖着拿时的人话提示：正常方向读，游戏本身已横屏，不挡操作，几秒后淡出 */
+  .rotate-hint{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));z-index:50;
+    transform:translate(-50%,-16px);display:none;align-items:center;gap:10px;pointer-events:none;
+    background:rgba(14,13,11,.92);border:1px solid rgba(224,170,78,.65);color:#ffe9b0;
+    border-radius:999px;padding:10px 18px 10px 14px;font-size:15px;font-weight:900;white-space:nowrap;
+    box-shadow:0 12px 34px rgba(0,0,0,.65);opacity:0;transition:opacity .45s,transform .45s}
+  .rotate-hint small{display:block;font-size:11.5px;font-weight:500;color:#cfc7b2;margin-top:1px}
+  .rotate-hint svg{width:26px;height:26px;flex:0 0 auto;animation:rotatePhone 1.8s ease-in-out infinite}
+  @keyframes rotatePhone{0%,22%{transform:rotate(0)}58%,100%{transform:rotate(90deg)}}
+  @media (orientation:portrait) and (max-width:900px){
+    .rotate-hint{display:flex}
+    .rotate-hint.show{opacity:1;transform:translate(-50%,0)}
+    /* 画面旋转 90 度后，物理刘海（上）对应游戏左侧、物理底部对应游戏右侧 */
+    .phone{--safe-l:env(safe-area-inset-top,0px);--safe-r:env(safe-area-inset-bottom,0px);
+      --bottom:max(env(safe-area-inset-left,0px),var(--bottom-padding,0px))}
+  }
+  @media (prefers-reduced-motion:reduce){.objective .dot{animation:none}.phone.shake{animation:none}.rotate-hint svg{animation:none}}
 </style>
 </head>
 <body>
+    <div class="rotate-hint" id="rotateHint" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.8 18.6h2.4"/></svg>
+      <span>请把手机横过来游玩<small>画面已经横屏，横过来更大、左右手更好按</small></span>
+    </div>
     <div class="phone land" id="phone">
       <canvas id="game" aria-label="雾夜庄园追逃游戏画面"></canvas>
       <div class="heartpulse" id="heartpulse"></div>
@@ -421,6 +466,7 @@
       <div class="overlay" id="screen-char">
         <div class="cover-grad"></div>
         <div class="sheet">
+         <div class="sheet-scroll">
           <div class="sheet-head"><button class="btn-back" id="btnCharBack" type="button">← 返回封面</button></div>
           <div class="sheet-kicker">选 择 你 的 主 角</div>
           <div class="sheet-title">今晚，谁走进庄园？</div>
@@ -428,6 +474,7 @@
           <div class="char-list" id="charList"></div>
           <div class="motive-label">你为什么来到这里？<small>理由会改变剧情分支和难度，效果写在右边</small></div>
           <div class="motive-list" id="motiveList"></div>
+         </div>
           <button class="btn-start" id="btnCharStart" type="button">进入庄园</button>
         </div>
       </div>
@@ -534,13 +581,16 @@
 var $=function(id){return document.getElementById(id);};
 function setText(el,txt){if(el&&el.textContent!==txt)el.textContent=txt;} /* 每帧调用时只在变化时写 DOM */
 var phone=$("phone"),canvas=$("game"),ctx=canvas.getContext("2d");
-var W=400,H=760,DPR=1,viewScale=1;
+var W=400,H=760,DPR=1,viewScale=1,safeLUnits=0,safeRUnits=0;
 function resize(){
   /* offsetWidth/Height 是旋转前的布局尺寸：竖屏旋转成横屏时拿到的是横屏宽高 */
   var rw=Math.max(300,phone.offsetWidth),rh=Math.max(300,phone.offsetHeight);
   phone.classList.toggle("land",rw>rh);
   if(rw>rh){H=560;viewScale=rh/H;W=rw/viewScale;}      /* landscape: wider field of view */
   else{W=400;viewScale=rw/W;H=rh/viewScale;}          /* portrait: consistent logical size */
+  var cs=getComputedStyle(phone);
+  safeLUnits=(parseFloat(cs.getPropertyValue("--safe-l"))||0)/viewScale;
+  safeRUnits=(parseFloat(cs.getPropertyValue("--safe-r"))||0)/viewScale;
   DPR=Math.min(2,window.devicePixelRatio||1);
   canvas.width=Math.round(rw*DPR);canvas.height=Math.round(rh*DPR);
   ctx.setTransform(DPR*viewScale,0,0,DPR*viewScale,0,0);
@@ -618,10 +668,11 @@ try{saved=JSON.parse(localStorage.getItem(SAVE_KEY)||"{}")||{};}catch(e){saved={
 function saveGame(){
   try{localStorage.setItem(SAVE_KEY,JSON.stringify({
     unlocked:unlocked,lastChar:selectedChar,lastMotive:selectedMotive,
-    tutorialDone:tutorialDone,soundOn:soundOn}));}catch(e){}
+    tutorialDone:runCount>3,runs:runCount,soundOn:soundOn}));}catch(e){}
 }
 var selectedChar=saved.lastChar||"ailin",selectedMotive=saved.lastMotive||"shelter";
-var tutorialDone=!!saved.tutorialDone,coachDismissed=false,pendingTrig=null,hitFx=null;
+var runCount=(typeof saved.runs==="number")?saved.runs:(saved.tutorialDone?1:0);
+var coachDismissedZone=-1,coachCurrent="",coachHoldUntil=0,pendingTrig=null,hitFx=null;
 if(saved.unlocked&&typeof saved.unlocked==="object")unlocked=saved.unlocked;
 if(saved.soundOn===false)soundOn=false;
 var jumpBuffer=0,actQueued=false;
@@ -743,7 +794,8 @@ function startGame(charId,motiveId){
   var ch=CHARACTERS[0];
   CHARACTERS.forEach(function(c){if(c.id===charId)ch=c;});
   selectedChar=ch.id;selectedMotive=motiveId||selectedMotive||"shelter";
-  coachDismissed=false;pendingTrig=null;hitFx=null;allyX=null;
+  coachDismissedZone=-1;coachCurrent="";coachHoldUntil=0;pendingTrig=null;hitFx=null;allyX=null;
+  runCount++; /* 前 3 局给气泡引导，之后不再打扰 */
   clearKeys();resize();
   G={zone:0,hp:100,stam:100,san:90,item:null,light:true,ciphers:0,hits:0,
      skillOk:0,skillFail:0,elapsed:0,resultText:"",skill:null,skillTimer:3.4,
@@ -787,7 +839,7 @@ function showCover(){
   stopAmbient();renderGallery();refreshModal();
 }
 function loadZone(n){
-  L=buildZone(n);G.zone=n;G.skill=null;G.skillTimer=2.6;
+  L=buildZone(n);G.zone=n;G.skill=null;G.skillTimer=2.6;G.coachT=0;coachCurrent="";coachHoldUntil=0;
   player=newPlayer(L.spawn);
   hunter=newHunter(L.hunterAt.x,L.hunterAt.a,L.hunterAt.b,L.hunterAt.speed);
   if(n>=2)hunter.chaseSpeed=254;
@@ -963,7 +1015,7 @@ function showCharSelect(){
   $("screen-char").classList.add("active");
   if(mode==="ending"||mode==="pause"){mode="cover";L=null;$("hud").style.display="none";$("controls").classList.remove("on");stopAmbient();}
   refreshModal();
-  var sheet=$("screen-char").querySelector(".sheet");if(sheet)sheet.scrollTop=0;
+  var sheet=$("screen-char").querySelector(".sheet-scroll");if(sheet)sheet.scrollTop=0;
 }
 /* ---------- story choices ---------- */
 var choiceDone=null,choiceEnding=null;
@@ -1039,6 +1091,13 @@ function closeChoice(){
   if(player&&hunter&&Math.abs(hunter.x-player.x)<330&&hunter.state!=="stunned"){
     hunter.state="recover";hunter.recoverT=Math.max(hunter.recoverT,1.5);hunter.alert=.4;
     if(player)player.boostT=Math.max(player.boostT,.9);
+  }
+  if(G&&G.flags.patrolWarn&&L&&L.n===0&&mode==="choice"){
+    G.flags.patrolWarn=false;
+    setTimeout(function(){
+      if(mode==="play"&&L&&L.n===0)
+        toast("木门前是他的巡逻段：等他走过去，蹲石柱后或放板，别迎面走",5200);
+    },450);
   }
   var cb=choiceDone;choiceDone=null;
   if(choiceEnding){var k=choiceEnding;choiceEnding=null;mode="play";finish(k);return;}
@@ -1353,18 +1412,25 @@ function updateLampBtn(){
 }
 function updateCoach(){
   var coach=$("coach");
-  if(mode!=="play"||tutorialDone||coachDismissed||!G||!L){coach.classList.remove("on");return;}
+  /* 前 3 局才引导；点「知道了」只关当前这一区，下一区的新机制还会提示 */
+  if(mode!=="play"||runCount>3||!G||!L||coachDismissedZone===L.n){coach.classList.remove("on");coachCurrent="";return;}
   var txt="";
-  if($("itemPanel").classList.contains("on"))txt="";
-  else if(G.skill)txt="";
-  else if(hunter&&hunter.state==="chase")txt=""; /* 被追时只留红条警告，气泡不重复 */
-  else if(L.n===0&&L.step===0)txt="按住左下角的 ▶ 往右走，到长桌选一样装备（只能拿一样）";
+  if($("itemPanel").classList.contains("on")||G.skill||(hunter&&hunter.state==="chase")){
+    coach.classList.remove("on");coachCurrent="";return; /* 紧急时只留红条/校准圈，气泡让位 */
+  }
+  if(L.n===0&&L.step===0)txt="按住左下角的 ▶ 往右走，到长桌选一样装备（只能拿一样）";
+  else if(L.n===0&&L.cipher&&L.cipher.done&&player.x<L.goalX-40)
+    txt="木门前是他的巡逻段：等他走过去，蹲石柱后，或在他靠近木板时放板";
   else if(nearCipher()||nearLever())txt="左手按住「"+(nearLever()?"开门":"破译")+"」，金圈出现时右手点「校准」";
   else if(L.n===0&&L.cipher&&!L.cipher.done)txt="往右找密码机。心跳越急他越近，蹲进沙发能躲";
-  else if(L.n===1&&G.coachT<9)txt="翻窗能拉开距离；他靠近木板时点「放板」砸晕他";
-  else if(L.n>=1){tutorialDone=true;saveGame();}
-  if(txt){setText($("coachText"),txt);coach.classList.add("on");}
-  else coach.classList.remove("on");
+  else if(L.n===1&&G.coachT<11)txt="翻窗能拉开距离；他靠近木板时点「放板」砸晕他";
+  else if(L.n===2&&G.coachT<11)txt="温室雾最重、他更快：蹲进花丛能藏身，别在开阔处破译";
+  else if(L.n===3&&!L.doorOpen&&G.coachT<11)txt="机关在前面：左手按住开门，右手校准；他守在附近先引开";
+  if(!txt){coach.classList.remove("on");coachCurrent="";return;}
+  /* 一句话至少停 3.2 秒再换，不连珠炮式闪字 */
+  if(txt!==coachCurrent&&coachCurrent&&time<coachHoldUntil)txt=coachCurrent;
+  if(txt!==coachCurrent){coachCurrent=txt;coachHoldUntil=time+3.2;}
+  setText($("coachText"),txt);coach.classList.add("on");
 }
 /* ---------- player update ---------- */
 function updatePlayer(dt){
@@ -1579,7 +1645,8 @@ function completeCipher(){
   $("progNum").textContent="";
   sfx.decodeDone();setTimeout(function(){sfx.door();},350);
   toast("密码机破译完成，通往下一区的门开了！");
-  setObjective("穿过右侧的门 →",L.goalX);
+  if(L.n===0){G.flags.patrolWarn=true;setObjective("去右侧的门 · 前方是他的巡逻段",L.goalX);}
+  else setObjective("穿过右侧的门 →",L.goalX);
   if(hunter.state==="patrol"||hunter.state==="search"){hunter.state="search";hunter.lastSeenX=L.cipher.x;hunter.searchT=0;}
   var cid=L.n===0?"portrait":L.n===1?(G.flags.promisedRescue&&!G.ally?"rescueReturn":(G.flags.burnedDiary?"ash":"list")):"route";
   showChoice(choiceDef(cid));
@@ -1808,22 +1875,24 @@ function update(dt){
          clues:0,kindness:0,brave:0,cunning:0,ally:false,motive:"shelter",flags:{},choicesMade:[],
          hunterAnger:0,nextHunterMod:0};
       L=buildZone(0);L.step=1;
-      player=newPlayer(320);
-      hunter=newHunter(1500,1150,2050,72);
+      L.items.forEach(function(it){it.taken=true;}); /* 封面不摆装备，标题区保持干净 */
+      player=newPlayer(240);
+      hunter=newHunter(1500,1300,1700,72);
     }
     var p=player;
-    p.dir=Math.sin(time*.4)>0?1:-1;p.face=p.dir;
-    p.vx=p.dir*86;p.x=clamp(p.x+p.vx*dt,200,820);
+    if(p.x<=158)p.dir=1;else if(p.x>=332)p.dir=-1; /* 只在画面左侧走，右侧留给标题 */
+    p.face=p.dir;
+    p.vx=p.dir*74;p.x=clamp(p.x+p.vx*dt,150,340);
     p.y=groundY();p.walkPhase+=dt*7.2;p.crouch=false;p.decoding=false;
     hunterMoveToward(hunter.dir>0?hunter.b:hunter.a,hunter.speed,dt);
     if(Math.abs(hunter.x-(hunter.dir>0?hunter.b:hunter.a))<16)hunter.dir*=-1;
-    camX=lerp(camX,clamp(p.x-W*.4,0,760),dt*2);
+    camX=lerp(camX,0,dt*3);
     heartStrength=clamp(1-(Math.abs(p.x-hunter.x)-70)/620,0,.55);
     return;
   }
   if(mode!=="play")return;
   G.elapsed+=dt;
-  if(L.n===1)G.coachT+=dt;
+  G.coachT+=dt;
   if(hitFx){hitFx.t+=dt;if(hitFx.t>1.1)hitFx=null;}
   updatePlayer(dt);
   if(mode!=="play")return;
@@ -3438,16 +3507,25 @@ function drawTargetMarker(gy){
     ctx.lineTo(tx,gy-250+bobY);ctx.closePath();ctx.fill();
     glow(tx,gy-258+bobY,34,"rgba(255,220,150,.55)",.6);
   }else{
-    var dir=tx<=26?-1:1,ex=dir<0?52:W-52,ey=H*.4;
-    ctx.fillStyle="rgba(20,16,10,.85)";rr(ex-46,ey-21,92,42,21);ctx.fill();
-    ctx.strokeStyle="rgba(224,170,78,.85)";ctx.lineWidth=2;rr(ex-46,ey-21,92,42,21);ctx.stroke();
-    ctx.fillStyle="#ffe9b0";ctx.font="900 13px 'Noto Sans SC',sans-serif";ctx.textAlign="center";
-    ctx.fillText((dir<0?"← ":"")+"目标 "+Math.max(1,Math.round(Math.abs(L.targetX-player.x)/50))+"步"+(dir>0?" →":""),ex,ey+5);
+    var dir=tx<=26?-1:1,ey=H*.4;
+    var hunterOnWay=(hunter.x-player.x)*dir>0&&Math.abs(hunter.x-player.x)<760&&
+      Math.abs(hunter.x-player.x)<Math.abs(L.targetX-player.x);
+    var mw=hunterOnWay?168:92;
+    var ex=dir<0?mw/2+8+safeLUnits:W-mw/2-8-safeRUnits;
+    ctx.fillStyle=hunterOnWay?"rgba(90,10,14,.92)":"rgba(20,16,10,.85)";
+    rr(ex-mw/2,ey-21,mw,42,21);ctx.fill();
+    ctx.strokeStyle=hunterOnWay?"rgba(255,120,110,.95)":"rgba(224,170,78,.85)";
+    ctx.lineWidth=2;rr(ex-mw/2,ey-21,mw,42,21);ctx.stroke();
+    ctx.fillStyle=hunterOnWay?"#ffd9d4":"#ffe9b0";
+    ctx.font="900 13px 'Noto Sans SC',sans-serif";ctx.textAlign="center";
+    ctx.fillText((dir<0?"← ":"")+"目标 "+Math.max(1,Math.round(Math.abs(L.targetX-player.x)/50))+"步"+
+      (hunterOnWay?" · 他在路上":"")+(dir>0?" →":""),ex,ey+5);
   }
   /* hunter off-screen: red edge marker with distance in steps */
   var hx=hunter.x-camX;
   if(hx<-30||hx>W+30){
-    var hdir=hx<0?-1:1,hex=hdir<0?56:W-56,hey=H*.5; /* 中段高度，避开顶部 HUD 的理智条 */
+    var hdir=hx<0?-1:1,hey=H*.5; /* 中段高度，避开顶部 HUD 的理智条 */
+    var hex=hdir<0?58+safeLUnits:W-58-safeRUnits; /* 避开刘海/挖孔 */
     var steps=Math.max(1,Math.round(Math.abs(hunter.x-player.x)/50));
     var hot=hunter.state==="chase"||steps<=7;
     ctx.fillStyle=hot?"rgba(90,10,14,.9)":"rgba(30,12,12,.82)";
@@ -3482,6 +3560,19 @@ function draw(){
   ctx.save();
   if(mode==="cover"||mode==="ending")ctx.translate(0,-H*.3);
   drawScene();
+  if(mode==="play"&&L.n===0&&L.cipher&&L.cipher.done&&hunter){
+    var pa=hunter.a-camX,pb=hunter.b-camX;
+    if(pb>0&&pa<W){
+      ctx.fillStyle="rgba(229,72,77,.16)";ctx.fillRect(pa,gy+6,pb-pa,12);
+      ctx.strokeStyle="rgba(255,120,110,.55)";ctx.lineWidth=2;
+      ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(pa,gy+6);ctx.lineTo(pb,gy+6);ctx.stroke();
+      ctx.setLineDash([]);
+      var lx=clamp((pa+pb)/2,86,W-86);
+      ctx.fillStyle="rgba(90,10,14,.88)";rr(lx-78,gy+24,156,30,15);ctx.fill();
+      ctx.fillStyle="#ffd9d4";ctx.font="900 12.5px 'Noto Sans SC',sans-serif";ctx.textAlign="center";
+      ctx.fillText("他的巡逻段 · 等他走过去",lx,gy+44);
+    }
+  }
   drawHunter(gy);
   drawAlly(gy);
   drawPlayer(gy);
@@ -3568,7 +3659,7 @@ document.querySelectorAll("#itemPanel [data-item]").forEach(function(btn){
   btn.addEventListener("click",function(){takeItem(btn.getAttribute("data-item"));});
 });
 $("btnCoachClose").addEventListener("click",function(){
-  coachDismissed=true;tutorialDone=true;saveGame();$("coach").classList.remove("on");
+  coachDismissedZone=L?L.n:-1;coachCurrent="";$("coach").classList.remove("on");
 });
 var KEYMAP={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",
   ArrowDown:"crouch",KeyS:"crouch",ShiftLeft:"sprint",ShiftRight:"sprint",KeyE:"act"};
@@ -3665,7 +3756,22 @@ function frame(ts){
   if(mode!=="pause")update(dt);
   draw();
 }
+var rotateHintTimer=null,wasPortrait=null;
+function refreshRotateHint(){
+  var portrait=window.innerHeight>window.innerWidth&&window.innerWidth<=900;
+  if(portrait===wasPortrait)return;
+  wasPortrait=portrait;
+  var hint=$("rotateHint");
+  clearTimeout(rotateHintTimer);
+  if(portrait){
+    hint.classList.add("show");
+    rotateHintTimer=setTimeout(function(){hint.classList.remove("show");},5200);
+  }else hint.classList.remove("show");
+}
+window.addEventListener("resize",refreshRotateHint);
+window.addEventListener("orientationchange",function(){setTimeout(refreshRotateHint,80);});
 resize();
+refreshRotateHint();
 $("btnSoundCover").textContent="声音："+(soundOn?"开":"关");
 renderGallery();
 renderCharList();
