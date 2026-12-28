@@ -451,6 +451,56 @@
     -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
   @media (prefers-reduced-motion:reduce){.btn-start::after,.btn-again::after{animation:none}
     .choice-opt:hover,.char-card:hover,.motive-opt:hover{transform:none}}
+
+  /* ===== 玩家反馈修复：层级 / 透字 / 小屏遮挡 / 滚动条 ===== */
+  .sheet,.sheet-scroll,.end-scroll,.pause-scroll,.how-rows,.gallery-grid{scrollbar-width:none;-ms-overflow-style:none}
+  .sheet::-webkit-scrollbar,.sheet-scroll::-webkit-scrollbar,.end-scroll::-webkit-scrollbar,
+  .pause-scroll::-webkit-scrollbar,.how-rows::-webkit-scrollbar,.gallery-grid::-webkit-scrollbar{display:none;width:0;height:0}
+  #screen-ending{z-index:11;background:rgba(5,6,9,.9)}
+  #screen-char,#screen-pause{z-index:12}
+  #screen-choice{z-index:13;background:rgba(5,6,9,.94)}
+  #screen-gallery,#screen-how{z-index:14;background:rgba(5,6,9,.96)}
+  #screen-gallery .cover-grad,#screen-how .cover-grad,#screen-choice .cover-grad{
+    background:linear-gradient(180deg,rgba(6,7,10,.92),#06070a 46%)}
+  .end-grad{background:linear-gradient(180deg,rgba(6,7,10,.72) 0%,rgba(6,7,10,.97) 52%,#06070a 100%)}
+  /* 结算按钮栏不透明，两个次按钮并排，给「差在哪」腾出首屏 */
+  .end-actions{background:#06070a;border-top:1px solid rgba(224,190,130,.28);
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:8px}
+  .end-actions .btn-again{grid-column:1/-1}
+  .end-actions .btn-ghost,.phone.land .end-actions .btn-ghost{margin-top:0}
+  .end-scroll-hint{grid-column:1/-1;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.3}
+  .item-panel{z-index:10} /* 装备卡盖过右侧按键，小屏也能点到卡片右半边 */
+  .choice-opt,.overlay button{touch-action:manipulation}
+  /* 怎么玩 / 图鉴：标题与底部按钮固定，中间区域滚动，最后一行不被按钮盖住 */
+  #screen-how .sheet,#screen-gallery .sheet{display:flex;flex-direction:column;
+    height:100%;max-height:100%;overflow:hidden;margin-top:0}
+  #screen-how .sheet>*,#screen-gallery .sheet>*{flex:0 0 auto}
+  #screen-how .how-rows{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;
+    -webkit-overflow-scrolling:touch;margin-bottom:10px;padding-bottom:2px}
+  #screen-gallery .gallery-grid{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;
+    -webkit-overflow-scrolling:touch;padding-bottom:4px}
+  #btnHowStart{position:static;flex:0 0 auto}
+  /* 长桌面板打开时提示条挪到 HUD 下方，不压面板标题 */
+  .phone.land.panel-on .toast{top:128px;bottom:auto}
+  @media (max-height:400px),(orientation:portrait) and (max-width:430px){
+    .phone.land .item-panel{width:min(460px,48%);padding:8px 9px 9px}
+    .phone.land .item-panel .ip-title{font-size:12px;margin-bottom:6px}
+    .phone.land .ip-grid{gap:6px}
+    .phone.land .ip-grid button{min-height:60px;padding:7px 4px}
+    .phone.land .ip-grid b{font-size:13.5px;margin-bottom:2px}
+    .phone.land .ip-grid span{font-size:10.5px;line-height:1.4}
+    .phone.land .end-scroll{padding-top:10px}
+    .phone.land .end-kind{font-size:11.5px}
+    .phone.land .end-title{font-size:27px;margin:3px 0 4px}
+    .phone.land .end-desc{font-size:13px;line-height:1.55;margin-bottom:8px}
+    .phone.land .end-tip{padding:8px 11px;font-size:12.5px;line-height:1.6;margin-bottom:8px}
+    .phone.land .end-score{margin-bottom:8px}
+    .phone.land .end-score div{padding:6px 2px}
+    .phone.land .end-score b{font-size:17px}
+    .phone.land .end-actions{padding-bottom:calc(10px + var(--bottom))}
+    .phone.land .end-actions .btn-again{padding:11px;font-size:16px}
+    .phone.land .end-actions .btn-ghost{padding:9px 4px;font-size:13.5px;margin-top:0}
+  }
 </style>
 </head>
 <body>
@@ -554,7 +604,7 @@
           <div class="sheet-title">今晚，谁走进庄园？</div>
           <p class="sheet-line">点卡片只是选中，不会直接开局。能力不同，有些选择只有特定的人做得到。</p>
           <div class="char-list" id="charList"></div>
-          <div class="motive-label">你为什么来到这里？<small>理由会改变剧情分支和难度，效果写在右边</small></div>
+          <div class="motive-label">你为什么来到这里？<small>理由会改变剧情分支和难度，效果写在卡片里</small></div>
           <div class="motive-list" id="motiveList"></div>
          </div>
           <button class="btn-start" id="btnCharStart" type="button">进入庄园</button>
@@ -637,19 +687,20 @@
           <div class="end-kind" id="endKind">结局</div>
           <div class="end-title" id="endTitle"></div>
           <p class="end-desc" id="endDesc"></p>
+          <div class="end-tip" id="endTip"></div>
           <div class="end-score">
             <div><b id="scoreTime">0:00</b><span>用时</span></div>
             <div><b id="scoreCipher">0 / 3</b><span>破译密码机</span></div>
             <div><b id="scoreHit">0</b><span>挨刀</span></div>
             <div><b id="scoreRank">—</b><span>评级</span></div>
           </div>
-          <div class="end-tip" id="endTip"></div>
           <div class="end-choices" id="endChoices" style="display:none">
             <div class="label">你 的 选 择</div>
             <ol id="endChoiceList"></ol>
           </div>
          </div>
          <div class="end-actions">
+          <div class="end-scroll-hint" id="endScrollHint" style="display:none">上滑可看本局的全部选择 ↓</div>
           <button class="btn-again" id="btnAgain">再来一局（同角色 · 同理由）</button>
           <button class="btn-ghost" id="btnChangeChar">换个角色 / 理由再闯</button>
           <button class="btn-ghost" id="btnGalleryEnd">看结局图鉴</button>
@@ -750,11 +801,57 @@ try{saved=JSON.parse(localStorage.getItem(SAVE_KEY)||"{}")||{};}catch(e){saved={
 function saveGame(){
   try{localStorage.setItem(SAVE_KEY,JSON.stringify({
     unlocked:unlocked,lastChar:selectedChar,lastMotive:selectedMotive,
-    tutorialDone:runCount>3,runs:runCount,soundOn:soundOn}));}catch(e){}
+    tutorialDone:runCount>3,runs:runCount,soundOn:soundOn,coachZones:coachSeenZones}));}catch(e){}
 }
 var selectedChar=saved.lastChar||"ailin",selectedMotive=saved.lastMotive||"shelter";
 var runCount=(typeof saved.runs==="number")?saved.runs:(saved.tutorialDone?1:0);
 var coachDismissedZone=-1,coachCurrent="",coachHoldUntil=0,pendingTrig=null,hitFx=null;
+var coachSeenZones=(saved.coachZones&&typeof saved.coachZones==="object")?saved.coachZones:{};
+var overlayReturn=null,choiceOpenedAt=0,choiceResultAt=0,choicePrePointers={};
+var itemPanelShownAt=0,itemPrePointers={};
+/* 记录当前按住的所有手指/鼠标：弹窗打开前就按下的触摸，松手绝不能替玩家做选择 */
+var activePointers={};
+window.addEventListener("pointerdown",function(e){activePointers["p"+e.pointerId]=true;},true);
+function clearPointer(e){
+  delete activePointers["p"+e.pointerId];
+  delete choicePrePointers["p"+e.pointerId];
+  delete itemPrePointers["p"+e.pointerId];
+}
+window.addEventListener("pointerup",clearPointer,true);
+window.addEventListener("pointercancel",clearPointer,true);
+window.addEventListener("touchstart",function(e){
+  for(var i=0;i<e.changedTouches.length;i++)activePointers["t"+e.changedTouches[i].identifier]=true;
+},{capture:true,passive:true});
+function clearTouches(e){
+  for(var i=0;i<e.changedTouches.length;i++){
+    var id="t"+e.changedTouches[i].identifier;
+    delete activePointers[id];delete choicePrePointers[id];delete itemPrePointers[id];
+  }
+}
+window.addEventListener("touchend",clearTouches,true);
+window.addEventListener("touchcancel",clearTouches,true);
+window.addEventListener("mousedown",function(){activePointers.mouse=true;},true);
+window.addEventListener("mouseup",function(){delete activePointers.mouse;},true);
+function pointerSnapshot(){var o={};for(var k in activePointers)o[k]=true;return o;}
+/* 只认弹窗打开之后新按下的手指：pointerdown 触发，忽略打开前已按下的触摸和打开后 300ms 内的误触；
+   click 只放行键盘激活（detail===0），触摸/鼠标的 click 一律不算，避免松手误选 */
+function bindFreshTap(el,openedAtFn,preFn,fn){
+  el.addEventListener("pointerdown",function(e){
+    if(preFn()["p"+e.pointerId])return;
+    if(performance.now()-openedAtFn()<300)return;
+    e.preventDefault();fn(e);
+  });
+  if(!window.PointerEvent){
+    el.addEventListener("touchstart",function(e){
+      for(var i=0;i<e.changedTouches.length;i++){
+        if(preFn()["t"+e.changedTouches[i].identifier])return;
+      }
+      if(performance.now()-openedAtFn()<300)return;
+      e.preventDefault();fn(e);
+    },{passive:false});
+  }
+  el.addEventListener("click",function(e){if(e.detail===0)fn(e);});
+}
 if(saved.unlocked&&typeof saved.unlocked==="object")unlocked=saved.unlocked;
 if(saved.soundOn===false)soundOn=false;
 var jumpBuffer=0,actQueued=false;
@@ -884,8 +981,9 @@ function startGame(charId,motiveId){
   var ch=CHARACTERS[0];
   CHARACTERS.forEach(function(c){if(c.id===charId)ch=c;});
   selectedChar=ch.id;selectedMotive=motiveId||selectedMotive||"shelter";
-  coachDismissedZone=-1;coachCurrent="";coachHoldUntil=0;pendingTrig=null;hitFx=null;allyX=null;catX=null;
-  runCount++; /* 前 3 局给气泡引导，之后不再打扰 */
+  coachDismissedZone=coachSeenZones[0]?0:-1;coachCurrent="";coachHoldUntil=0;
+  pendingTrig=null;hitFx=null;allyX=null;catX=null;overlayReturn=null;
+  runCount++; /* 气泡按每区首次进入提示，不再按总局数一刀切 */
   clearKeys();resize();
   G={zone:0,hp:100,stam:100,san:90,item:null,light:true,ciphers:0,hits:0,
      skillOk:0,skillFail:0,elapsed:0,resultText:"",skill:null,skillTimer:3.4,
@@ -910,12 +1008,12 @@ function startGame(charId,motiveId){
   startAmbient();
 }
 function refreshModal(){
-  var modal=["screen-choice","screen-char","screen-pause","screen-gallery","screen-how"]
+  var modal=["screen-choice","screen-char","screen-pause","screen-gallery","screen-how","screen-ending"]
     .some(function(id){return $(id).classList.contains("active");});
   phone.classList.toggle("modal",modal);
 }
 function showCover(){
-  mode="cover";L=null;pendingTrig=null;
+  mode="cover";L=null;pendingTrig=null;overlayReturn=null;
   phone.classList.remove("playing");
   ["screen-char","screen-choice","screen-ending","screen-pause","screen-gallery","screen-how"]
     .forEach(function(id){$(id).classList.remove("active");});
@@ -926,10 +1024,12 @@ function showCover(){
   $("itemPanel").classList.remove("on");
   phone.classList.remove("panel-on");
   $("banner").classList.remove("show");
+  $("toast").classList.remove("show");clearTimeout(toastTimer);
   stopAmbient();renderGallery();refreshModal();
 }
 function loadZone(n){
-  L=buildZone(n);G.zone=n;G.skill=null;G.skillTimer=2.6;G.coachT=0;coachCurrent="";coachHoldUntil=0;
+  L=buildZone(n);G.zone=n;
+  if(coachSeenZones[n])coachDismissedZone=n; /* 这一区以前提示过，不再重复气泡 */G.skill=null;G.skillTimer=2.6;G.coachT=0;coachCurrent="";coachHoldUntil=0;
   player=newPlayer(L.spawn);
   hunter=newHunter(L.hunterAt.x,L.hunterAt.a,L.hunterAt.b,L.hunterAt.speed);
   if(n>=2)hunter.chaseSpeed=254;
@@ -1205,7 +1305,11 @@ function angerHunter(n){
 function showChoice(def,onDone){
   mode="choice";choiceDone=onDone||null;choiceEnding=null;
   G.skill=null;
-  $("banner").classList.remove("show");
+  choiceOpenedAt=performance.now();choiceResultAt=0;
+  choicePrePointers=pointerSnapshot(); /* 弹窗打开前已按下的手指全部忽略 */
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  $("banner").classList.remove("show");clearTimeout(bannerTimer);
+  $("toast").classList.remove("show");clearTimeout(toastTimer);
   $("coach").classList.remove("on");
   $("itemPanel").classList.remove("on");
   phone.classList.remove("panel-on");
@@ -1240,7 +1344,7 @@ function showChoice(def,onDone){
     var b=document.createElement("button");
     b.type="button";b.className="choice-opt";b.disabled=!!locked;
     b.innerHTML="<b>"+opt.label+"</b><span>"+(locked?(opt.lockHint||"条件不足"):opt.sub)+"</span>";
-    b.addEventListener("click",function(){
+    bindFreshTap(b,function(){return choiceOpenedAt;},function(){return choicePrePointers;},function(){
       if(opt.apply)opt.apply();
       G.choicesMade.push({q:def.title,a:opt.label});
       if(opt.ending)choiceEnding=opt.ending;
@@ -1249,6 +1353,7 @@ function showChoice(def,onDone){
       $("choiceChosen").textContent="你选了：「"+opt.label+"」";
       $("choiceResult").innerHTML=opt.result+(opt.gain?'<span class="gain">'+opt.gain+"</span>":"");
       $("choiceResultWrap").style.display="block";
+      choiceResultAt=performance.now();choicePrePointers=pointerSnapshot();
       sfx.pickup();
     });
     box.appendChild(b);
@@ -1784,8 +1889,8 @@ function updateLampBtn(){
 }
 function updateCoach(){
   var coach=$("coach");
-  /* 前 3 局才引导；点「知道了」只关当前这一区，下一区的新机制还会提示 */
-  if(mode!=="play"||runCount>3||!G||!L||coachDismissedZone===L.n){coach.classList.remove("on");coachCurrent="";return;}
+  /* 每区首次进入才引导（第 4 局进新区照样提示）；点「知道了」或走完这一区后不再重复 */
+  if(mode!=="play"||!G||!L||coachDismissedZone===L.n){coach.classList.remove("on");coachCurrent="";return;}
   var txt="";
   if($("itemPanel").classList.contains("on")||G.skill||(hunter&&hunter.state==="chase")){
     coach.classList.remove("on");coachCurrent="";return; /* 紧急时只留红条/校准圈，气泡让位 */
@@ -1961,8 +2066,10 @@ function updatePlayer(dt){
   });
   /* equipment panel appears at the long table; you cannot walk past it empty-handed */
   var panelOn=L.n===0&&L.step===0&&p.x>430&&mode==="play";
+  var panelWas=$("itemPanel").classList.contains("on");
   $("itemPanel").classList.toggle("on",panelOn);
   phone.classList.toggle("panel-on",panelOn);
+  if(panelOn&&!panelWas){itemPanelShownAt=performance.now();itemPrePointers=pointerSnapshot();}
   var decodeBtn=$("ctlDecode");
   var dLabel=nearLever()?"按住开门":"按住破译";
   if(p.decoding)dLabel=nearLever()?"开门中…":"破译中…";
@@ -2038,6 +2145,7 @@ function completeGate(){
 }
 function nextZone(){
   if(L.done)return;L.done=true;
+  coachSeenZones[L.n]=true;saveGame(); /* 走完这一区，气泡使命完成 */
   G.san=clamp(G.san+8,0,100);
   sfx.door();
   loadZone(G.zone+1);
@@ -2226,7 +2334,11 @@ function updateZoneLogic(){
   }
   if(L.n===0&&L.step===0&&p.x>980){
     p.x=980;
-    if(!L.lockWarned||time-L.lockWarned>2.6){L.lockWarned=time;toast("先回长桌拿一样装备再往前");}
+    if(!L.lockWarned||time-L.lockWarned>2.6){
+      L.lockWarned=time;
+      /* 面板已经摆在眼前时不再弹提示压住标题 */
+      if(!$("itemPanel").classList.contains("on"))toast("先回长桌拿一样装备，再往前走");
+    }
   }
   if(L.cipher&&!L.cipher.done&&p.x>L.goalX-30){
     p.x=L.goalX-30;
@@ -2303,6 +2415,9 @@ function finish(forceKey){
   $("itemPanel").classList.remove("on");
   phone.classList.remove("panel-on");
   $("danger").classList.remove("on");
+  $("banner").classList.remove("show");clearTimeout(bannerTimer);
+  $("toast").classList.remove("show");clearTimeout(toastTimer);
+  clearKeys();overlayReturn=null;
   var mm=Math.floor(G.elapsed/60),ss=Math.floor(G.elapsed%60);
   var timeStr=mm+":"+(ss<10?"0":"")+ss;
   var rank=(key==="dawn"||key==="truth"||key==="together"||key==="stay"||key==="clock"||key==="heal")?"S":
@@ -2356,8 +2471,11 @@ function finish(forceKey){
     li.textContent=ch.q+" → "+ch.a;cl.appendChild(li);
   });
   $("endChoices").style.display=G.choicesMade.length?"block":"none";
+  $("endScrollHint").style.display=G.choicesMade.length?"block":"none";
   $("controls").classList.remove("on");
   $("screen-ending").classList.add("active");
+  var endScroll=document.querySelector(".end-scroll");if(endScroll)endScroll.scrollTop=0;
+  refreshModal();
   $("heartpulse").style.opacity="0";
   if(key==="dawn"||key==="escape"||key==="injured")sfx.win();else sfx.lose();
 }
@@ -4188,7 +4306,10 @@ function drawTargetMarker(gy){
     ctx.lineTo(tx,gy-250+bobY);ctx.closePath();ctx.fill();
     glow(tx,gy-258+bobY,34,"rgba(255,220,150,.55)",.6);
   }else{
-    var dir=tx<=26?-1:1,ey=H*.4;
+    var dir=tx<=26?-1:1;
+    var hx0=hunter.x-camX,hunterOff=(hx0<-30||hx0>W+30),hdir0=hx0<0?-1:1;
+    /* 两枚药丸同侧时上下错开（0.32H / 0.56H），不再重叠 */
+    var ey=(hunterOff&&hdir0===dir)?H*.32:H*.42;
     var hunterOnWay=(hunter.x-player.x)*dir>0&&Math.abs(hunter.x-player.x)<760&&
       Math.abs(hunter.x-player.x)<Math.abs(L.targetX-player.x);
     var mw=hunterOnWay?168:92;
@@ -4205,7 +4326,9 @@ function drawTargetMarker(gy){
   /* hunter off-screen: red edge marker with distance in steps */
   var hx=hunter.x-camX;
   if(hx<-30||hx>W+30){
-    var hdir=hx<0?-1:1,hey=H*.5; /* 中段高度，避开顶部 HUD 的理智条 */
+    var hdir=hx<0?-1:1;
+    var targetOff=(tx<=26||tx>=W-26),tdir=tx<=26?-1:1;
+    var hey=(targetOff&&tdir===hdir)?H*.56:H*.5; /* 与目标药丸同侧时错开到 0.56H */
     var hex=hdir<0?58+safeLUnits:W-58-safeRUnits; /* 避开刘海/挖孔 */
     var steps=Math.max(1,Math.round(Math.abs(hunter.x-player.x)/50));
     var hot=hunter.state==="chase"||steps<=7;
@@ -4338,10 +4461,12 @@ bindHold("ctlDecode",function(){keys.act=true;},function(){keys.act=false;});
 bindHold("ctlUse",function(){actQueued=true;});
 $("ctlLamp").addEventListener("click",function(){toggleLight();});
 document.querySelectorAll("#itemPanel [data-item]").forEach(function(btn){
-  btn.addEventListener("click",function(){takeItem(btn.getAttribute("data-item"));});
+  bindFreshTap(btn,function(){return itemPanelShownAt;},function(){return itemPrePointers;},
+    function(){takeItem(btn.getAttribute("data-item"));});
 });
 $("btnCoachClose").addEventListener("click",function(){
   coachDismissedZone=L?L.n:-1;coachCurrent="";$("coach").classList.remove("on");
+  if(L){coachSeenZones[L.n]=true;saveGame();}
 });
 var KEYMAP={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",
   ArrowDown:"crouch",KeyS:"crouch",ShiftLeft:"sprint",ShiftRight:"sprint",KeyE:"act"};
@@ -4385,6 +4510,8 @@ function pauseGame(){
   if(mode!=="play")return;
   clearKeys();
   mode="pause";
+  $("banner").classList.remove("show");clearTimeout(bannerTimer);
+  $("toast").classList.remove("show");clearTimeout(toastTimer);
   $("screen-pause").classList.add("active");
   refreshModal();
 }
@@ -4396,11 +4523,23 @@ function resumeGame(){
   if(player)player.invuln=Math.max(player.invuln,.8);
   ac();
 }
-function openOverlay(id){
+function openOverlay(id,from){
+  /* 打开图鉴/怎么玩先关掉封面或结算层，不让标题和结算透出来，返回时再恢复 */
+  overlayReturn=from||null;
+  $("screen-cover").classList.remove("active");
+  $("screen-ending").classList.remove("active");
+  $("banner").classList.remove("show");clearTimeout(bannerTimer);
+  $("toast").classList.remove("show");clearTimeout(toastTimer);
   $(id).classList.add("active");refreshModal();
   var sheet=$(id).querySelector(".sheet");if(sheet)sheet.scrollTop=0;
+  var sc=$(id).querySelector(".how-rows,.gallery-grid");if(sc)sc.scrollTop=0;
 }
-function closeOverlay(id){$(id).classList.remove("active");refreshModal();}
+function closeOverlay(id){
+  $(id).classList.remove("active");
+  if(overlayReturn==="screen-ending"&&mode==="ending")$("screen-ending").classList.add("active");
+  else if(overlayReturn==="screen-cover"||mode==="cover")$("screen-cover").classList.add("active");
+  overlayReturn=null;refreshModal();
+}
 $("btnStart").addEventListener("click",function(){ac();showCharSelect();});
 $("btnCharBack").addEventListener("click",function(){showCover();});
 $("btnCharStart").addEventListener("click",function(){ac();startGame(selectedChar,selectedMotive);});
@@ -4411,11 +4550,14 @@ $("btnPause").addEventListener("click",pauseGame);
 $("btnResume").addEventListener("click",resumeGame);
 $("btnPauseRestart").addEventListener("click",function(){startGame(charOf().id,G.motive);});
 $("btnPauseCover").addEventListener("click",function(){showCover();});
-$("btnChoiceContinue").addEventListener("click",closeChoice);
-$("btnGalleryCover").addEventListener("click",function(){renderGallery();openOverlay("screen-gallery");});
-$("btnGalleryEnd").addEventListener("click",function(){renderGallery();openOverlay("screen-gallery");});
+bindFreshTap($("btnChoiceContinue"),function(){return choiceResultAt;},
+  function(){return choicePrePointers;},function(){
+    if($("choiceResultWrap").style.display!=="none")closeChoice();
+  });
+$("btnGalleryCover").addEventListener("click",function(){renderGallery();openOverlay("screen-gallery","screen-cover");});
+$("btnGalleryEnd").addEventListener("click",function(){renderGallery();openOverlay("screen-gallery","screen-ending");});
 $("btnGalleryBack").addEventListener("click",function(){closeOverlay("screen-gallery");});
-$("btnHowCover").addEventListener("click",function(){openOverlay("screen-how");});
+$("btnHowCover").addEventListener("click",function(){openOverlay("screen-how","screen-cover");});
 $("btnHowBack").addEventListener("click",function(){closeOverlay("screen-how");});
 $("btnHowStart").addEventListener("click",function(){ac();closeOverlay("screen-how");showCharSelect();});
 $("btnSoundCover").addEventListener("click",function(){
