@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>校园课外活动管理小程序</title>
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+</style>
+<style>
+  :root{
+    --bg:#eef3f1; --panel:#ffffff; --ink:#14231f; --muted:#5d6f6a; --line:#d9e4e0;
+    --brand:#0e6b52; --brand2:#0a4f3c; --accent:#e86a33; --soft:#e3f0eb;
+    --shadow:0 24px 60px rgba(10,50,40,.18);
+    --phone-bg:#f4f7f6; --card:#ffffff; --p-ink:#16241f; --p-muted:#687a74; --p-line:#e2eae7;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1513; --panel:#16211e; --ink:#e8f1ed; --muted:#9db3ab; --line:#26362f; --soft:#1b2d27; --shadow:0 24px 60px rgba(0,0,0,.55); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.55;}
+  button{font:inherit; cursor:pointer; border:0; background:none; color:inherit}
+  input,select,textarea{font:inherit}
+  .wrap{max-width:1240px; margin:0 auto; padding:28px 22px 56px;
+    display:grid; grid-template-columns:minmax(0,1fr) 400px; gap:44px; align-items:start}
+  /* ---------- left / thesis panel ---------- */
+  .eyebrow{display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600;
+    color:var(--brand); background:var(--soft); padding:6px 12px; border-radius:999px}
+  @media (prefers-color-scheme: dark){ .eyebrow{color:#7fd6ba} }
+  h1{font-size:clamp(34px,4.6vw,54px); line-height:1.12; margin:18px 0 12px; letter-spacing:-.01em; font-weight:800}
+  h1 .hl{color:var(--brand)}
+  @media (prefers-color-scheme: dark){ h1 .hl{color:#4cc79e} }
+  .lede{font-size:16.5px; color:var(--muted); max-width:38em; margin:0 0 8px}
+  .lede b{color:var(--ink)}
+  section.blk{margin-top:36px}
+  section.blk>h2{font-size:20px; margin:0 0 6px; display:flex; align-items:center; gap:10px}
+  section.blk>h2 .no{font-size:12px; font-weight:800; color:#fff; background:var(--brand);
+    width:24px;height:24px;border-radius:8px; display:grid; place-items:center; flex:none}
+  section.blk>p.sub{margin:0 0 14px; color:var(--muted); font-size:14px}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:18px}
+  /* demo route */
+  .route{display:grid; gap:10px}
+  .step{display:flex; gap:14px; align-items:center; text-align:left; width:100%;
+    background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:13px 16px; min-height:60px;
+    transition:border-color .15s, transform .15s}
+  .step:hover{border-color:var(--brand); transform:translateY(-1px)}
+  .step .n{flex:none; width:34px;height:34px;border-radius:50%; display:grid;place-items:center;
+    background:var(--soft); color:var(--brand); font-weight:800}
+  @media (prefers-color-scheme: dark){ .step .n{color:#7fd6ba} }
+  .step .t{font-weight:700; font-size:15.5px}
+  .step .d{font-size:13px; color:var(--muted)}
+  .step .go{margin-left:auto; color:var(--accent); font-weight:700; font-size:13.5px; flex:none}
+  /* architecture */
+  .arch{display:grid; gap:0}
+  .layer{border:1.5px solid var(--line); border-radius:14px; padding:13px 16px; background:var(--panel)}
+  .layer .lt{font-weight:800; font-size:14px; margin-bottom:8px}
+  .layer .lt span{color:var(--muted); font-weight:500; font-size:12.5px; margin-left:8px}
+  .chips{display:flex; flex-wrap:wrap; gap:7px}
+  .chip{font-size:13px; padding:5px 11px; border-radius:999px; background:var(--soft); color:var(--ink)}
+  .arrow{text-align:center; color:var(--muted); font-size:15px; line-height:1.9}
+  /* tables as rows (no sideways scroll) */
+  .trow{display:grid; grid-template-columns:118px 1fr; gap:6px 16px; padding:11px 2px; border-bottom:1px solid var(--line); font-size:14px}
+  .trow:last-child{border-bottom:0}
+  .trow .tn{font-weight:700; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13.5px}
+  .trow .tf{color:var(--muted); font-size:13.5px; word-break:break-all}
+  .trow .tf b{color:var(--ink); font-weight:600}
+  /* role features */
+  .roles{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+  .role-card{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px}
+  .role-card h3{margin:0 0 4px; font-size:16px}
+  .role-card .who{font-size:12.5px; color:var(--muted); margin-bottom:10px}
+  .role-card ul{margin:0; padding:0; list-style:none; font-size:13.5px; display:grid; gap:6px}
+  .role-card li{display:flex; gap:7px}
+  .role-card li::before{content:""; flex:none; width:6px;height:6px;border-radius:50%; background:var(--accent); margin-top:8px}
+  .acct{display:flex; align-items:center; gap:13px; width:100%; text-align:left; padding:12px 2px; border-bottom:1px solid var(--line); min-height:56px}
+  .acct:last-child{border-bottom:0}
+  .acct:hover .an{color:var(--brand)}
+  .avatar{flex:none; width:42px;height:42px;border-radius:50%; display:grid;place-items:center; color:#fff; font-weight:800; font-size:17px}
+  .acct .an{font-weight:700}
+  .acct .ad{font-size:13px; color:var(--muted)}
+  .acct .go{margin-left:auto; color:var(--accent); font-weight:700; font-size:13.5px; flex:none}
+  .note{font-size:13.5px; color:var(--muted); background:var(--soft); border-radius:14px; padding:14px 16px}
+  .note b{color:var(--ink)}
+  footer{margin-top:40px; font-size:13px; color:var(--muted)}
+  /* ---------- phone ---------- */
+  .phone-col{position:sticky; top:22px}
+  .phone{width:400px; max-width:100%; margin:0 auto; background:#10181f; border-radius:46px; padding:11px;
+    box-shadow:var(--shadow)}
+  .screen{background:var(--phone-bg); color:var(--p-ink); border-radius:37px; overflow:hidden;
+    height:min(844px, calc(100dvh - 64px)); min-height:600px; display:flex; flex-direction:column; position:relative}
+  .statusbar{flex:none; display:flex; justify-content:space-between; align-items:center;
+    padding:12px 24px 4px; font-size:13.5px; font-weight:700; background:var(--phone-bg)}
+  .statusbar .sicons{display:flex; gap:6px; align-items:center}
+  .appbar{flex:none; display:flex; align-items:center; gap:10px; padding:8px 16px 10px; background:var(--phone-bg)}
+  .appbar .title{font-size:19px; font-weight:800; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .iconbtn{flex:none; width:38px;height:38px;border-radius:12px; display:grid;place-items:center; background:var(--card);
+    border:1px solid var(--p-line); position:relative; color:var(--p-ink)}
+  .iconbtn .badge{position:absolute; top:-5px; right:-5px; min-width:18px;height:18px;padding:0 4px;border-radius:9px;
+    background:#e5484d; color:#fff; font-size:11px; font-weight:700; display:grid;place-items:center}
+  .rolechip{flex:none; font-size:12px; font-weight:700; color:var(--brand); background:#e3f0eb; padding:6px 10px; border-radius:999px}
+  .viewport{flex:1; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; padding:2px 16px 20px}
+  .viewport::-webkit-scrollbar{display:none}
+  .tabbar{flex:none; display:grid; grid-template-columns:repeat(5,1fr); background:#fff; border-top:1px solid var(--p-line);
+    padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+  .tab{display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11.5px; color:#8a9a94; padding:5px 0 2px; border-radius:12px; min-height:50px}
+  .tab.on{color:var(--brand); font-weight:700}
+  .tab .fab{width:46px;height:46px;margin-top:-20px;border-radius:50%; background:var(--brand); color:#fff;
+    display:grid;place-items:center; box-shadow:0 8px 18px rgba(14,107,82,.4); border:4px solid #fff}
+  .tab.center{color:var(--brand); font-weight:700}
+  /* in-app components */
+  .p-card{background:var(--card); border:1px solid var(--p-line); border-radius:18px; padding:16px; margin-bottom:12px}
+  .p-h{font-size:16.5px; font-weight:800; margin:18px 2px 10px; display:flex; align-items:center; gap:8px}
+  .p-h:first-child{margin-top:6px}
+  .p-h .more{margin-left:auto; font-size:13px; color:var(--brand); font-weight:600; padding:6px 4px}
+  .muted{color:var(--p-muted)} .small{font-size:12.5px}
+  .banner{border-radius:20px; padding:20px; color:#fff; position:relative; overflow:hidden;
+    background:linear-gradient(128deg,#0a4f3c 0%,#0e6b52 55%,#12805f 100%)}
+  .banner::after{content:""; position:absolute; right:-46px; top:-46px; width:170px;height:170px;border-radius:50%;
+    background:rgba(255,255,255,.12)}
+  .banner::before{content:""; position:absolute; right:38px; bottom:-70px; width:130px;height:130px;border-radius:50%;
+    background:rgba(232,106,51,.35)}
+  .banner h3{margin:0 0 6px; font-size:21px; position:relative; z-index:1}
+  .banner p{margin:0; font-size:13.5px; opacity:.92; position:relative; z-index:1}
+  .banner .bstats{display:flex; gap:22px; margin-top:16px; position:relative; z-index:1}
+  .banner .bstats b{font-size:19px; display:block; line-height:1.15}
+  .banner .bstats span{font-size:12px; opacity:.85}
+  .searchbar{display:flex; align-items:center; gap:9px; background:#fff; border:1px solid var(--p-line);
+    border-radius:14px; padding:0 14px; height:46px; margin-bottom:14px; color:var(--p-muted); width:100%; text-align:left; font-size:14.5px}
+  .searchbar input{flex:1; border:0; outline:0; background:none; font-size:14.5px; color:var(--p-ink); min-width:0; height:100%}
+  .catgrid{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:4px}
+  .cat{display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 2px 10px; border-radius:16px;
+    background:#fff; border:1px solid var(--p-line); font-size:12px; font-weight:600; min-height:74px}
+  .cat .ci{width:38px;height:38px;border-radius:12px; display:grid;place-items:center; color:#fff}
+  .chips-row{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
+  .fchip{padding:8px 15px; border-radius:999px; background:#fff; border:1px solid var(--p-line); font-size:13.5px; font-weight:600; min-height:38px}
+  .fchip.on{background:var(--brand); color:#fff; border-color:var(--brand)}
+  .act{display:flex; gap:13px; background:#fff; border:1px solid var(--p-line); border-radius:18px; padding:13px;
+    margin-bottom:11px; width:100%; text-align:left; align-items:stretch}
+  .act:active{transform:scale(.992)}
+  .cover{flex:none; width:86px; border-radius:13px; position:relative; overflow:hidden; color:#fff;
+    display:flex; flex-direction:column; justify-content:flex-end; padding:9px; min-height:104px}
+  .cover .big{position:absolute; right:-4px; top:-14px; font-size:56px; font-weight:900; opacity:.28; line-height:1}
+  .cover .cc{font-size:11px; font-weight:700; background:rgba(255,255,255,.24); align-self:flex-start;
+    padding:2px 8px; border-radius:999px; position:relative}
+  .cover .cp{font-size:12px; font-weight:800; margin-top:5px; position:relative}
+  .act .body{flex:1; min-width:0; display:flex; flex-direction:column}
+  .act .t{font-weight:800; font-size:15.5px; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .meta{display:flex; align-items:center; gap:5px; font-size:12.5px; color:var(--p-muted); margin-top:4px}
+  .meta svg{flex:none}
+  .act .foot{margin-top:auto; padding-top:8px; display:flex; align-items:center; gap:8px}
+  .bar{flex:1; height:6px; border-radius:3px; background:#e8efec; overflow:hidden}
+  .bar i{display:block; height:100%; background:var(--accent); border-radius:3px}
+  .pill{flex:none; font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:999px}
+  .pill.open{background:#e3f0eb; color:var(--brand)}
+  .pill.wait{background:#fdf0e2; color:#b95c14}
+  .pill.done{background:#eceff1; color:#687a74}
+  .pill.rej{background:#fde8e8; color:#c23333}
+  .pill.full{background:#fde8e8; color:#c23333}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:7px; border-radius:14px;
+    padding:12px 20px; font-weight:700; font-size:15px; min-height:48px; background:var(--brand); color:#fff}
+  .btn:active{transform:scale(.98)}
+  .btn.block{width:100%}
+  .btn.ghost{background:#fff; color:var(--brand); border:1.5px solid var(--brand)}
+  .btn.warn{background:var(--accent)}
+  .btn.danger{background:#fff; color:#c23333; border:1.5px solid #f0c4c4}
+  .btn.plain{background:#eef3f1; color:var(--p-ink)}
+  .btn[disabled]{background:#c9d4cf; color:#fff; pointer-events:none}
+  .btn.sm{padding:8px 15px; min-height:40px; font-size:13.5px; border-radius:11px}
+  .btnrow{display:flex; gap:10px} .btnrow .btn{flex:1}
+  .kv{display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--p-line); font-size:14px}
+  .kv:last-child{border-bottom:0}
+  .kv .k{flex:none; width:76px; color:var(--p-muted); display:flex; gap:6px; align-items:center}
+  .kv .v{font-weight:600; word-break:break-word}
+  .field{margin-bottom:14px}
+  .field label{display:block; font-size:13.5px; font-weight:700; margin-bottom:7px}
+  .field label i{color:#e5484d; font-style:normal}
+  .field input,.field select,.field textarea{width:100%; border:1.5px solid var(--p-line); border-radius:13px;
+    padding:12px 14px; background:#fff; font-size:15px; color:var(--p-ink); outline:none; min-height:48px}
+  .field textarea{min-height:92px; resize:vertical}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand)}
+  .field .hint{font-size:12px; color:var(--p-muted); margin-top:5px}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .statgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-bottom:12px}
+  .stat{background:#fff; border:1px solid var(--p-line); border-radius:16px; padding:13px 6px; text-align:center}
+  .stat b{font-size:20px; display:block; line-height:1.2}
+  .stat span{font-size:11.5px; color:var(--p-muted)}
+  .person{display:flex; align-items:center; gap:12px; padding:11px 2px; border-bottom:1px solid var(--p-line)}
+  .person:last-child{border-bottom:0}
+  .person .avatar{width:40px;height:40px;font-size:15px}
+  .person .pn{font-weight:700; font-size:14.5px}
+  .person .pd{font-size:12.5px; color:var(--p-muted)}
+  .person .end{margin-left:auto; flex:none}
+  .menuitem{display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:14px 2px;
+    border-bottom:1px solid var(--p-line); font-size:15px; font-weight:600; min-height:54px}
+  .menuitem:last-child{border-bottom:0}
+  .menuitem .mi{width:36px;height:36px;border-radius:11px; display:grid;place-items:center; color:#fff; flex:none}
+  .menuitem .mv{margin-left:auto; color:var(--p-muted); font-size:13px; font-weight:500}
+  .menuitem .chev{color:#b7c4bf; flex:none}
+  .ledger{display:flex; align-items:center; gap:12px; padding:12px 2px; border-bottom:1px solid var(--p-line)}
+  .ledger:last-child{border-bottom:0}
+  .ledger .lt2{font-weight:700; font-size:14.5px}
+  .ledger .ld{font-size:12.5px; color:var(--p-muted)}
+  .ledger .amt{margin-left:auto; font-weight:800; font-size:16px; color:var(--brand)}
+  .empty{text-align:center; padding:38px 20px; color:var(--p-muted)}
+  .empty .eic{width:64px;height:64px;border-radius:50%; background:#e9f1ee; display:grid;place-items:center; margin:0 auto 13px; color:var(--brand)}
+  .empty b{color:var(--p-ink); display:block; font-size:15.5px; margin-bottom:4px}
+  .stars{display:flex; gap:6px; justify-content:center; margin:8px 0 4px}
+  .stars button{width:46px;height:46px; display:grid;place-items:center; color:#d5dfda}
+  .stars button.on{color:#f5a623}
+  .review{padding:12px 2px; border-bottom:1px solid var(--p-line)}
+  .review:last-child{border-bottom:0}
+  .codebox{background:#fdf6ec; border:1.5px dashed #e8b26a; border-radius:14px; padding:13px 16px;
+    display:flex; align-items:center; gap:12px; margin-bottom:12px}
+  .codebox .code{font-size:24px; font-weight:900; letter-spacing:.22em; color:#9a5b12}
+  /* login */
+  .login{padding:26px 4px 10px}
+  .logo{width:66px;height:66px;border-radius:20px; background:var(--brand); color:#fff; display:grid;place-items:center;
+    box-shadow:0 14px 28px rgba(14,107,82,.35); margin-bottom:18px}
+  .login h2{font-size:27px; margin:0 0 6px; line-height:1.25}
+  .login .sub{color:var(--p-muted); font-size:14px; margin:0 0 24px}
+  .idcard{display:flex; align-items:center; gap:14px; width:100%; text-align:left; background:#fff;
+    border:1.5px solid var(--p-line); border-radius:19px; padding:16px; margin-bottom:12px; min-height:82px}
+  .idcard:active{border-color:var(--brand); transform:scale(.99)}
+  .idcard .avatar{width:50px;height:50px;font-size:20px}
+  .idcard .n{font-weight:800; font-size:16.5px}
+  .idcard .d{font-size:13px; color:var(--p-muted)}
+  .idcard .tag{margin-left:auto; flex:none; font-size:12px; font-weight:700; padding:5px 11px; border-radius:999px; background:#e3f0eb; color:var(--brand)}
+  /* modal + toast (inside phone) */
+  .overlay{position:absolute; inset:0; background:rgba(12,26,21,.5); z-index:30; display:flex; align-items:flex-end}
+  .sheet{background:#fff; width:100%; border-radius:26px 26px 0 0; padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));
+    max-height:86%; overflow-y:auto; animation:up .22s ease}
+  @keyframes up{from{transform:translateY(26px); opacity:.4} to{transform:none; opacity:1}}
+  @media (prefers-reduced-motion: reduce){ .sheet{animation:none} html{scroll-behavior:auto} }
+  .sheet h3{margin:0 0 6px; font-size:18px}
+  .sheet .sd{color:var(--p-muted); font-size:14px; margin:0 0 16px}
+  .sheet input[type=text],.sheet textarea{width:100%; border:1.5px solid var(--p-line); border-radius:13px;
+    padding:12px 14px; font-size:15px; outline:none; margin-bottom:14px; background:#fff; color:var(--p-ink)}
+  .sheet textarea{min-height:84px; resize:vertical}
+  .sheet .codeinput{text-align:center; font-size:26px; font-weight:800; letter-spacing:.35em; padding:14px}
+  .toast{position:absolute; left:50%; bottom:172px; transform:translateX(-50%); z-index:40; max-width:86%; pointer-events:none;
+    background:#16241f; color:#fff; font-size:14px; font-weight:600; padding:12px 18px; border-radius:14px;
+    box-shadow:0 12px 28px rgba(0,0,0,.3); text-align:center; animation:up .2s ease}
+  .msg{display:flex; gap:12px; padding:13px 2px; border-bottom:1px solid var(--p-line)}
+  .msg:last-child{border-bottom:0}
+  .msg .mi{width:38px;height:38px;border-radius:12px; display:grid;place-items:center; color:#fff; flex:none}
+  .msg .mt{font-weight:700; font-size:14.5px}
+  .msg .md{font-size:13px; color:var(--p-muted)}
+  .msg .mtime{margin-left:auto; font-size:11.5px; color:#a7b6b0; flex:none}
+  .hero-cover{border-radius:20px; color:#fff; padding:20px; position:relative; overflow:hidden; margin-bottom:14px; min-height:150px;
+    display:flex; flex-direction:column; justify-content:flex-end}
+  .hero-cover .big{position:absolute; right:2px; top:-24px; font-size:110px; font-weight:900; opacity:.25; line-height:1}
+  .hero-cover h3{margin:8px 0 0; font-size:22px; line-height:1.3; position:relative}
+  .detail-actions{position:sticky; bottom:0; background:linear-gradient(transparent, var(--phone-bg) 26%);
+    padding:16px 0 4px; margin-top:6px}
+  @media (max-width: 920px){
+    .wrap{grid-template-columns:1fr; gap:26px; padding:14px 12px 44px}
+    .phone-col{order:-1; position:static}
+    .phone{width:100%; border-radius:34px; padding:7px}
+    .screen{border-radius:28px; height:calc(100dvh - 44px); min-height:560px}
+    .roles{grid-template-columns:1fr}
+    h1{font-size:32px}
+    .trow{grid-template-columns:1fr; gap:2px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ================= left : thesis panel ================= -->
+  <main>
+    <span class="eyebrow">毕业设计 · 可运行演示原型</span>
+    <h1>校园课外活动<br/>管理的<span class="hl">设计与实现</span></h1>
+    <p class="lede">一套跑得通的完整闭环：<b>组织者发布活动 → 管理员审核 → 学生报名 → 现场签到得积分 → 活动结束评价</b>。右侧手机里就是小程序本体，三种身份免密切换，点哪算哪，数据随操作实时变化。</p>
+
+    <section class="blk">
+      <h2><span class="no">1</span>答辩演示路线</h2>
+      <p class="sub">按顺序点，每一步会自动切好身份并跳到对应页面，你在手机里完成那一步的操作即可。</p>
+      <div class="route">
+        <button class="step" data-demo="publish"><span class="n">1</span><span><span class="t">组织者发布活动</span><br><span class="d">以摄影协会李社长身份进入，表单已预填，点「提交审核」</span></span><span class="go">去演示 →</span></button>
+        <button class="step" data-demo="audit"><span class="n">2</span><span><span class="t">管理员审核</span><br><span class="d">以校团委王老师身份进入待审核列表，通过或驳回并填理由</span></span><span class="go">去演示 →</span></button>
+        <button class="step" data-demo="signup"><span class="n">3</span><span><span class="t">学生报名</span><br><span class="d">以学生张小明身份浏览、搜索、筛选活动并报名（满员会被拦截）</span></span><span class="go">去演示 →</span></button>
+        <button class="step" data-demo="checkin"><span class="n">4</span><span><span class="t">现场签到得积分</span><br><span class="d">输入活动签到码签到，积分自动入账并生成流水</span></span><span class="go">去演示 →</span></button>
+        <button class="step" data-demo="review"><span class="n">5</span><span><span class="t">活动评价</span><br><span class="d">已结束活动打星写评价，再得 2 分评价奖励</span></span><span class="go">去演示 →</span></button>
+      </div>
+    </section>
+
+    <section class="blk" id="about">
+      <h2><span class="no">2</span>系统架构</h2>
+      <p class="sub">三层结构。演示版把业务层与数据层放在前端本地运行，正式版按同样的接口拆到后端即可。</p>
+      <div class="arch">
+        <div class="layer"><div class="lt">表现层<span>小程序端 · 本页右侧手机</span></div>
+          <div class="chips"><span class="chip">首页推荐</span><span class="chip">活动列表 / 搜索筛选</span><span class="chip">活动详情</span><span class="chip">发布表单</span><span class="chip">签到 / 评价弹窗</span><span class="chip">积分与排行榜</span><span class="chip">消息通知</span></div></div>
+        <div class="arrow">↓ 调用业务接口 ↓</div>
+        <div class="layer"><div class="lt">业务层<span>七个功能模块</span></div>
+          <div class="chips"><span class="chip">用户与角色权限</span><span class="chip">活动发布</span><span class="chip">报名（容量校验）</span><span class="chip">签到（签到码校验）</span><span class="chip">积分发放与流水</span><span class="chip">评价</span><span class="chip">审核（通过 / 驳回）</span></div></div>
+        <div class="arrow">↓ 读写数据 ↓</div>
+        <div class="layer"><div class="lt">数据层<span>六张数据表</span></div>
+          <div class="chips"><span class="chip">user 用户</span><span class="chip">activity 活动</span><span class="chip">enroll 报名</span><span class="chip">points_log 积分流水</span><span class="chip">review 评价</span><span class="chip">notice 通知</span></div></div>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2><span class="no">3</span>数据库表设计</h2>
+      <p class="sub">论文里可直接按此画 E-R 图：用户 1—n 活动、用户 n—n 活动（经报名表）、活动 1—n 评价。</p>
+      <div class="card">
+        <div class="trow"><span class="tn">user</span><span class="tf"><b>id</b> 主键 · name 姓名 · role 角色（学生/组织者/管理员）· dept 学院/组织 · points 积分余额</span></div>
+        <div class="trow"><span class="tn">activity</span><span class="tf"><b>id</b> 主键 · title 标题 · category 分类 · start_time 时间 · place 地点 · capacity 名额 · enrolled 已报名 · points 积分 · checkin_code 签到码 · status 状态（待审核/报名中/已结束/已驳回）· organizer_id 发布者外键</span></div>
+        <div class="trow"><span class="tn">enroll</span><span class="tf"><b>id</b> 主键 · user_id 学生外键 · activity_id 活动外键 · checked 是否签到 · enroll_time 报名时间（user_id + activity_id 唯一，防重复报名）</span></div>
+        <div class="trow"><span class="tn">points_log</span><span class="tf"><b>id</b> 主键 · user_id 外键 · amount 增减分值 · reason 来源（签到/评价）· created_at 时间</span></div>
+        <div class="trow"><span class="tn">review</span><span class="tf"><b>id</b> 主键 · user_id 外键 · activity_id 外键 · stars 星级 1–5 · content 内容 · created_at 时间</span></div>
+        <div class="trow"><span class="tn">notice</span><span class="tf"><b>id</b> 主键 · to_role 接收角色 · title 标题 · content 内容 · created_at 时间</span></div>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2><span class="no">4</span>三类角色功能</h2>
+      <p class="sub">权限在界面和操作两层都做了区分：学生看不到待审核活动，组织者只能管自己发布的，管理员能审核全部。</p>
+      <div class="roles">
+        <div class="role-card"><h3>学生</h3><div class="who">张小明 · 计算机学院</div>
+          <ul><li>浏览 / 搜索 / 按分类筛选活动</li><li>报名与取消报名</li><li>输入签到码签到</li><li>积分余额、流水与排行榜</li><li>活动结束后星级评价</li><li>接收报名、审核等通知</li></ul></div>
+        <div class="role-card"><h3>组织者</h3><div class="who">李社长 · 摄影协会</div>
+          <ul><li>发布活动并提交审核</li><li>查看自己活动的报名名单</li><li>查看签到码、手动补签</li><li>结束活动，开启评价</li><li>删除自己发布的活动</li></ul></div>
+        <div class="role-card"><h3>管理员</h3><div class="who">王老师 · 校团委</div>
+          <ul><li>数据概览（活动/报名/待审）</li><li>审核活动：通过 / 驳回填理由</li><li>直接发布活动（免审核）</li><li>查看全部活动与报名名单</li><li>下架任意活动</li></ul></div>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2><span class="no">5</span>演示账号</h2>
+      <p class="sub">免密登录，点任意一行直接以该身份进入手机端；手机里「我的 → 切换角色」也能换。</p>
+      <div class="card" style="padding:6px 18px">
+        <button class="acct" data-login="student"><span class="avatar" style="background:#0e6b52">张</span><span><span class="an">张小明</span><br><span class="ad">学生 · 学号 2023010101 · 已报名摄影采风，待签到</span></span><span class="go">进入 →</span></button>
+        <button class="acct" data-login="organizer"><span class="avatar" style="background:#e86a33">李</span><span><span class="an">李社长</span><br><span class="ad">组织者 · 摄影协会会长 · 已发布摄影采风</span></span><span class="go">进入 →</span></button>
+        <button class="acct" data-login="admin"><span class="avatar" style="background:#31517d">王</span><span><span class="an">王老师</span><br><span class="ad">管理员 · 校团委 · 有 2 个活动待审核</span></span><span class="go">进入 →</span></button>
+      </div>
+    </section>
+
+    <section class="blk">
+      <div class="note"><b>关于这套演示：</b>活动、报名、积分均为内置演示数据，保存在页面内存中，刷新即恢复初始状态，方便反复演示。正式版迁移路径：前端换微信小程序（WXML/WXSS）或 uni-app，业务层拆为后端接口（如 Spring Boot / Node.js），数据层落 MySQL，上表结构可直接建表。</div>
+    </section>
+
+    <footer>校园课外活动管理的设计与实现 · 毕业设计演示原型</footer>
+  </main>
+
+  <!-- ================= right : phone ================= -->
+  <div class="phone-col">
+    <div class="phone">
+      <div class="screen" id="screen">
+        <div class="statusbar"><span id="clock">9:41</span>
+          <span class="sicons">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><path d="M23.5 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" opacity=".4"/></svg>
+          </span>
+        </div>
+        <div class="appbar" id="appbar"></div>
+        <div class="viewport" id="viewport"></div>
+        <nav class="tabbar" id="tabbar"></nav>
+        <div id="overlay-root"></div>
+        <div id="toast-root"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================= icons ================= */
+var ICONS = {
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
+  compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M4 12h16"/>',
+  shield:'<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/>',
+  star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.4 4-5 7.5-5s6.3 1.6 7.5 5"/>',
+  bell:'<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  pin:'<path d="M12 21s-6.5-5.3-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.7 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.4"/>',
+  users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.9-3.2 3.4-4.8 6.5-4.8s5.6 1.6 6.5 4.8"/><path d="M16 5.4a3.5 3.5 0 0 1 0 6.2M18.6 15.6c1.5.7 2.5 2 3 4.4"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  check:'<path d="m4.5 12.5 5 5 10-11"/>',
+  chev:'<path d="m9 5 7 7-7 7"/>',
+  back:'<path d="m15 5-7 7 7 7"/>',
+  camera:'<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="14" r="3.6"/>',
+  heart:'<path d="M12 20.5C6 16.5 3 13.3 3 9.6A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 9 2.6c0 3.7-3 6.9-9 10.9Z"/>',
+  book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5V4.5M19 18v3H6.5"/>',
+  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H4.5a3.5 3.5 0 0 0 3.6 3.5M16 5h3.5a3.5 3.5 0 0 1-3.6 3.5M12 13v4M8.5 20.5h7M12 17l-1.8 3.5h3.6z"/>',
+  bulb:'<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 1 3.3 11c-.6.4-1 1-1.1 2H9.8c-.1-1-.5-1.6-1.1-2A6 6 0 0 1 12 3Z"/>',
+  coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.2c-.7-.8-1.8-1.2-3-1.2-1.7 0-3 .9-3 2.1 0 2.9 6 1.5 6 4 0 1.2-1.3 2.1-3 2.1-1.2 0-2.3-.5-3-1.3"/>',
+  list:'<path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><circle cx="4.5" cy="6.5" r="1.1" fill="currentColor"/><circle cx="4.5" cy="12" r="1.1" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1.1" fill="currentColor"/>',
+  swap:'<path d="M7 4 3.5 7.5 7 11"/><path d="M3.5 7.5H17a3.5 3.5 0 0 1 3.5 3.5v.5"/><path d="m17 20 3.5-3.5L17 13"/><path d="M20.5 16.5H7A3.5 3.5 0 0 1 3.5 13v-.5"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="1.1" fill="currentColor"/>',
+  reset:'<path d="M4.5 9A8 8 0 1 1 4 14"/><path d="M4 4v5h5"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  msg:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9A1.5 1.5 0 0 1 18.5 16H9l-5 4z"/>',
+  cap:'<path d="m12 5 10 4.5L12 14 2 9.5z"/><path d="M6.5 11.5V16c0 1.7 2.5 3 5.5 3s5.5-1.3 5.5-3v-4.5M22 9.5V15"/>'
+};
+function icon(name, size){
+  size = size || 22;
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||'')+'</svg>';
+}
+function starIcon(filled, size){
+  size = size || 20;
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="'+(filled?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">'+ICONS.star+'</svg>';
+}
+
+/* ================= data ================= */
+var CATS = [
+  {name:'文体艺术', icon:'camera', color:'linear-gradient(140deg,#7b4fa6,#a06bc4)'},
+  {name:'公益志愿', icon:'heart',  color:'linear-gradient(140deg,#d14d6e,#e87a92)'},
+  {name:'学术讲座', icon:'book',   color:'linear-gradient(140deg,#31517d,#4a74a8)'},
+  {name:'体育健身', icon:'trophy', color:'linear-gradient(140deg,#0e6b52,#159a74)'},
+  {name:'创新实践', icon:'bulb',   color:'linear-gradient(140deg,#c46a12,#e89b3c)'}
+];
+function catOf(name){ for(var i=0;i<CATS.length;i++) if(CATS[i].name===name) return CATS[i]; return CATS[0]; }
+
+var NAME_POOL = ['刘子涵','陈思远','赵一诺','周天宇','吴佳怡','郑浩然','孙雨桐','马俊杰','胡晓彤','林子墨','何嘉欣','罗文博','梁诗涵','宋子睿','谢欣怡','韩东旭','唐婉婷','冯子豪','于晓萌','董一凡'];
+
+function freshState(){
+  var acts = [
+    {id:1, title:'校园摄影采风：冬日光影', cat:'文体艺术', time:'2027-01-03 09:00', place:'图书馆前广场集合', cap:30, enrolled:18, points:10, code:'260103', status:'open', org:'摄影协会', orgId:'organizer', desc:'带上相机或手机，跟随摄影协会骨干走遍校园冬日取景点，学习构图与光影运用。优秀作品将入选校内摄影展，器材可现场借用三脚架。'},
+    {id:2, title:'敬老院暖冬志愿服务', cat:'公益志愿', time:'2027-01-04 08:30', place:'校门口集合乘车', cap:20, enrolled:20, points:15, code:'260104', status:'open', org:'青年志愿者协会', orgId:'other1', desc:'陪老人聊天、整理房间、表演小节目。需自备水杯，活动提供志愿者马甲与午餐，服务时长计入志愿服务记录。'},
+    {id:3, title:'AI 产品设计分享会', cat:'学术讲座', time:'2027-01-05 19:00', place:'大学生活动中心报告厅', cap:120, enrolled:86, points:5, code:'260105', status:'open', org:'计算机学院', orgId:'other2', desc:'邀请行业设计师分享 AI 产品从 0 到 1 的设计流程，含智能体交互、生成状态设计与作品集答疑，适合设计与计算机相关专业同学。'},
+    {id:4, title:'羽毛球友谊赛（双打）', cat:'体育健身', time:'2027-01-06 14:00', place:'体育馆二楼羽毛球场', cap:32, enrolled:24, points:8, code:'260106', status:'open', org:'羽毛球社', orgId:'other3', desc:'双打淘汰赛，自由组队或现场配对。球拍可借用，请穿运动鞋入场，前三名有奖品。'},
+    {id:5, title:'创新创业项目路演夜', cat:'创新实践', time:'2027-01-07 18:30', place:'创新创业学院路演厅', cap:60, enrolled:41, points:10, code:'260107', status:'open', org:'创新创业学院', orgId:'other4', desc:'8 支学生团队路演，评委现场点评。观众可投票选出人气项目，有意向组队参赛的同学不要错过。'},
+    {id:6, title:'冬日市集摊位招募', cat:'文体艺术', time:'2027-01-09 10:00', place:'中心广场', cap:40, enrolled:0, points:6, code:'260109', status:'pending', org:'学生会', orgId:'other5', desc:'手工、旧书、文创摊位招募中，摊主需提前布置，活动收益自理，学校提供桌椅与电源。'},
+    {id:7, title:'实验室开放日：机器人体验', cat:'学术讲座', time:'2027-01-10 09:30', place:'工程楼 B 座 301', cap:50, enrolled:0, points:8, code:'260110', status:'pending', org:'机器人协会', orgId:'other6', desc:'参观智能机器人实验室，亲手操控机械臂与巡线小车，名额有限请提前报名。'},
+    {id:8, title:'迎新晚会志愿者', cat:'公益志愿', time:'2026-12-20 17:00', place:'大礼堂', cap:40, enrolled:38, points:12, code:'251220', status:'ended', org:'校团委', orgId:'admin', desc:'负责晚会检票、引导与后台协助，活动已圆满结束，感谢每一位志愿者。'},
+    {id:9, title:'河道清理公益行', cat:'公益志愿', time:'2026-12-13 08:00', place:'校西门集合', cap:30, enrolled:27, points:10, code:'251213', status:'ended', org:'青年志愿者协会', orgId:'other1', desc:'沿校外河道清理垃圾并做环保宣传，工具与手套由协会提供。'},
+    {id:10, title:'篮球三对三挑战赛', cat:'体育健身', time:'2027-01-08 15:00', place:'室外篮球场 1–4 号', cap:48, enrolled:33, points:8, code:'260108', status:'open', org:'篮球社', orgId:'other7', desc:'三对三半场淘汰赛，每队 3–4 人，报名时备注队名。裁判由体育部同学担任。'}
+  ];
+  acts.forEach(function(a){
+    a.participants = [];
+    var n = Math.min(a.enrolled, 8);
+    for(var i=0;i<n;i++){
+      a.participants.push({name:NAME_POOL[(a.id*3+i)%NAME_POOL.length], dept:['计算机学院','文学院','经管学院','外国语学院','机电学院'][(a.id+i)%5], checked: a.status==='ended' ? i<7 : false});
+    }
+  });
+  // student is enrolled in 1 (not checked), 8 & 9 (checked)
+  [1,8,9].forEach(function(id){
+    var a = acts.filter(function(x){return x.id===id})[0];
+    a.participants.unshift({name:'张小明', dept:'计算机学院', checked: id!==1, me:true});
+  });
+  return {
+    users:{
+      student:  {key:'student',  name:'张小明', role:'学生',   dept:'计算机学院 · 2023级', idNo:'学号 2023010101', color:'#0e6b52', points:47},
+      organizer:{key:'organizer',name:'李社长', role:'组织者', dept:'摄影协会会长',       idNo:'工号/学号 2022010815', color:'#e86a33', points:86},
+      admin:    {key:'admin',    name:'王老师', role:'管理员', dept:'校团委',             idNo:'工号 T2016032', color:'#31517d', points:0}
+    },
+    activities: acts,
+    enrollments:[ {actId:1, checked:false}, {actId:8, checked:true}, {actId:9, checked:true} ],
+    ledger:[
+      {amount:12, reason:'迎新晚会志愿者 · 签到积分', time:'2026-12-20 17:05'},
+      {amount:10, reason:'河道清理公益行 · 签到积分', time:'2026-12-13 08:10'},
+      {amount:5,  reason:'学术讲座 · 签到积分', time:'2026-12-06 19:02'},
+      {amount:20, reason:'校运会志愿者 · 签到积分', time:'2026-11-15 08:00'}
+    ],
+    reviews:[
+      {actId:9, user:'张小明', stars:5, content:'组织得很细致，工具都备好了，走完一圈河道成就感满满。', time:'2026-12-13 12:30'},
+      {actId:8, user:'刘子涵', stars:5, content:'后台氛围特别好，老师还给我们准备了热奶茶。', time:'2026-12-20 22:10'},
+      {actId:8, user:'陈思远', stars:4, content:'检票口有点挤，其他都很好，下次还来。', time:'2026-12-20 22:26'}
+    ],
+    notices:[
+      {to:'student',   title:'报名成功', content:'你已报名「校园摄影采风：冬日光影」，请于 1月3日 09:00 到图书馆前广场集合签到。', time:'昨天 20:14', ic:'check', color:'#0e6b52'},
+      {to:'organizer', title:'活动报名提醒', content:'「校园摄影采风：冬日光影」已有 18 人报名，名额还剩 12 个。', time:'今天 08:30', ic:'users', color:'#e86a33'},
+      {to:'admin',     title:'有新的活动待审核', content:'「冬日市集摊位招募」「实验室开放日：机器人体验」等待审核。', time:'今天 09:02', ic:'shield', color:'#31517d'}
+    ]
+  };
+}
+
+var S = freshState();
+var me = null;                 // current user object
+var view = 'login';            // login|home|list|detail|publish|mine|points|profile|people|msgs
+var viewArg = null;            // activity id etc.
+var tab = 'home';
+var listFilter = {q:'', cat:'全部', status:'全部'};
+var mineTab = '';
+var publishPrefill = null;
+var reviewStars = 5;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function actById(id){ return S.activities.filter(function(a){return a.id===id})[0]; }
+function myEnroll(id){ return S.enrollments.filter(function(e){return e.actId===id})[0]; }
+function myReview(id){ return S.reviews.filter(function(r){return r.actId===id && r.user==='张小明'})[0]; }
+function visibleActs(){
+  return S.activities.filter(function(a){
+    if(me.key==='admin') return true;
+    if(a.status==='pending'||a.status==='rejected') return a.orgId===me.key;
+    return true;
+  });
+}
+function statusPill(a){
+  if(a.status==='pending') return '<span class="pill wait">待审核</span>';
+  if(a.status==='rejected') return '<span class="pill rej">已驳回</span>';
+  if(a.status==='ended') return '<span class="pill done">已结束</span>';
+  if(a.enrolled>=a.cap) return '<span class="pill full">已满员</span>';
+  return '<span class="pill open">报名中</span>';
+}
+function fmtTime(t){
+  var m=/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}:\d{2})/.exec(t);
+  if(!m) return t;
+  return parseInt(m[2],10)+'月'+parseInt(m[3],10)+'日 '+m[4];
+}
+function nowStr(){
+  var d=new Date(), p=function(n){return (n<10?'0':'')+n};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function notify(to,title,content,ic,color){
+  S.notices.unshift({to:to,title:title,content:content,time:'刚刚',ic:ic||'bell',color:color||'#0e6b52'});
+}
+var toastTimer=null;
+function toast(msg){
+  $('toast-root').innerHTML='<div class="toast">'+esc(msg)+'</div>';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ $('toast-root').innerHTML=''; },2600);
+}
+/* ================= chrome ================= */
+var TITLES = {home:'校园活动', list:'全部活动', detail:'活动详情', publish:'发布活动', mine:'我的活动', points:'我的积分', profile:'我的', people:'报名名单', msgs:'消息通知'};
+function go(v, arg, tabName){
+  view=v; viewArg=(arg===undefined?null:arg);
+  if(tabName) tab=tabName;
+  else if(v==='home') tab='home';
+  else if(v==='list') tab='list';
+  else if(v==='points') tab='points';
+  else if(v==='profile'||v==='mine') tab='profile';
+  closeSheet();
+  render();
+  $('viewport').scrollTop=0;
+}
+function render(){
+  renderBar(); renderTabs();
+  var vp=$('viewport');
+  if(view==='login') vp.innerHTML=vLogin();
+  else if(view==='home') vp.innerHTML=vHome();
+  else if(view==='list') vp.innerHTML=vList();
+  else if(view==='detail') vp.innerHTML=vDetail(viewArg);
+  else if(view==='publish') vp.innerHTML=vPublish();
+  else if(view==='mine') vp.innerHTML=vMine();
+  else if(view==='points') vp.innerHTML=vPoints();
+  else if(view==='profile') vp.innerHTML=vProfile();
+  else if(view==='people') vp.innerHTML=vPeople(viewArg);
+  else if(view==='msgs') vp.innerHTML=vMsgs();
+}
+function renderBar(){
+  var bar=$('appbar');
+  if(view==='login'||!me){ bar.innerHTML=''; bar.style.display='none'; return; }
+  bar.style.display='flex';
+  var sub = (view==='detail'||view==='publish'||view==='people'||view==='msgs'||view==='mine');
+  var unread = S.notices.filter(function(n){return n.to===me.key}).length;
+  bar.innerHTML =
+    (sub ? '<button class="iconbtn" data-act="back" aria-label="返回">'+icon('back',20)+'</button>' : '') +
+    '<div class="title">'+esc(TITLES[view]||'')+'</div>' +
+    '<span class="rolechip">'+esc(me.role)+' · '+esc(me.name)+'</span>' +
+    '<button class="iconbtn" data-act="msgs" aria-label="消息通知">'+icon('bell',20)+(unread?'<span class="badge">'+unread+'</span>':'')+'</button>';
+}
+function renderTabs(){
+  var tb=$('tabbar');
+  if(view==='login'||!me){ tb.innerHTML=''; tb.style.display='none'; return; }
+  tb.style.display='grid';
+  var center = me.key==='student' ? {ic:'scan',label:'签到'} : me.key==='organizer' ? {ic:'plus',label:'发布'} : {ic:'shield',label:'审核'};
+  function t(name,ic,label){
+    return '<button class="tab'+(tab===name?' on':'')+'" data-act="tab" data-v="'+name+'">'+icon(ic,23)+'<span>'+label+'</span></button>';
+  }
+  tb.innerHTML = t('home','home','首页') + t('list','compass','活动') +
+    '<button class="tab center" data-act="center"><span class="fab">'+icon(center.ic,24)+'</span><span>'+center.label+'</span></button>' +
+    t('points','coin','积分') + t('profile','user','我的');
+}
+
+/* ================= components ================= */
+function actCard(a){
+  var c=catOf(a.cat), pct=a.cap?Math.min(100,Math.round(a.enrolled/a.cap*100)):0;
+  return '<button class="act" data-act="detail" data-v="'+a.id+'">' +
+    '<span class="cover" style="background:'+c.color+'"><span class="big">'+esc(a.title.charAt(0))+'</span>' +
+    '<span class="cc">'+esc(a.cat)+'</span><span class="cp">+'+a.points+' 积分</span></span>' +
+    '<span class="body"><span class="t">'+esc(a.title)+'</span>' +
+    '<span class="meta">'+icon('cal',14)+esc(fmtTime(a.time))+'</span>' +
+    '<span class="meta">'+icon('pin',14)+esc(a.place)+'</span>' +
+    '<span class="foot"><span class="bar"><i style="width:'+pct+'%"></i></span>' +
+    '<span class="small muted">'+a.enrolled+'/'+a.cap+'人</span>'+statusPill(a)+'</span></span></button>';
+}
+function emptyBox(title,desc){
+  return '<div class="empty"><div class="eic">'+icon('compass',30)+'</div><b>'+esc(title)+'</b>'+esc(desc)+'</div>';
+}
+
+/* ================= views ================= */
+function vLogin(){
+  function card(key,desc){
+    var u=S.users[key];
+    return '<button class="idcard" data-act="login" data-v="'+key+'">' +
+      '<span class="avatar" style="background:'+u.color+'">'+esc(u.name.charAt(0))+'</span>' +
+      '<span><span class="n">'+esc(u.name)+'</span><br><span class="d">'+esc(desc)+'</span></span>' +
+      '<span class="tag">'+esc(u.role)+'</span></button>';
+  }
+  return '<div class="login">' +
+    '<div class="logo">'+icon('cap',34)+'</div>' +
+    '<h2>校园课外活动<br/>管理小程序</h2>' +
+    '<p class="sub">活动发布 · 报名签到 · 积分评价 · 审核管理<br/>选择身份进入演示，三种角色可随时切换。</p>' +
+    card('student','计算机学院 · 已报名摄影采风，待签到') +
+    card('organizer','摄影协会会长 · 可发布活动、看报名名单') +
+    card('admin','校团委 · 有 2 个活动待审核') +
+    '<p class="small muted" style="text-align:center;margin-top:18px">演示账号免密登录 · 数据为内置演示数据</p></div>';
+}
+
+function vHome(){
+  var open=S.activities.filter(function(a){return a.status==='open'});
+  var totalEnroll=S.activities.reduce(function(s,a){return s+a.enrolled},0);
+  var pending=S.activities.filter(function(a){return a.status==='pending'});
+  var html='';
+  html+='<div class="banner"><h3>'+esc(me.name)+'，你好</h3><p>'+esc(me.dept)+' · '+
+    (me.key==='student'?'看看这周有什么活动可以参加':me.key==='organizer'?'管理你发布的活动，查看报名情况':'全校活动都在这里审核与监管')+'</p>' +
+    '<div class="bstats"><span><b>'+open.length+'</b><span>报名中活动</span></span>' +
+    '<span><b>'+totalEnroll+'</b><span>累计报名人次</span></span>' +
+    (me.key==='admin'
+      ? '<span><b>'+pending.length+'</b><span>待审核</span></span>'
+      : '<span><b>'+me.points+'</b><span>我的积分</span></span>') +
+    '</div></div>';
+  html+='<div style="height:14px"></div>';
+  html+='<button class="searchbar" data-act="go-list">'+icon('search',19)+'<span>搜索活动，如：摄影 / 志愿 / 篮球</span></button>';
+  html+='<div class="catgrid">'+CATS.map(function(c){
+    return '<button class="cat" data-act="cat" data-v="'+c.name+'"><span class="ci" style="background:'+c.color+'">'+icon(c.icon,20)+'</span>'+c.name+'</button>';
+  }).join('')+'</div>';
+
+  if(me.key==='student'){
+    var upcoming=S.enrollments.map(function(e){return {e:e,a:actById(e.actId)}})
+      .filter(function(x){return x.a && x.a.status==='open'});
+    html+='<div class="p-h">我即将参加</div>';
+    html+= upcoming.length ? upcoming.map(function(x){ return actCard(x.a); }).join('')
+      : '<div class="p-card muted">还没有报名的活动，去活动页看看吧。</div>';
+  }
+  if(me.key==='organizer'){
+    var mine=S.activities.filter(function(a){return a.orgId==='organizer'});
+    html+='<div class="p-h">我发布的活动<button class="more" data-act="publish">+ 发布新活动</button></div>';
+    html+= mine.length ? mine.map(actCard).join('') : '<div class="p-card muted">还没有发布活动，点右上角发布第一个。</div>';
+  }
+  if(me.key==='admin'){
+    html+='<div class="p-h">数据概览</div><div class="statgrid">' +
+      '<div class="stat"><b>'+S.activities.length+'</b><span>全部活动</span></div>' +
+      '<div class="stat"><b>'+open.length+'</b><span>报名中</span></div>' +
+      '<div class="stat"><b>'+pending.length+'</b><span>待审核</span></div>' +
+      '<div class="stat"><b>'+totalEnroll+'</b><span>报名人次</span></div></div>';
+    html+='<div class="p-h">待审核活动'+(pending.length?'<button class="more" data-act="audit-list">去审核 →</button>':'')+'</div>';
+    html+= pending.length ? pending.map(actCard).join('') : '<div class="p-card muted">暂无待审核活动，全部处理完毕。</div>';
+  }
+  var hot=open.slice().sort(function(x,y){return y.enrolled-x.enrolled}).slice(0,4);
+  html+='<div class="p-h">热门活动<button class="more" data-act="go-list">全部活动 →</button></div>';
+  html+=hot.map(actCard).join('');
+  return html;
+}
+
+function filteredActs(){
+  return visibleActs().filter(function(a){
+    if(listFilter.cat!=='全部' && a.cat!==listFilter.cat) return false;
+    if(listFilter.status==='报名中' && a.status!=='open') return false;
+    if(listFilter.status==='待审核' && a.status!=='pending') return false;
+    if(listFilter.status==='已结束' && a.status!=='ended') return false;
+    if(listFilter.q && (a.title+a.cat+a.place+a.org).indexOf(listFilter.q)<0) return false;
+    return true;
+  });
+}
+function listResultsHTML(){
+  var list=filteredActs();
+  if(!list.length) return emptyBox('没有找到活动','换个关键词或分类试试。');
+  return '<p class="small muted" style="margin:0 2px 10px">共 '+list.length+' 个活动</p>'+list.map(actCard).join('');
+}
+function vList(){
+  var cats=['全部'].concat(CATS.map(function(c){return c.name}));
+  var stats=['全部','报名中','已结束'];
+  if(me.key!=='student') stats.splice(2,0,'待审核');
+  return '<div class="searchbar">'+icon('search',19)+
+    '<input id="q" aria-label="搜索活动" type="text" placeholder="搜索活动名称、地点、组织" value="'+esc(listFilter.q)+'" autocomplete="off"></div>' +
+    '<div class="chips-row">'+cats.map(function(c){
+      return '<button class="fchip'+(listFilter.cat===c?' on':'')+'" data-act="fcat" data-v="'+c+'">'+c+'</button>';
+    }).join('')+'</div>' +
+    '<div class="chips-row">'+stats.map(function(s){
+      return '<button class="fchip'+(listFilter.status===s?' on':'')+'" data-act="fstatus" data-v="'+s+'">'+s+'</button>';
+    }).join('')+'</div>' +
+    '<div id="list-results">'+listResultsHTML()+'</div>';
+}
+function vDetail(id){
+  var a=actById(id);
+  if(!a) return emptyBox('活动不存在','它可能已被删除。');
+  var c=catOf(a.cat), en=myEnroll(id), rv=myReview(id);
+  var isOwner = a.orgId===me.key, isAdmin = me.key==='admin';
+  var reviews=S.reviews.filter(function(r){return r.actId===id});
+  var html='<div class="hero-cover" style="background:'+c.color+'"><span class="big">'+esc(a.title.charAt(0))+'</span>' +
+    '<span>'+statusPill(a)+'</span><h3>'+esc(a.title)+'</h3></div>';
+  html+='<div class="p-card">' +
+    '<div class="kv"><span class="k">'+icon('cal',16)+'时间</span><span class="v">'+esc(a.time)+'</span></div>' +
+    '<div class="kv"><span class="k">'+icon('pin',16)+'地点</span><span class="v">'+esc(a.place)+'</span></div>' +
+    '<div class="kv"><span class="k">'+icon('users',16)+'名额</span><span class="v">已报名 '+a.enrolled+' / '+a.cap+' 人'+(a.enrolled>=a.cap?'（已满员）':'，还剩 '+(a.cap-a.enrolled)+' 个')+'</span></div>' +
+    '<div class="kv"><span class="k">'+icon('coin',16)+'积分</span><span class="v">签到得 '+a.points+' 分</span></div>' +
+    '<div class="kv"><span class="k">'+icon('cap',16)+'组织</span><span class="v">'+esc(a.org)+'</span></div>' +
+    '<div class="kv"><span class="k">'+icon('compass',16)+'分类</span><span class="v">'+esc(a.cat)+'</span></div></div>';
+  if(a.status==='rejected' && a.rejectReason)
+    html+='<div class="p-card" style="border-color:#f0c4c4;background:#fdf3f3"><b style="color:#c23333">驳回理由</b><div style="margin-top:4px">'+esc(a.rejectReason)+'</div></div>';
+  html+='<div class="p-h">活动介绍</div><div class="p-card" style="line-height:1.75">'+esc(a.desc)+'</div>';
+  if(isOwner||isAdmin){
+    if(a.status==='open'||a.status==='ended')
+      html+='<div class="codebox">'+icon('scan',26)+'<div><div class="small muted">现场签到码（出示给参加者输入）</div><div class="code">'+esc(a.code)+'</div></div></div>';
+  }
+  if(reviews.length){
+    var avg=(reviews.reduce(function(s,r){return s+r.stars},0)/reviews.length).toFixed(1);
+    html+='<div class="p-h">活动评价 <span class="small muted" style="font-weight:500">平均 '+avg+' 分 · '+reviews.length+' 条</span></div><div class="p-card">' +
+      reviews.map(function(r){
+        return '<div class="review"><div style="display:flex;align-items:center;gap:8px"><b>'+esc(r.user)+'</b>' +
+          '<span style="color:#f5a623;display:inline-flex">'+[1,2,3,4,5].map(function(i){return starIcon(i<=r.stars,15)}).join('')+'</span>' +
+          '<span class="small muted" style="margin-left:auto">'+esc(r.time)+'</span></div>' +
+          '<div style="margin-top:5px">'+esc(r.content)+'</div></div>';
+      }).join('')+'</div>';
+  }
+  /* actions */
+  var act='';
+  if(me.key==='student'){
+    if(a.status==='open'){
+      if(!en) act = a.enrolled>=a.cap
+        ? '<button class="btn block" disabled>名额已满</button>'
+        : '<button class="btn block" data-act="enroll" data-v="'+a.id+'">立即报名</button>';
+      else if(!en.checked) act='<div class="btnrow"><button class="btn ghost" data-act="cancel-enroll" data-v="'+a.id+'">取消报名</button>' +
+        '<button class="btn warn" data-act="checkin" data-v="'+a.id+'">'+icon('scan',19)+'现场签到</button></div>';
+      else act='<button class="btn block" disabled>已签到 · 积分已入账</button>';
+    } else if(a.status==='ended'){
+      if(en && en.checked && !rv) act='<button class="btn block warn" data-act="review" data-v="'+a.id+'">'+icon('star',19)+'写评价（+2 分）</button>';
+      else if(rv) act='<button class="btn block" disabled>已评价 · 感谢反馈</button>';
+      else act='<button class="btn block" disabled>活动已结束</button>';
+    } else act='<button class="btn block" disabled>活动审核中，暂不可报名</button>';
+  } else {
+    var btns=[];
+    if(a.status==='pending' && isAdmin){
+      btns.push('<button class="btn danger" data-act="reject" data-v="'+a.id+'">驳回</button>');
+      btns.push('<button class="btn" data-act="approve" data-v="'+a.id+'">'+icon('check',19)+'审核通过</button>');
+    }
+    if(a.status==='pending' && isOwner && !isAdmin)
+      btns.push('<button class="btn block" disabled>等待管理员审核</button>');
+    if((a.status==='open'||a.status==='ended') && (isOwner||isAdmin))
+      btns.push('<button class="btn ghost" data-act="people" data-v="'+a.id+'">'+icon('users',19)+'报名名单（'+a.enrolled+'）</button>');
+    if(a.status==='open' && (isOwner||isAdmin))
+      btns.push('<button class="btn warn" data-act="end" data-v="'+a.id+'">结束活动</button>');
+    if(isOwner||isAdmin)
+      btns.push('<button class="btn danger" data-act="delete" data-v="'+a.id+'">删除</button>');
+    act='<div class="btnrow" style="flex-wrap:wrap">'+btns.join('')+'</div>';
+  }
+  html+='<div class="detail-actions">'+act+'</div>';
+  return html;
+}
+
+function vPublish(){
+  var p=publishPrefill||{};
+  var opts=CATS.map(function(c){return '<option'+(p.cat===c.name?' selected':'')+'>'+c.name+'</option>'}).join('');
+  return '<div class="p-card">' +
+    '<div class="field"><label>活动标题 <i>*</i></label><input id="f-title" aria-label="活动标题" type="text" placeholder="如：校园歌手大赛海选" value="'+esc(p.title||'')+'"></div>' +
+    '<div class="grid2"><div class="field"><label>活动分类 <i>*</i></label><select id="f-cat" aria-label="活动分类">'+opts+'</select></div>' +
+    '<div class="field"><label>签到积分 <i>*</i></label><input id="f-points" aria-label="签到积分" type="number" min="1" max="50" value="'+(p.points||10)+'"></div></div>' +
+    '<div class="field"><label>活动时间 <i>*</i></label><input id="f-time" aria-label="活动时间" type="datetime-local" value="'+esc(p.time||'2027-01-12T14:00')+'"></div>' +
+    '<div class="field"><label>活动地点 <i>*</i></label><input id="f-place" aria-label="活动地点" type="text" placeholder="如：大学生活动中心" value="'+esc(p.place||'')+'"></div>' +
+    '<div class="field"><label>名额上限 <i>*</i></label><input id="f-cap" aria-label="名额上限" type="number" min="1" max="500" value="'+(p.cap||50)+'"></div>' +
+    '<div class="field"><label>活动介绍 <i>*</i></label><textarea id="f-desc" aria-label="活动介绍" placeholder="介绍活动内容、参加方式、注意事项…">'+esc(p.desc||'')+'</textarea>' +
+    '<div class="hint">签到码由系统自动生成，审核通过后在活动详情页查看。</div></div>' +
+    '<div class="detail-actions"><button class="btn block" data-act="submit-publish">'+(me.key==='admin'?'直接发布':'提交审核')+'</button></div>' +
+    (me.key==='admin'
+      ? '<p class="small muted" style="text-align:center;margin:12px 0 0">管理员发布的活动免审核，直接进入报名中。</p>'
+      : '<p class="small muted" style="text-align:center;margin:12px 0 0">提交后进入待审核，管理员通过后学生即可报名。</p>') +
+    '</div>';
+}
+
+function vMine(){
+  var tabs, list=[];
+  if(me.key==='student'){
+    tabs=['报名记录','我的评价'];
+    if(!mineTab||tabs.indexOf(mineTab)<0) mineTab=tabs[0];
+    var head='<div class="chips-row">'+tabs.map(function(t){
+      return '<button class="fchip'+(mineTab===t?' on':'')+'" data-act="minetab" data-v="'+t+'">'+t+'</button>'}).join('')+'</div>';
+    if(mineTab==='报名记录'){
+      var items=S.enrollments.map(function(e){return {e:e,a:actById(e.actId)}}).filter(function(x){return x.a});
+      if(!items.length) return head+emptyBox('暂无报名记录','去活动页报名一个活动吧。');
+      return head+items.map(function(x){
+        var tag=x.e.checked?'<span class="pill open">已签到</span>':(x.a.status==='ended'?'<span class="pill done">未签到</span>':'<span class="pill wait">待签到</span>');
+        return '<div>'+actCard(x.a).replace(statusPill(x.a), tag)+'</div>';
+      }).join('');
+    }
+    var rvs=S.reviews.filter(function(r){return r.user==='张小明'});
+    if(!rvs.length) return head+emptyBox('暂无评价','参加并签到的活动结束后可以评价。');
+    return head+'<div class="p-card">'+rvs.map(function(r){
+      var a=actById(r.actId);
+      return '<div class="review"><b>'+esc(a?a.title:'活动')+'</b> ' +
+        '<span style="color:#f5a623;display:inline-flex;vertical-align:-2px">'+[1,2,3,4,5].map(function(i){return starIcon(i<=r.stars,15)}).join('')+'</span>' +
+        '<div style="margin-top:5px">'+esc(r.content)+'</div><div class="small muted">'+esc(r.time)+'</div></div>';
+    }).join('')+'</div>';
+  }
+  if(me.key==='organizer'){
+    tabs=['我发布的','待审核','已结束'];
+    if(!mineTab||tabs.indexOf(mineTab)<0) mineTab=tabs[0];
+    list=S.activities.filter(function(a){return a.orgId==='organizer'});
+    if(mineTab==='待审核') list=list.filter(function(a){return a.status==='pending'});
+    if(mineTab==='已结束') list=list.filter(function(a){return a.status==='ended'});
+  } else {
+    tabs=['待审核','全部活动','已驳回'];
+    if(!mineTab||tabs.indexOf(mineTab)<0) mineTab=tabs[0];
+    list=S.activities.slice();
+    if(mineTab==='待审核') list=list.filter(function(a){return a.status==='pending'});
+    if(mineTab==='已驳回') list=list.filter(function(a){return a.status==='rejected'});
+  }
+  var head2='<div class="chips-row">'+tabs.map(function(t){
+    return '<button class="fchip'+(mineTab===t?' on':'')+'" data-act="minetab" data-v="'+t+'">'+t+'</button>'}).join('')+'</div>';
+  if(me.key==='organizer') head2+='<button class="btn block" data-act="publish" style="margin-bottom:14px">'+icon('plus',19)+'发布新活动</button>';
+  if(!list.length) return head2+emptyBox('这里还没有活动', mineTab==='待审核'?'没有等待审核的活动。':'换个标签看看。');
+  return head2+list.map(actCard).join('');
+}
+
+function vPoints(){
+  var pts=me.points;
+  var level = pts>=200?'黄金会员':pts>=100?'白银会员':pts>=50?'青铜会员':'新晋成员';
+  var next = pts>=200?200:pts>=100?200:pts>=50?100:50;
+  var pct=Math.min(100,Math.round(pts/next*100));
+  var board=[{n:'刘子涵',p:132},{n:'陈思远',p:118},{n:'赵一诺',p:96},{n:'周天宇',p:74},{n:'张小明',p:S.users.student.points},{n:'吴佳怡',p:41}]
+    .sort(function(x,y){return y.p-x.p});
+  var html='<div class="banner"><p>当前积分 · '+level+'</p><h3 style="font-size:40px;margin:2px 0">'+pts+' <span style="font-size:16px">分</span></h3>' +
+    '<div class="bar" style="background:rgba(255,255,255,.3);position:relative;z-index:1"><i style="width:'+pct+'%;background:#f0a35e"></i></div>' +
+    '<p style="margin-top:8px">'+(pts>=200?'已达最高等级':'距下一等级还差 '+(next-pts)+' 分')+'</p></div><div style="height:14px"></div>';
+  html+='<div class="p-h">积分规则</div><div class="p-card">' +
+    '<div class="kv"><span class="k">'+icon('scan',16)+'签到</span><span class="v">现场签到得活动标注积分</span></div>' +
+    '<div class="kv"><span class="k">'+icon('star',16)+'评价</span><span class="v">活动结束后写评价 +2 分</span></div>' +
+    '<div class="kv"><span class="k">'+icon('coin',16)+'兑换</span><span class="v">积分可用于评优与第二课堂学分认定</span></div></div>';
+  if(me.key==='student'){
+    html+='<div class="p-h">积分流水</div><div class="p-card">' +
+      (S.ledger.length? S.ledger.map(function(l){
+        return '<div class="ledger"><div><div class="lt2">'+esc(l.reason)+'</div><div class="ld">'+esc(l.time)+'</div></div>' +
+          '<span class="amt">'+(l.amount>0?'+':'')+l.amount+'</span></div>';
+      }).join('') : '<div class="muted">暂无流水，参加活动签到即可得积分。</div>') + '</div>';
+  }
+  html+='<div class="p-h">积分排行榜</div><div class="p-card">' +
+    board.map(function(b,i){
+      var mineRow=b.n==='张小明';
+      return '<div class="person"><span style="width:26px;text-align:center;font-weight:900;color:'+(i<3?'#e86a33':'#a7b6b0')+'">'+(i+1)+'</span>' +
+        '<span class="avatar" style="background:'+(mineRow?'#0e6b52':'#8fa8a0')+'">'+esc(b.n.charAt(0))+'</span>' +
+        '<span><span class="pn">'+esc(b.n)+(mineRow?'（我）':'')+'</span></span>' +
+        '<span class="end" style="font-weight:800">'+b.p+' 分</span></div>';
+    }).join('')+'</div>';
+  return html;
+}
+
+function vProfile(){
+  var pending=S.activities.filter(function(a){return a.status==='pending'}).length;
+  var stats='';
+  if(me.key==='student') stats='<div class="statgrid" style="grid-template-columns:repeat(3,1fr)">' +
+    '<div class="stat"><b>'+S.enrollments.length+'</b><span>已报名</span></div>' +
+    '<div class="stat"><b>'+S.enrollments.filter(function(e){return e.checked}).length+'</b><span>已签到</span></div>' +
+    '<div class="stat"><b>'+me.points+'</b><span>积分</span></div></div>';
+  else if(me.key==='organizer') stats='<div class="statgrid" style="grid-template-columns:repeat(3,1fr)">' +
+    '<div class="stat"><b>'+S.activities.filter(function(a){return a.orgId==='organizer'}).length+'</b><span>已发布</span></div>' +
+    '<div class="stat"><b>'+S.activities.filter(function(a){return a.orgId==='organizer'}).reduce(function(s,a){return s+a.enrolled},0)+'</b><span>报名人次</span></div>' +
+    '<div class="stat"><b>'+me.points+'</b><span>积分</span></div></div>';
+  else stats='<div class="statgrid" style="grid-template-columns:repeat(3,1fr)">' +
+    '<div class="stat"><b>'+S.activities.length+'</b><span>全部活动</span></div>' +
+    '<div class="stat"><b>'+pending+'</b><span>待审核</span></div>' +
+    '<div class="stat"><b>'+S.activities.reduce(function(s,a){return s+a.enrolled},0)+'</b><span>报名人次</span></div></div>';
+  function item(act,ic,color,label,val){
+    return '<button class="menuitem" data-act="'+act+'"><span class="mi" style="background:'+color+'">'+icon(ic,19)+'</span>'+label +
+      (val?'<span class="mv">'+esc(val)+'</span>':'<span class="mv"></span>')+'<span class="chev">'+icon('chev',18)+'</span></button>';
+  }
+  return '<div class="p-card" style="display:flex;gap:15px;align-items:center">' +
+      '<span class="avatar" style="background:'+me.color+';width:60px;height:60px;font-size:25px">'+esc(me.name.charAt(0))+'</span>' +
+      '<span><span style="font-size:20px;font-weight:800">'+esc(me.name)+'</span> <span class="pill open">'+esc(me.role)+'</span><br>' +
+      '<span class="muted small">'+esc(me.dept)+'<br>'+esc(me.idNo)+'</span></span></div>' +
+    stats +
+    '<div class="p-card" style="padding:4px 16px">' +
+      item('mine','list','#0e6b52','我的活动', me.key==='admin'&&pending?pending+' 个待审核':'') +
+      item('points','coin','#c46a12','积分明细', me.key==='admin'?'':me.points+' 分') +
+      item('msgs','bell','#31517d','消息通知','') +
+      item('about','info','#7b4fa6','系统说明（架构与表设计）','') +
+    '</div>' +
+    '<div class="p-card" style="padding:4px 16px">' +
+      item('switch','swap','#e86a33','切换角色','') +
+      item('reset','reset','#687a74','重置演示数据','') +
+    '</div>';
+}
+
+function vPeople(id){
+  var a=actById(id);
+  if(!a) return emptyBox('活动不存在','它可能已被删除。');
+  var checked=a.participants.filter(function(p){return p.checked}).length;
+  var html='<div class="p-card"><b style="font-size:16px">'+esc(a.title)+'</b>' +
+    '<div class="muted small" style="margin-top:4px">已报名 '+a.enrolled+' 人 · 名单展示前 '+a.participants.length+' 人 · 其中已签到 '+checked+' 人</div></div>';
+  html+='<div class="p-card" style="padding:4px 16px">' + a.participants.map(function(p,i){
+    return '<div class="person"><span class="avatar" style="background:'+(p.me?'#0e6b52':'#8fa8a0')+'">'+esc(p.name.charAt(0))+'</span>' +
+      '<span><span class="pn">'+esc(p.name)+(p.me?'（学生演示账号）':'')+'</span><br><span class="pd">'+esc(p.dept)+'</span></span>' +
+      '<span class="end">'+(p.checked
+        ? '<span class="pill open">已签到</span>'
+        : '<button class="btn sm ghost" data-act="manual-checkin" data-v="'+a.id+'" data-i="'+i+'">补签</button>')+'</span></div>';
+  }).join('') + '</div>';
+  html+='<p class="small muted" style="text-align:center">补签后该参加者立即获得 '+a.points+' 积分</p>';
+  return html;
+}
+
+function vMsgs(){
+  var list=S.notices.filter(function(n){return n.to===me.key});
+  if(!list.length) return emptyBox('暂无消息','报名、审核、签到等动态会出现在这里。');
+  return '<div class="p-card" style="padding:4px 16px">' + list.map(function(n){
+    return '<div class="msg"><span class="mi" style="background:'+n.color+'">'+icon(n.ic,19)+'</span>' +
+      '<span><span class="mt">'+esc(n.title)+'</span><br><span class="md">'+esc(n.content)+'</span></span>' +
+      '<span class="mtime">'+esc(n.time)+'</span></div>';
+  }).join('') + '</div>';
+}
+/* ================= sheets ================= */
+function openSheet(html){
+  $('overlay-root').innerHTML='<div class="overlay" data-act="overlay"><div class="sheet" role="dialog" aria-modal="true">'+html+'</div></div>';
+}
+function closeSheet(){ $('overlay-root').innerHTML=''; }
+function confirmSheet(title,desc,okLabel,actName,val,danger){
+  openSheet('<h3>'+esc(title)+'</h3><p class="sd">'+esc(desc)+'</p>' +
+    '<div class="btnrow"><button class="btn plain" data-act="close">再想想</button>' +
+    '<button class="btn'+(danger?' warn':'')+'" data-act="'+actName+'" data-v="'+val+'">'+esc(okLabel)+'</button></div>');
+}
+function checkinSheet(a){
+  openSheet('<h3>现场签到</h3><p class="sd">「'+esc(a.title)+'」<br>请输入组织者出示的 6 位签到码。演示提示：本活动签到码为 <b>'+esc(a.code)+'</b>。</p>' +
+    '<input id="ck-code" aria-label="签到码" class="codeinput" type="text" inputmode="numeric" maxlength="6" placeholder="······" autocomplete="off">' +
+    '<div class="btnrow"><button class="btn plain" data-act="close">取消</button>' +
+    '<button class="btn" data-act="do-checkin" data-v="'+a.id+'">确认签到</button></div>');
+  setTimeout(function(){ var el=$('ck-code'); if(el) el.focus(); },60);
+}
+function reviewSheet(a){
+  reviewStars=5;
+  openSheet('<h3>评价活动</h3><p class="sd">「'+esc(a.title)+'」<br>打个分，写一句感受，提交得 2 积分。</p>' +
+    '<div class="stars" id="stars">'+[1,2,3,4,5].map(function(i){
+      return '<button data-act="star" data-v="'+i+'" aria-label="'+i+' 星">'+starIcon(true,36)+'</button>'}).join('')+'</div>' +
+    '<p class="small muted" id="star-label" style="text-align:center;margin:2px 0 12px">非常满意</p>' +
+    '<textarea id="rv-text" aria-label="评价内容" placeholder="这次活动怎么样？组织、内容、收获…"></textarea>' +
+    '<div class="btnrow"><button class="btn plain" data-act="close">取消</button>' +
+    '<button class="btn warn" data-act="do-review" data-v="'+a.id+'">提交评价</button></div>');
+}
+function paintStars(){
+  var labels=['','很不满意','不太满意','一般','比较满意','非常满意'];
+  var box=$('stars'); if(!box) return;
+  Array.prototype.forEach.call(box.children,function(b,i){
+    b.className = i<reviewStars ? 'on' : '';
+    b.innerHTML = starIcon(i<reviewStars,36);
+  });
+  $('star-label').textContent=labels[reviewStars];
+}
+function rejectSheet(a){
+  openSheet('<h3>驳回活动</h3><p class="sd">「'+esc(a.title)+'」<br>填写驳回理由，组织者会在活动详情里看到。</p>' +
+    '<textarea id="rj-text" aria-label="驳回理由" placeholder="如：时间与校级活动冲突，请改期后重新提交"></textarea>' +
+    '<div class="btnrow"><button class="btn plain" data-act="close">取消</button>' +
+    '<button class="btn warn" data-act="do-reject" data-v="'+a.id+'">确认驳回</button></div>');
+}
+function checkinPicker(){
+  var items=S.enrollments.map(function(e){return {e:e,a:actById(e.actId)}})
+    .filter(function(x){return x.a && x.a.status==='open' && !x.e.checked});
+  if(!items.length){
+    openSheet('<h3>现场签到</h3><p class="sd">你还没有待签到的活动。先报名一个活动，到了现场再来签到。</p>' +
+      '<button class="btn block" data-act="go-list">去看看活动</button>');
+    return;
+  }
+  openSheet('<h3>选择要签到的活动</h3><p class="sd">点选活动后输入组织者出示的签到码。</p>' +
+    items.map(function(x){
+      return '<button class="menuitem" data-act="checkin" data-v="'+x.a.id+'"><span class="mi" style="background:'+catOf(x.a.cat).color+'">'+icon('scan',19)+'</span>' +
+        '<span>'+esc(x.a.title)+'<br><span class="small muted">'+esc(fmtTime(x.a.time))+' · '+esc(x.a.place)+'</span></span>' +
+        '<span class="chev">'+icon('chev',18)+'</span></button>';
+    }).join(''));
+}
+
+/* ================= business ops ================= */
+function grantPoints(amount,reason){
+  S.users.student.points+=amount;
+  if(me && me.key==='student') me.points=S.users.student.points;
+  S.ledger.unshift({amount:amount,reason:reason,time:nowStr()});
+}
+function doCheckinStudent(a,source){
+  var en=myEnroll(a.id);
+  if(en && !en.checked){
+    en.checked=true;
+    var p=a.participants.filter(function(x){return x.me})[0];
+    if(p) p.checked=true;
+    grantPoints(a.points, a.title+' · 签到积分');
+    notify('student','签到成功','「'+a.title+'」签到成功，+'+a.points+' 积分已入账。','check','#0e6b52');
+  }
+}
+
+/* ================= actions ================= */
+function loginAs(key){
+  me=S.users[key]; mineTab=''; listFilter={q:'',cat:'全部',status:'全部'};
+  go('home',null,'home');
+  toast('已以'+me.role+'身份进入：'+me.name);
+}
+document.addEventListener('click',function(ev){
+  var el=ev.target.closest('[data-act],[data-demo],[data-login]');
+  if(!el) return;
+  if(el.hasAttribute('data-login')){ loginAs(el.getAttribute('data-login')); scrollPhone(); return; }
+  if(el.hasAttribute('data-demo')){ demo(el.getAttribute('data-demo')); return; }
+  var act=el.getAttribute('data-act'), v=el.getAttribute('data-v');
+  var a=v?actById(parseInt(v,10)):null;
+  switch(act){
+    case 'overlay': if(ev.target===el) closeSheet(); break;
+    case 'close': closeSheet(); break;
+    case 'login': loginAs(v); break;
+    case 'back':
+      if(view==='people') go('detail',viewArg);
+      else if(view==='detail') go('list',null,'list');
+      else go('home',null,'home');
+      break;
+    case 'tab':
+      if(v==='home') go('home',null,'home');
+      else if(v==='list') go('list',null,'list');
+      else if(v==='points') go('points',null,'points');
+      else go('profile',null,'profile');
+      break;
+    case 'center':
+      if(me.key==='student') checkinPicker();
+      else if(me.key==='organizer'){ publishPrefill=null; go('publish'); }
+      else { mineTab='待审核'; go('mine'); }
+      break;
+    case 'msgs': go('msgs'); break;
+    case 'go-list': closeSheet(); go('list',null,'list'); break;
+    case 'cat': listFilter={q:'',cat:v,status:'全部'}; go('list',null,'list'); break;
+    case 'fcat': listFilter.cat=v; render(); break;
+    case 'fstatus': listFilter.status=v; render(); break;
+    case 'detail': go('detail',parseInt(v,10)); break;
+    case 'publish': publishPrefill=null; go('publish'); break;
+    case 'audit-list': mineTab='待审核'; go('mine'); break;
+    case 'mine': mineTab=''; go('mine'); break;
+    case 'minetab': mineTab=v; render(); break;
+    case 'points': go('points',null,'points'); break;
+    case 'people': go('people',parseInt(v,10)); break;
+    case 'about': {
+      var t=$('about'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+      toast('系统说明在页面左侧 / 下方'); break; }
+    case 'switch': me=null; go('login'); break;
+    case 'reset':
+      confirmSheet('重置演示数据？','所有报名、审核、积分变动将恢复到初始状态。','确认重置','do-reset','',true);
+      break;
+    case 'do-reset':
+      S=freshState(); me=null; mineTab=''; publishPrefill=null; go('login'); toast('演示数据已重置'); break;
+    case 'enroll':
+      if(a.enrolled>=a.cap){ toast('名额已满，无法报名'); break; }
+      if(myEnroll(a.id)){ toast('你已经报名过了'); break; }
+      a.enrolled++;
+      S.enrollments.unshift({actId:a.id,checked:false});
+      a.participants.unshift({name:'张小明',dept:'计算机学院',checked:false,me:true});
+      notify('student','报名成功','你已报名「'+a.title+'」，请于 '+a.time+' 到 '+a.place+' 签到。','check','#0e6b52');
+      notify('organizer','有新报名','「'+a.title+'」新增 1 人报名，当前 '+a.enrolled+'/'+a.cap+' 人。','users','#e86a33');
+      render(); toast('报名成功，记得按时签到');
+      break;
+    case 'cancel-enroll':
+      confirmSheet('取消报名？','取消后名额将释放给其他同学。','确认取消','do-cancel',a.id,true);
+      break;
+    case 'do-cancel':
+      S.enrollments=S.enrollments.filter(function(e){return e.actId!==a.id});
+      a.participants=a.participants.filter(function(p){return !p.me});
+      a.enrolled=Math.max(0,a.enrolled-1);
+      closeSheet(); render(); toast('已取消报名');
+      break;
+    case 'checkin': closeSheet(); checkinSheet(a); break;
+    case 'do-checkin': {
+      var code=($('ck-code').value||'').trim();
+      if(code!==a.code){ toast('签到码不正确，请核对后重试'); break; }
+      doCheckinStudent(a,'code');
+      closeSheet(); render(); toast('签到成功，+'+a.points+' 积分已入账');
+      break; }
+    case 'manual-checkin': {
+      var p=a.participants[parseInt(el.getAttribute('data-i'),10)];
+      if(p && !p.checked){
+        p.checked=true;
+        if(p.me) doCheckinStudent(a,'manual');
+        render(); toast('已为 '+p.name+' 补签，+'+a.points+' 分');
+      }
+      break; }
+    case 'review': reviewSheet(a); paintStars(); break;
+    case 'star': reviewStars=parseInt(v,10); paintStars(); break;
+    case 'do-review': {
+      var text=($('rv-text').value||'').trim()||'活动组织得不错，收获很多。';
+      S.reviews.unshift({actId:a.id,user:'张小明',stars:reviewStars,content:text,time:nowStr()});
+      grantPoints(2,'活动评价奖励');
+      notify('student','评价已提交','感谢评价「'+a.title+'」，+2 积分已入账。','star','#c46a12');
+      closeSheet(); render(); toast('评价提交成功，+2 积分');
+      break; }
+    case 'approve':
+      a.status='open';
+      notify('organizer','活动审核通过','「'+a.title+'」已通过审核，学生现在可以报名了。','check','#0e6b52');
+      render(); toast('审核通过，活动已上架报名');
+      break;
+    case 'reject': rejectSheet(a); break;
+    case 'do-reject': {
+      var reason=($('rj-text').value||'').trim();
+      if(!reason){ toast('请填写驳回理由'); break; }
+      a.status='rejected'; a.rejectReason=reason;
+      notify('organizer','活动被驳回','「'+a.title+'」未通过审核：'+reason,'x','#c23333');
+      closeSheet(); render(); toast('已驳回，理由已通知组织者');
+      break; }
+    case 'end':
+      confirmSheet('结束这个活动？','结束后参加者可以写评价，活动不再接受报名与签到。','确认结束','do-end',a.id,false);
+      break;
+    case 'do-end':
+      a.status='ended';
+      notify('student','活动已结束','「'+a.title+'」已结束，已签到的同学可以写评价得 2 分。','star','#c46a12');
+      closeSheet(); render(); toast('活动已结束，评价已开启');
+      break;
+    case 'delete':
+      confirmSheet('删除这个活动？','删除后报名记录一并移除，此操作不可恢复。','确认删除','do-delete',a.id,true);
+      break;
+    case 'do-delete':
+      S.activities=S.activities.filter(function(x){return x.id!==a.id});
+      S.enrollments=S.enrollments.filter(function(e){return e.actId!==a.id});
+      closeSheet(); go('list',null,'list'); toast('活动已删除');
+      break;
+    case 'submit-publish': {
+      var title=$('f-title').value.trim(), place=$('f-place').value.trim(),
+          desc=$('f-desc').value.trim(), time=$('f-time').value,
+          cap=parseInt($('f-cap').value,10), points=parseInt($('f-points').value,10);
+      if(!title||!place||!desc||!time){ toast('请把带 * 的内容填完整'); break; }
+      if(!(cap>=1&&cap<=500)){ toast('名额请填 1–500 之间的数字'); break; }
+      if(!(points>=1&&points<=50)){ toast('积分请填 1–50 之间的数字'); break; }
+      var id=Math.max.apply(null,S.activities.map(function(x){return x.id}))+1;
+      var na={id:id,title:title,cat:$('f-cat').value,time:time.replace('T',' '),place:place,
+        cap:cap,enrolled:0,points:points,code:String(100000+Math.floor(Math.random()*900000)),
+        status: me.key==='admin'?'open':'pending',
+        org: me.key==='admin'?'校团委':'摄影协会', orgId:me.key, desc:desc, participants:[]};
+      S.activities.unshift(na);
+      publishPrefill=null;
+      if(na.status==='pending') notify('admin','有新的活动待审核','「'+title+'」等待审核。','shield','#31517d');
+      go('detail',id);
+      toast(na.status==='pending'?'已提交审核，等管理员通过':'发布成功，学生可报名');
+      break; }
+  }
+});
+document.addEventListener('input',function(ev){
+  if(ev.target && ev.target.id==='q'){
+    listFilter.q=ev.target.value.trim();
+    var box=$('list-results');
+    if(box) box.innerHTML=listResultsHTML();
+  }
+});
+document.addEventListener('keydown',function(ev){
+  if(ev.key==='Enter' && ev.target && ev.target.id==='ck-code'){
+    var btn=document.querySelector('[data-act="do-checkin"]');
+    if(btn) btn.click();
+  }
+});
+
+/* ================= demo route (left panel) ================= */
+function scrollPhone(){
+  if(window.innerWidth<=920){
+    var ph=document.querySelector('.phone');
+    if(ph) ph.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+function demo(step){
+  scrollPhone();
+  if(step==='publish'){
+    me=S.users.organizer;
+    publishPrefill={title:'校园歌手大赛海选',cat:'文体艺术',points:10,time:'2027-01-12T14:00',
+      place:'大学生活动中心小剧场',cap:60,
+      desc:'面向全校学生，海选演唱一首自选歌曲（3 分钟内），评委现场打分，前 12 名晋级决赛。伴奏请提前一天发送至协会邮箱。'};
+    go('publish'); toast('已切到组织者，表单预填好，点「提交审核」');
+  } else if(step==='audit'){
+    me=S.users.admin; mineTab='待审核'; go('mine');
+    toast('已切到管理员，点活动进去通过或驳回');
+  } else if(step==='signup'){
+    me=S.users.student; listFilter={q:'',cat:'全部',status:'全部'}; go('list',null,'list');
+    toast('已切到学生，点一个活动报名试试');
+  } else if(step==='checkin'){
+    me=S.users.student;
+    var en=myEnroll(1), a=actById(1);
+    if(!a || a.status!=='open'){ go('list',null,'list'); toast('摄影采风已结束，去活动页看看'); return; }
+    if(!en){
+      a.enrolled++; S.enrollments.unshift({actId:1,checked:false});
+      a.participants.unshift({name:'张小明',dept:'计算机学院',checked:false,me:true});
+    }
+    go('detail',1);
+    if(myEnroll(1).checked) toast('你已签到过，积分在「积分」页看流水');
+    else { checkinSheet(a); }
+  } else if(step==='review'){
+    me=S.users.student;
+    if(myReview(8)){ go('detail',8); toast('迎新晚会你已评价过，评价在详情下方'); }
+    else { go('detail',8); reviewSheet(actById(8)); paintStars(); }
+  }
+}
+
+/* ================= init ================= */
+function tickClock(){
+  var d=new Date(), p=function(n){return (n<10?'0':'')+n};
+  $('clock').textContent=p(d.getHours())+':'+p(d.getMinutes());
+}
+tickClock(); setInterval(tickClock,30000);
+render();
+</script>
+</body>
+</html>
