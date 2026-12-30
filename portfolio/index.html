@@ -408,7 +408,7 @@ footer b{color:var(--mut)}
 }
 
 </style>
-<script>window.__A={};function asset(p){return window.__A[p]||p}</script><script src="a1.js"></script><script src="a2.js"></script><script src="a3.js"></script><script src="a4.js"></script><script src="a5.js"></script><script src="a6.js"></script><script src="a7.js"></script><script src="a8.js"></script><script src="a9.js"></script></head>
+<script>window.__A={};var __PX="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";function asset(p){return window.__A[p]||__PX}</script></head>
 <body>
 
 <div id="loader" role="status" aria-label="正在加载作品集">
@@ -750,12 +750,10 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function metaOf(p){return p.id==='backend'?'演示 ↗':(p.play?'可直接玩 ↗':p.pages.length+' 页')}
 function coverHtml(p){
   if(!p.cover)return '<span class="mock" aria-hidden="true"><span class="bar o"></span><span class="bar"></span><span class="bar s"></span><span class="cols"><span class="donut"></span><span class="bars"><i style="height:38%"></i><i style="height:58%"></i><i class="o" style="height:82%"></i><i style="height:66%"></i><i class="o" style="height:96%"></i></span></span></span>';
-  return '<img src="'+asset('assets/thumb/'+p.cover+'.jpg')+'" alt="'+esc(p.title)+' 封面" loading="lazy">';
+  var ck='assets/thumb/'+p.cover+'.jpg';return '<img data-a="'+ck+'" src="'+asset(ck)+'" alt="'+esc(p.title)+' 封面" loading="lazy" decoding="async">';
 }
-function pageThumb(p,pg){
-  if(p.dir)return asset(p.dir+pg[0]+'.jpg');
-  return asset('assets/thumb/'+pg[0]+'.jpg');
-}
+function pageKey(p,pg){return p.dir?p.dir+pg[0]+'.jpg':'assets/full/'+pg[0]+'.jpg'}
+function pageThumb(p,pg){return asset(pageKey(p,pg))}
 function pageFull(p,pg){
   if(p.dir)return asset(p.dir+pg[0]+'.jpg');
   return asset('assets/full/'+pg[0]+'.jpg');
@@ -765,9 +763,7 @@ function pageFull(p,pg){
 (function(){
   var loader=document.getElementById('loader'),pct=document.getElementById('loadPct'),
       bar=document.querySelector('#loadBar i'),done=false,start=performance.now();
-  var covers=ALL.filter(function(p){return p.cover}).map(function(p){return asset('assets/thumb/'+p.cover+'.jpg')});
-  var loaded=0;
-  covers.forEach(function(src){var im=new Image();im.onload=im.onerror=function(){loaded++};im.src=src});
+  var covers=[],loaded=0;
   function finish(){
     if(done)return;done=true;
     pct.innerHTML='100<i>%</i>';bar.style.width='100%';
@@ -777,7 +773,7 @@ function pageFull(p,pg){
   document.getElementById('loadSkip').addEventListener('click',finish);
   (function tick(now){
     if(done)return;
-    var t=Math.min(1,(now-start)/1250);
+    var t=Math.min(1,(now-start)/650);
     var imgP=covers.length?loaded/covers.length:1;
     var p=Math.round(Math.min(t,0.25+0.75*imgP)*100);
     if(t>=1&&imgP>0.6)p=100;
@@ -785,7 +781,7 @@ function pageFull(p,pg){
     if(p>=100){finish();return}
     requestAnimationFrame(tick);
   })(start);
-  setTimeout(finish,3200);
+  setTimeout(finish,1500);
 })();
 
 /* ---------- themes ---------- */
@@ -1191,6 +1187,17 @@ setMode('orbit');
   }
 })();
 
+
+/* ---------- lazy image chunks (lite) ---------- */
+var __chunks={},__chunkOf={baifenfen:'d-bff.js',vi:'d-vi.js',huazhi:'d-a.js',xiaozhi:'d-a.js',ops:'d-a.js',sports:'d-a.js',ecom:'d-b.js',hoola:'d-b.js',bigscreen:'d-b.js',hmi:'d-b.js',drone:'d-c.js',wuye:'d-c.js',runner:'d-c.js'};
+function fillImgs(){document.querySelectorAll('img[data-a]').forEach(function(im){var v=window.__A[im.dataset.a];if(v&&im.src!==v)im.src=v})}
+function loadChunk(src){if(__chunks[src])return __chunks[src];
+  __chunks[src]=new Promise(function(res){var s=document.createElement('script');s.src=src;s.async=true;
+    s.onload=function(){fillImgs();res()};s.onerror=function(){res()};document.head.appendChild(s)});return __chunks[src]}
+function loadProject(p){var c=__chunkOf[p.id];if(c)loadChunk(c)}
+if(window.requestIdleCallback)requestIdleCallback(function(){loadChunk('covers.js')},{timeout:1200});
+else setTimeout(function(){loadChunk('covers.js')},300);
+
 /* ---------- detail sheet + lightbox ---------- */
 var sheet=document.getElementById('sheet'),sheetBody=document.getElementById('sheetBody'),
     sheetCrumb=document.getElementById('sheetCrumb');
@@ -1209,7 +1216,7 @@ function closeSheet(){
   if(lastFocus&&lastFocus.focus)lastFocus.focus();
 }
 function renderSheet(){
-  var p=ALL[curIdx];
+  var p=ALL[curIdx];loadProject(p);
   sheetCrumb.innerHTML='<small>CH '+p.no+' / 14</small>'+esc(p.title);
   var h='<div class="sheet-in">';
   h+='<h2>'+esc(p.title)+'</h2><div class="sub">'+esc(p.sub)+' · '+CATNAME[p.cat]+' · '+metaOf(p)+'</div>';
@@ -1265,7 +1272,7 @@ function renderSheet(){
 function pageCard(p,k){
   var pg=p.pages[k];
   return '<button type="button" class="pg" data-k="'+k+'" aria-label="放大查看 '+esc(pg[1])+'">'
-    +'<span class="im"><img src="'+pageThumb(p,pg)+'" alt="'+esc(p.title)+' · '+esc(pg[1])+'" loading="lazy"></span>'
+    +'<span class="im"><img data-a="'+pageKey(p,pg)+'" src="'+pageThumb(p,pg)+'" alt="'+esc(p.title)+' · '+esc(pg[1])+'" loading="lazy" decoding="async"></span>'
     +'<span class="cap"><b>'+esc(pg[1])+'</b><small>'+esc(pg[2])+'</small></span></button>';
 }
 function stepSheet(d){
@@ -1286,7 +1293,7 @@ function openLight(pi,k){
 }
 function renderLight(){
   var p=ALL[lbProj],pg=p.pages[lbPage];
-  lbImg.src=pageFull(p,pg);
+  loadProject(p);lbImg.src=pageFull(p,pg);setTimeout(function(){if(ALL[lbProj]===p)lbImg.src=pageFull(p,pg)},600);
   lbImg.alt=p.title+' · '+pg[1];
   lbTitle.textContent=pg[1]+'（'+(lbPage+1)+' / '+p.pages.length+'）';
   lbSub.textContent=p.title+' · '+pg[2];
