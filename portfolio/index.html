@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:,">
 <title>王宇阳 wyy · AI C端产品设计师作品集</title>
-<meta name="description" content="王宇阳（wyy）AI C端产品设计师作品集（旗舰版）：12 个项目都可以点开查看，其中只有两个项目可交互——柏分分消费分期小程序 24 页设计稿原页可点击走流程（含审核分支）与商家 AI 内容运营后台演示；其余 10 个项目（华智公考、电商系统、Hoola 数据平台、可视化大屏、无人机电商页、清徐饭店品牌 VI 22 页等）点开后查看设计稿图片，可放大翻页。另有 AI 设计方法、AI 失控纠错与出海多语言案例、真实验证记录，共 86 页作品图。">
+<meta name="description" content="王宇阳（wyy）AI C端产品设计师作品集（旗舰版）：12 个项目都可以点开查看，其中只有两个项目可交互——柏分分消费分期小程序 24 页设计稿原页可点击、可输入走流程（含审核分支）与商家 AI 内容运营后台演示；其余 10 个项目（华智公考、电商系统、Hoola 数据平台、可视化大屏、无人机电商页、清徐饭店品牌 VI 22 页等）点开后查看设计稿图片，可放大翻页。另有 AI 设计方法、AI 失控纠错与出海多语言案例、真实验证记录，共 86 页作品图。">
 <style>
 :root{
   --font:"PingFang SC",-apple-system,BlinkMacSystemFont,"Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Segoe UI",Arial,sans-serif;
@@ -615,6 +615,36 @@ button.sheet-cover{cursor:pointer}
   cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
 .proto-hot:active{background:rgba(47,139,255,.20)}
 .proto-hot:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+
+#protoHot{position:absolute;inset:0;z-index:4;pointer-events:none}
+#protoHot>*{pointer-events:auto}
+.proto-canvas{container-type:inline-size}
+.proto-in{position:absolute;z-index:6;border:0;outline:none;background:transparent;color:transparent;
+  caret-color:#1763e8;font:inherit;font-size:15px;font-size:4cqw;line-height:1.25;padding:0 .45em;
+  border-radius:8px;-webkit-tap-highlight-color:transparent;min-width:0}
+.proto-in::placeholder{color:transparent}
+.proto-in:focus,.proto-in.filled{background:var(--fldbg,#fff);color:var(--fldfg,#17233b)}
+.proto-in:focus{box-shadow:inset 0 0 0 2px rgba(23,99,232,.6)}
+.proto-in:focus::placeholder{color:#a9b6ca}
+select.proto-in{appearance:none;-webkit-appearance:none;cursor:pointer}
+.proto-in.big{font-size:34px;font-size:9.6cqw;font-weight:800;--fldfg:#1763e8;padding:0 .1em}
+.proto-in.mid{font-size:20px;font-size:5.6cqw;font-weight:800}
+.proto-in.small{font-size:13px;font-size:3.5cqw}
+.proto-in.right{text-align:right}
+.proto-check{position:absolute;z-index:7;border:0;background:transparent;cursor:pointer;padding:0;border-radius:8px;-webkit-tap-highlight-color:transparent}
+.proto-check .box{position:absolute;inset:16%;border-radius:24%;display:grid;place-items:center;
+  font-weight:900;color:#fff;font-size:14px;font-size:3.6cqw;line-height:1}
+.proto-check.round .box{border-radius:50%}
+.proto-check.on:not(.same) .box{background:#2f7bff}
+.proto-check.on:not(.same) .box::after{content:'✓'}
+.proto-check.off:not(.same) .box{background:#fff;box-shadow:inset 0 0 0 2px #c3cede}
+.proto-out{position:absolute;z-index:6;display:flex;align-items:center;justify-content:flex-end;
+  background:#fff;color:#1763e8;font-weight:800;font-size:19px;font-size:5.2cqw;border-radius:8px;padding:0 .3em;pointer-events:none}
+.proto-hot.counting{background:#fff;color:#1763e8;font-size:13px;font-size:3.4cqw;font-weight:700;
+  box-shadow:inset 0 0 0 1.5px #bcd4fb}
+#protoCanvas.hints .proto-hot{box-shadow:inset 0 0 0 2px rgba(47,139,255,.85);background:rgba(47,139,255,.14)}
+#protoCanvas.hints .proto-in{box-shadow:inset 0 0 0 2px rgba(255,138,0,.9)}
+#protoCanvas.hints .proto-check{box-shadow:inset 0 0 0 2px rgba(255,138,0,.9)}
 .proto-foot{flex:none;display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center;align-items:center;
   padding:.7rem clamp(14px,3vw,32px) calc(.8rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   background:var(--nav);border-top:1px solid var(--line2)}
@@ -1158,7 +1188,7 @@ input[type=range].bd-range{width:100%;accent-color:var(--bd-acc);min-height:34px
       <div class="pos-grid">
         <div class="rv">
           <p class="pos-lead">普通用户不会写提示词，<br>那就把输入做成<span class="acc">填表选模板</span>，<br>把生成过程做得<span class="acc">看得见、能干预</span>。</p>
-          <p class="pos-body"><b>打头的是柏分分</b>：消费分期完整流程 24 页设计稿原页直接演示，点页面里的按钮一步步走完（含审核通过 / 不通过分支），页面就是设计稿本身，不另做一套。流程越长，越要让用户每一步都清楚「我在哪、还要几步、结果如何」。</p>
+          <p class="pos-body"><b>打头的是柏分分</b>：消费分期完整流程 24 页设计稿原页直接演示，点按钮、填输入框一步步走完（含审核通过 / 不通过分支），页面就是设计稿本身，不另做一套。流程越长，越要让用户每一步都清楚「我在哪、还要几步、结果如何」。</p>
           <p class="pos-body"><b>只有两个项目可交互</b>——柏分分，和商家 AI 内容运营后台（登录隔离、生成全流程可见）。其余项目（华智公考、电商系统改版、Hoola 数据平台、可视化大屏、无人机电商页、清徐饭店品牌 VI 等）点开查看设计稿图片，可放大、翻页，不做假控件。</p>
           <p class="pos-body"><b>方法区三组案例可直接操作</b>：AI 失控纠错、出海多语言、真实验证记录。后台以可点开的演示呈现、不计页数。</p>
           <div class="pos-tags">
@@ -1243,7 +1273,7 @@ input[type=range].bd-range{width:100%;accent-color:var(--bd-acc);min-height:34px
           <p>用 Cursor / Vibe Coding 把设计稿写成前端：描述交互与状态，AI 生成代码，我逐屏调版式、动效与手感。</p>
           <span class="tool">Cursor · Vibe Coding</span></article>
         <article class="m-step"><div class="no">STEP 04</div><h3>可运行 Demo</h3>
-          <p>交付的不是效果图，是能点开的链接：12 个项目都能打开查看，其中柏分分 24 页设计稿原页能在站内点着走流程、商家 AI 后台能登录走生成闭环；其余 10 个项目点开看设计稿图片，不冒充交互演示。方法区的纠错案例可模拟拦截。</p>
+          <p>交付的不是效果图，是能点开的链接：12 个项目都能打开查看，其中柏分分 24 页设计稿原页能在站内点按钮、填输入框走流程、商家 AI 后台能登录走生成闭环；其余 10 个项目点开看设计稿图片，不冒充交互演示。方法区的纠错案例可模拟拦截。</p>
           <span class="tool">可运行前端 Demo</span></article>
         <article class="m-step"><div class="no">STEP 05</div><h3>验证迭代</h3>
           <p>自己上手点、真机上打开，哪里卡、哪里看不懂就改哪里；改完立刻再验一轮，不靠想象交付。</p>
@@ -4694,47 +4724,112 @@ var bdRerenderTimer=null;
 
 /* ---------- prototype player: every project is a live, editable app ---------- */
 /* hs(label,to): flow jump for the phone apps (keyboard / primary action). */
-function hs(label,to,x,y,w,h,scroll,note){
-  return {label:label,to:to,x:x,y:y,w:w,h:h,scroll:(scroll==null?null:scroll),note:note||''};
+function hs(label,to,x,y,w,h,scroll,note,act,foot){
+  return {label:label,to:to,x:x,y:y,w:w,h:h,scroll:(scroll==null?null:scroll),note:note||'',act:act||'',foot:!!foot};
 }
-var TAB_Y=88.5,TAB_H=8;
-function bffTabs(cur){
+function bffTabs(cur,y){
+  y=(y==null?88.5:y);
   var out=[];
-  if(cur!==1)out.push(hs('首页',1,4,TAB_Y,26,TAB_H));
-  if(cur!==10)out.push(hs('订单',10,37,TAB_Y,26,TAB_H));
-  if(cur!==21)out.push(hs('我的',21,70,TAB_Y,26,TAB_H));
+  if(cur!==1)out.push(hs('首页',1,0,y,33,9));
+  if(cur!==10)out.push(hs('订单',10,33,y,34,9));
+  if(cur!==21)out.push(hs('我的',21,67,y,33,9));
   return out;
 }
+function bffBack(){return hs('返回上一页',-1,0,2.5,13,6,null,'','back')}
+function bffMsg(){return hs('消息',-1,74,9.5,24,5,null,'','toast:暂无新消息')}
 var FLOWS={
 baifenfen:{
- 0:[hs('登录',1,8,65,84,8)],
- 1:[hs('扫码分期',2,3,12,94,25),hs('场景分期',2,3,38,45,9),
-    hs('还款',17,52,38,45,9),hs('最近订单',10,5,49,90,25)].concat(bffTabs(1)),
- 2:[hs('扫码成功',4,8,11,84,19),hs('进件码申请',3,64,30,32,4)].concat(bffTabs(2)),
- 3:[hs('确认并继续',4,4,19,92,5),hs('扫码分期',2,82,15.5,15,3.5)].concat(bffTabs(3)),
- 4:[hs('下一步',5,4,83,92,6)].concat(bffTabs(4)),
- 5:[hs('提交资料',6,4,91,92,5)],
- 6:[hs('立即完成实名认证',7,4,90,92,5)],
- 7:[hs('开始人脸认证',8,4,84,92,5)],
- 8:[hs('开始录制',9,4,58,92,5)],
- 9:[hs('下一步',10,4,56,92,5),hs('重新录制',8,4,51,92,4.5)],
- 10:[hs('已通过订单',12,4,9,92,14),hs('待签约订单',14,4,25,92,14),
-     hs('审核中订单',11,4,41,92,14)].concat(bffTabs(10)),
- 11:[hs('审核通过',12,4,78,92,6,null,'审核通过，去签约'),
-     hs('审核不通过',13,-4,78,92,6,null,'审核不通过，看明确反馈')].concat(bffTabs(11)),
- 12:[hs('去签约',14,4,85,92,5)],
- 13:[hs('返回订单列表',10,4,85,92,5)],
- 14:[hs('立即签约',15,4,76,92,6)],
- 15:[hs('立即签约',16,52,92.5,43,4),hs('取消',14,4,92.5,43,4)],
- 16:[hs('立即绑定',17,4,62,92,5)],
- 17:[hs('立即还款',18,60,26,36,12)].concat(bffTabs(17)),
- 18:[hs('确认还款',19,8,50,84,5)],
- 19:[hs('扣款完成',20,4,76,92,5)],
- 20:[hs('返回个人中心',21,4,89,92,5,null,'申请到还款，一条流程走通了')],
- 21:[hs('立即还款',18,58,66,36,6),hs('我的银行卡',22,4,73.5,92,4.5),
-     hs('设置',23,4,78.5,92,4.5)].concat(bffTabs(21)),
- 22:[hs('新增银行卡',16,4,72,92,9),hs('返回个人中心',21,4,83,92,8)],
- 23:[hs('返回个人中心',21,4,84,92,8)].concat(bffTabs(23))
+ 0:[hs('登录',1,7,63.5,86,8,null,'登录成功，进首页了','login',1),
+    hs('获取验证码',-1,63,53.5,24,5.5,null,'','code'),
+    hs('注册服务协议',-1,33,72.5,24,4,null,'','toast:《注册服务协议》演示占位'),
+    hs('隐私政策',-1,60,72.5,20,4,null,'','toast:《隐私政策》演示占位'),
+    bffBack()],
+ 1:[hs('扫码分期',2,3,19.5,94,17,null,'','',1),
+    hs('场景分期',2,3,37.5,46,10),
+    hs('还款',17,51,37.5,46,10,null,'','',1),
+    hs('最近一笔订单',10,3,48.5,94,26.5),
+    hs('查看详情',10,74,67.5,22,5),
+    hs('扫一扫',2,3,13,30,5.5),
+    bffMsg()].concat(bffTabs(1)),
+ 2:[hs('扫码成功',4,6,19.5,88,37,null,'扫码成功，已识别门店','scan',1),
+    hs('进件码申请',3,72,57.5,26,5)].concat(bffTabs(2)),
+ 3:[hs('确认并继续',4,2,37,92,6.5,null,'进件号校验通过','',1),
+    hs('扫码分期',2,68,29,24,4.5)].concat(bffTabs(3)),
+ 4:[hs('下一步',5,9,70.5,82,7.5,null,'','',1),
+    hs('综合年化利率说明',-1,86,56.5,10,5,null,'','toast:综合年化利率 15.4%（单利计息）'),
+    bffBack()].concat(bffTabs(4)),
+ 5:[hs('提交资料',6,3,83,91,5.5,null,'资料已提交，去做实名认证','',1)].concat(bffTabs(5,90.5)),
+ 6:[hs('上传身份证正面',-1,3,26.5,45,18,null,'','upload:upFront'),
+    hs('上传身份证反面',-1,51,26.5,45,18,null,'','upload:upBack'),
+    hs('立即完成实名认证',7,3,80.5,88,6,null,'实名认证完成，接着人脸认证','',1)].concat(bffTabs(6)),
+ 7:[hs('开始人脸认证',8,6,70.5,88,6.5,null,'人脸认证通过','face',1),
+    hs('人脸取景框',8,18,25,64,34,null,'人脸认证通过','face'),
+    bffBack()].concat(bffTabs(7)),
+ 8:[hs('开始录制',9,3,65.5,94,6,null,'录制完成，可以回看','record',1),
+    hs('录制取景框',9,6,13.5,88,33,null,'录制完成，可以回看','record'),
+    bffBack()].concat(bffTabs(8)),
+ 9:[hs('播放视频',-1,2,11.5,92,26,null,'','play'),
+    hs('办理意愿确认.mp4',-1,2,38.5,92,10,null,'','play'),
+    hs('重新录制',8,2,55.5,92,5),
+    hs('下一步',10,2,60.5,92,6,null,'','',1),
+    bffBack()].concat(bffTabs(9)),
+ 10:[hs('已通过订单',12,3,11.5,94,25.5,null,'','',1),
+     hs('查看详情',12,72,31.5,22,5),
+     hs('待签约订单',14,3,38,94,25,null,'','',1),
+     hs('去签约',14,72,57.5,22,5),
+     hs('审核中订单',11,3,64,94,25,null,'','',1),
+     hs('查看进度',11,72,83.5,22,5)].concat(bffTabs(10,90.5)),
+ 11:[hs('订单审核中',-1,3,77.5,94,7,null,'','toast:审核中——下方可模拟审核通过 / 不通过'),
+     hs('审核通过',12,-4,0,1,1,null,'审核通过，去签约','',1),
+     hs('审核不通过',13,-4,0,1,1,null,'审核不通过，看明确反馈','',1),
+     bffBack()].concat(bffTabs(11)),
+ 12:[hs('去签约',14,2,76.5,92,6.5,null,'','',1),bffBack()].concat(bffTabs(12)),
+ 13:[hs('返回订单列表',10,2,76.5,92,6.5,null,'审核未通过，已返回订单列表','',1),
+     bffBack()].concat(bffTabs(13)),
+ 14:[hs('立即签约',15,3,63.5,94,6.5,null,'','',1),bffBack()].concat(bffTabs(14)),
+ 15:[hs('消费分期借款合同',-1,4,17.5,92,7,null,'','toast:消费分期借款合同 · 条款演示'),
+     hs('委托担保协议',-1,4,25,92,7,null,'','toast:委托担保协议 · 条款演示'),
+     hs('居间服务协议',-1,4,32.5,92,7,null,'','toast:居间服务协议 · 条款演示'),
+     hs('取消',14,4,82,28,5.5),
+     hs('立即签约',16,34,82,44,5.5,null,'签约完成，绑一张还款卡','sign',1),
+     bffBack()].concat(bffTabs(15,89.5)),
+ 16:[hs('获取验证码',-1,70,56.5,24,5,null,'','code2'),
+     hs('相关协议',-1,42,62.5,22,4,null,'','toast:《相关协议》演示占位'),
+     hs('立即绑定',17,6,69.5,88,7,null,'银行卡绑定成功，去看账单','',1),
+     bffBack()].concat(bffTabs(16)),
+ 17:[hs('显示或隐藏金额',-1,56,13,10,5,null,'','eye'),
+     hs('账单 2024050512345678',18,3,32,94,14),
+     hs('立即还款',18,82,37.5,14,4.5,null,'','',1),
+     hs('账单 2024051811223344',18,3,46,94,14),
+     hs('立即还款（第二笔）',18,82,49.5,14,4.5),
+     bffBack()].concat(bffTabs(17)),
+ 18:[hs('确认还款',19,2,54,89,6,null,'已提交扣款，银行处理中','',1),
+     bffBack()].concat(bffTabs(18)),
+ 19:[hs('返回账单',17,3,79.5,94,6.5),
+     hs('扣款完成',20,-4,0,1,1,null,'扣款成功，账单状态已更新','',1),
+     bffBack()].concat(bffTabs(19)),
+ 20:[hs('返回个人中心',21,3,79.5,94,6.5,null,'申请到还款，一条流程走通了','',1),
+     bffBack()].concat(bffTabs(20)),
+ 21:[hs('账单还款',17,3,27,94,17),
+     hs('立即还款',18,58,39.5,34,5.5,null,'','',1),
+     hs('我的银行卡',22,3,47.5,94,6,null,'','',1),
+     hs('设置',23,3,53.5,94,6,null,'','',1),
+     hs('联系客服',-1,3,60,94,7,null,'','toast:客服 400-000-0000 · 24 小时为您服务'),
+     bffMsg()].concat(bffTabs(21)),
+ 22:[hs('查看招商银行卡号',-1,7,28.5,22,4.5,null,'','toast:招商银行 **** **** **** 8888（演示打码）'),
+     hs('招商银行默认卡',-1,3,12.5,94,20.5,null,'','toast:招商银行尾号 8888 已是默认还款卡'),
+     hs('查看工商银行卡号',-1,7,49.5,22,4.5,null,'','toast:工商银行 **** **** **** 1024（演示打码）'),
+     hs('设工商银行为默认卡',-1,3,34,94,20.5,null,'','toast:已设工商银行尾号 1024 为默认还款卡'),
+     hs('新增银行卡',16,5,58.5,90,8.5,null,'','',1),
+     bffBack()].concat(bffTabs(22)),
+ 23:[hs('账号安全',-1,3,15,94,6,null,'','toast:账号安全 · 演示占位'),
+     hs('平台协议',-1,3,21.5,94,6,null,'','toast:平台协议 · 演示占位'),
+     hs('个人信息收集清单',-1,3,28,94,6,null,'','toast:个人信息收集清单 · 演示占位'),
+     hs('第三方信息共享清单',-1,3,34.5,94,6,null,'','toast:第三方信息共享清单 · 演示占位'),
+     hs('客服电话',-1,3,42,94,6,null,'','toast:客服电话 400-000-0000'),
+     hs('当前版本',-1,3,49,94,6,null,'','toast:当前版本 v1.0.1'),
+     hs('返回个人中心',21,-4,0,1,1,null,'','',1),
+     bffBack()].concat(bffTabs(23))
 },
 huazhi:{
  0:[hs('一键登录进首页',6,58,62,34,12),hs('产品定位',1,4,62,30,12)],
@@ -4752,6 +4847,160 @@ huazhi:{
  10:[hs('首页',6,4,68,22,14),hs('课程',7,27,68,22,14),hs('发现',8,50,68,22,14),hs('我的',9,73,68,23,14),hs('回到封面',0,30,86,40,10)]
 }
 };
+
+/* ----- Baifenfen original pages: real inputs/selects/checks overlaid on the artwork ----- */
+var BFFO={phone:'',code:'',agree:false,entry:'XS20260609001',amount:'18600',goods:'补水保湿、鼻综合',
+ periods:'客户付息-6期',goodsAgree:true,marriage:'已婚',edu:'本科',liveP:'上海市',liveC:'上海市',liveA:'浦东新区',
+ liveAddr:'上海市浦东新区世纪大道100号',c1rel:'配偶',c1name:'李四',c1phone:'',c2rel:'朋友',c2name:'张三',c2phone:'',
+ company:'上海华丰科技有限公司',workP:'上海市',workC:'上海市',workA:'浦东新区',workAddr:'上海市浦东新区世纪大道100号',
+ upFront:false,upBack:false,name:'张三',idno:'',idFrom:'2021-01-01',idTo:'2021-01-01',idLong:false,
+ contractAgree:true,bankName:'张三',bankIdno:'',bank:'招商银行',cardNo:'6225 **** **** 8888',bankPhone:'',
+ bankCode:'',bankAgree:true,hideMoney:false,repayAmt:'1372.70',repayBank:'招商银行 尾号 8888',playing:false};
+var BFF_INIT=JSON.parse(JSON.stringify(BFFO));
+var BFF_CITY=['上海市','北京市','杭州市','深圳市','太原市'];
+var BFF_AREA=['浦东新区','黄浦区','徐汇区','静安区','朝阳区','南山区'];
+var BFF_REL=['配偶','父母','子女','朋友','同事'];
+function bf(k,x,y,w,h,o){o=o||{};o.k=k;o.x=x;o.y=y;o.w=w;o.h=h;return o}
+var BFF_FIELDS={
+ 0:[bf('phone',14,43,72,6.5,{type:'tel',ph:'请输入手机号',label:'手机号',max:11}),
+    bf('code',14,53,46,6.5,{type:'tel',ph:'请输入验证码',label:'验证码',max:6}),
+    bf('agree',2.5,72,7.5,5,{type:'check',round:1,label:'同意注册服务协议和隐私政策'})],
+ 3:[bf('entry',5,22.8,82,5.8,{ph:'请输入进件号',label:'进件号'})],
+ 4:[bf('amount',8,29.5,54,7.5,{type:'number',cls:'big',label:'分期金额（元）'}),
+    bf('goods',48,37.5,47,5.5,{cls:'right',label:'商品名称'}),
+    bf('periods',48,43.5,47,5.5,{type:'select',cls:'right',label:'分期期数',
+      opts:['客户付息-3期','客户付息-6期','客户付息-12期','客户付息-24期']}),
+    bf('goodsAgree',8,64.3,6.5,4.5,{type:'check',label:'同意相关协议'})],
+ 5:[bf('marriage',21,14.6,67,3.6,{type:'select',label:'婚姻',opts:['未婚','已婚','离异','丧偶']}),
+    bf('edu',21,18.6,67,3.6,{type:'select',label:'学历',opts:['高中及以下','大专','本科','硕士及以上']}),
+    bf('liveP',21,22.4,20,3.4,{type:'select',label:'居住省份',opts:BFF_CITY}),
+    bf('liveC',42.5,22.4,20,3.4,{type:'select',label:'居住城市',opts:BFF_CITY}),
+    bf('liveA',64,22.4,24,3.4,{type:'select',label:'居住区县',opts:BFF_AREA}),
+    bf('liveAddr',21,26.6,67,4.8,{label:'居住详细地址'}),
+    bf('c1rel',21,41.6,23,3.4,{type:'select',label:'紧急联系人1关系',opts:BFF_REL}),
+    bf('c1name',59,41.6,29,3.4,{label:'紧急联系人1姓名'}),
+    bf('c1phone',21,45.6,67,3.6,{type:'tel',ph:'请输入手机号',label:'紧急联系人1手机号',max:11}),
+    bf('c2rel',21,49.6,23,3.4,{type:'select',label:'紧急联系人2关系',opts:BFF_REL}),
+    bf('c2name',59,49.6,29,3.4,{label:'紧急联系人2姓名'}),
+    bf('c2phone',21,53.6,67,3.6,{type:'tel',ph:'请输入手机号',label:'紧急联系人2手机号',max:11}),
+    bf('company',21,63.6,67,3.6,{label:'工作单位'}),
+    bf('workP',21,67.4,20,3.4,{type:'select',label:'工作省份',opts:BFF_CITY}),
+    bf('workC',42.5,67.4,20,3.4,{type:'select',label:'工作城市',opts:BFF_CITY}),
+    bf('workA',64,67.4,24,3.4,{type:'select',label:'工作区县',opts:BFF_AREA}),
+    bf('workAddr',21,71.4,67,4.8,{label:'工作详细地址'})],
+ 6:[bf('name',5,53.3,85,5.2,{ph:'请输入客户姓名',label:'客户姓名'}),
+    bf('idno',5,61.3,85,5.2,{ph:'请输入身份证号',label:'身份证号',max:18}),
+    bf('idFrom',5,70.3,40,4.8,{type:'date',cls:'small',label:'身份证有效期起'}),
+    bf('idTo',52,70.3,38,4.8,{type:'date',cls:'small',label:'身份证有效期止'}),
+    bf('idLong',3,75.3,6.5,4,{type:'check',label:'身份证长期有效'})],
+ 15:[bf('contractAgree',4,78.6,6.5,3.4,{type:'check',label:'同意签署合同'})],
+ 16:[bf('bankName',53,19.3,40,5.2,{cls:'right',label:'客户姓名'}),
+     bf('bankIdno',36,24.8,57,5.2,{cls:'right',ph:'请输入身份证号',label:'身份证号',max:18}),
+     bf('bank',46,39.3,47,5.2,{type:'select',cls:'right',label:'银行名称',
+       opts:['招商银行','工商银行','建设银行','农业银行','中国银行']}),
+     bf('cardNo',40,44.8,53,5.2,{cls:'right',label:'银行卡号'}),
+     bf('bankPhone',36,50.3,57,5.2,{type:'tel',cls:'right',ph:'请输入预留手机号',label:'预留手机号',max:11}),
+     bf('bankCode',36,55.8,32,5.2,{type:'tel',ph:'请输入验证码',label:'短信验证码',max:6}),
+     bf('bankAgree',7,62.3,6.5,4.2,{type:'check',label:'同意相关协议'})],
+ 18:[bf('repayAmt',8,18.3,50,7.8,{type:'number',cls:'mid',label:'还款金额',
+       bg:'#4a90f5',fg:'#fff'}),
+     bf('repayBank',3,38.3,88,7.8,{type:'select',label:'还款银行卡',
+       opts:['招商银行 尾号 8888','工商银行 尾号 1024']})]
+};
+var bffTimers=[];
+function bffLater(fn,ms){var t=setTimeout(fn,ms);bffTimers.push(t);return t}
+function bffClearTimers(){bffTimers.forEach(clearTimeout);bffTimers=[]}
+function bffMonthly(){
+  var a=parseFloat(BFFO.amount)||0;
+  var p=parseInt(String(BFFO.periods).replace(/\D/g,''),10)||6;
+  return a/p+a*0.007;
+}
+function bffMoney(n){return '¥ '+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function renderBffFields(hot){
+  (BFF_FIELDS[protoK]||[]).forEach(function(f){
+    var el;
+    if(f.type==='check'){
+      el=document.createElement('button');el.type='button';
+      el.className='proto-check'+(f.round?' round':'');
+      el.innerHTML='<span class="box" aria-hidden="true"></span>';
+      var sync=function(){
+        el.classList.toggle('on',!!BFFO[f.k]);
+        el.classList.toggle('off',!BFFO[f.k]);
+        el.classList.toggle('same',BFFO[f.k]===BFF_INIT[f.k]);
+        el.setAttribute('aria-pressed',String(!!BFFO[f.k]));
+      };
+      sync();
+      el.addEventListener('click',function(){BFFO[f.k]=!BFFO[f.k];sync();
+        protoToast(BFFO[f.k]?'已勾选：'+f.label:'已取消勾选')});
+    }else if(f.type==='select'){
+      el=document.createElement('select');
+      f.opts.forEach(function(o){
+        var op=document.createElement('option');op.value=o;op.textContent=o;
+        if(o===BFFO[f.k])op.selected=true;el.appendChild(op)});
+      el.className='proto-in'+(f.cls?' '+f.cls:'');
+      if(String(BFFO[f.k])!==String(BFF_INIT[f.k]))el.classList.add('filled');
+      el.addEventListener('change',function(){
+        BFFO[f.k]=el.value;el.classList.add('filled');
+        protoToast(f.label+'：'+el.value);bffSyncMonthly(hot)});
+    }else{
+      el=document.createElement('input');
+      el.type=f.type||'text';
+      if(f.type==='tel')el.inputMode='numeric';
+      if(f.type==='number')el.inputMode='decimal';
+      if(f.max)el.maxLength=f.max;
+      el.value=BFFO[f.k];
+      if(f.ph)el.placeholder=f.ph;
+      el.className='proto-in'+(f.cls?' '+f.cls:'');
+      if(String(BFFO[f.k])!==String(BFF_INIT[f.k]))el.classList.add('filled');
+      el.addEventListener('input',function(){
+        BFFO[f.k]=el.value;
+        el.classList.toggle('filled',String(el.value)!==String(BFF_INIT[f.k]));
+        bffSyncMonthly(hot)});
+    }
+    el.dataset.bff=f.k;
+    el.setAttribute('aria-label',f.label||f.k);
+    el.style.left=f.x+'%';el.style.top=f.y+'%';
+    el.style.width=f.w+'%';el.style.height=f.h+'%';
+    if(f.bg)el.style.setProperty('--fldbg',f.bg);
+    if(f.fg)el.style.setProperty('--fldfg',f.fg);
+    hot.appendChild(el);
+  });
+  bffSyncMonthly(hot);
+  if(protoK===17&&BFFO.hideMoney){
+    var out=document.createElement('div');out.className='proto-out';
+    out.style.cssText='left:3%;top:17%;width:46%;height:7.5%;background:#4a90f5;color:#fff;justify-content:flex-start;font-size:6cqw';
+    out.textContent='¥ ****';hot.appendChild(out);
+  }
+  if(protoK===6){
+    [['upFront',39],['upBack',87]].forEach(function(pair){
+      if(!BFFO[pair[0]])return;
+      var badge=document.createElement('div');badge.className='proto-out';
+      badge.style.cssText='left:'+pair[1]+'%;top:27.5%;width:8%;height:3.4%;background:#22b573;color:#fff;justify-content:center;font-size:3.6cqw;border-radius:50%';
+      badge.textContent='✓';hot.appendChild(badge);
+    });
+  }
+}
+function bffSyncMonthly(hot){
+  if(protoK!==4)return;
+  var old=hot.querySelector('.bff-monthly');if(old)old.remove();
+  if(String(BFFO.amount)===String(BFF_INIT.amount)&&BFFO.periods===BFF_INIT.periods)return;
+  var out=document.createElement('div');out.className='proto-out bff-monthly';
+  out.style.cssText='left:52%;top:50.3%;width:42%;height:5.5%';
+  out.textContent=bffMoney(bffMonthly());
+  hot.appendChild(out);
+}
+function bffRefreshField(k){
+  var el=document.querySelector('[data-bff="'+k+'"]');
+  if(!el)return;
+  if(el.classList.contains('proto-check')){
+    el.classList.toggle('on',!!BFFO[k]);el.classList.toggle('off',!BFFO[k]);
+    el.classList.toggle('same',BFFO[k]===BFF_INIT[k]);
+  }else{
+    el.value=BFFO[k];
+    el.classList.toggle('filled',String(BFFO[k])!==String(BFF_INIT[k]));
+  }
+}
+
 function protoActions(p,k){
   if(isPhoneLive(p.id)){var f=FLOWS[p.id];if(f&&f[k])return f[k]}
   var out=[];
@@ -4778,7 +5027,7 @@ function openProto(pi,k,fromEl){
   renderProto(1);
   document.getElementById('protoClose').focus();
   var p=ALL[pi];
-  protoToast('设计稿原页：点页面里的按钮走流程，下方按钮也能走');
+  protoToast('原页可直接操作：点按钮、填输入框，试试手机号框');
 }
 function closeProto(){
   proto.classList.remove('open');
@@ -4796,11 +5045,65 @@ function protoGoBack(){
   protoK=protoHist.pop();renderProto(-1);
 }
 function protoPrimary(){
-  var acts=protoActions(ALL[protoPi],protoK).filter(function(a){
-    return a.to>=0&&['首页','订单','我的'].indexOf(a.label)<0});
+  var acts=protoActions(ALL[protoPi],protoK).filter(function(a){return a.foot});
   if(acts.length)protoDo(acts[0]);
 }
-function protoDo(a){
+function protoDo(a,el){
+  if(a.act){
+    if(a.act.indexOf('toast:')===0){protoToast(a.act.slice(6));return}
+    if(a.act==='back'){protoGoBack();return}
+    if(a.act==='code'||a.act==='code2'){
+      var key=a.act==='code'?'code':'bankCode';
+      if(el&&el.classList.contains('counting'))return;
+      BFFO[key]='123456';bffRefreshField(key);
+      protoToast('验证码已发送，演示码 123456 已填入');
+      if(el){
+        var left=60;el.classList.add('counting');el.textContent=left+'s 后重发';
+        var iv=setInterval(function(){
+          left--;
+          if(left<=0||!document.contains(el)){clearInterval(iv);
+            if(document.contains(el)){el.classList.remove('counting');el.textContent=''}}
+          else el.textContent=left+'s 后重发';
+        },1000);
+      }
+      return;
+    }
+    if(a.act==='login'){
+      var filled=false;
+      if(!String(BFFO.phone).trim()){BFFO.phone='18512349403';filled=true}
+      if(!String(BFFO.code).trim()){BFFO.code='123456';filled=true}
+      if(!BFFO.agree){BFFO.agree=true;filled=true}
+      ['phone','code','agree'].forEach(bffRefreshField);
+      protoToast(filled?'演示已补齐手机号、验证码并勾选协议，登录中…':'登录中…');
+      bffLater(function(){protoGo(1,'登录成功，进首页了')},520);
+      return;
+    }
+    if(a.act==='scan'||a.act==='face'||a.act==='record'){
+      protoToast(a.act==='scan'?'扫码识别中…':a.act==='face'?'人脸核验中，请保持正脸在框内…':'录制中，请正对摄像头朗读…');
+      var to=a.to,note=a.note;
+      bffLater(function(){protoGo(to,note)},a.act==='record'?1100:800);
+      return;
+    }
+    if(a.act==='play'){
+      BFFO.playing=!BFFO.playing;
+      protoToast(BFFO.playing?'播放中 · 办理意愿确认.mp4（00:18）':'已暂停');
+      return;
+    }
+    if(a.act.indexOf('upload:')===0){
+      var uk=a.act.slice(7);BFFO[uk]=!BFFO[uk];
+      renderProto(0);
+      protoToast(BFFO[uk]?'上传成功，识别完成':'已移除，重新点一下上传');
+      return;
+    }
+    if(a.act==='eye'){
+      BFFO.hideMoney=!BFFO.hideMoney;renderProto(0);
+      protoToast(BFFO.hideMoney?'金额已隐藏':'金额已显示');
+      return;
+    }
+    if(a.act==='sign'&&!BFFO.contractAgree){
+      protoToast('先勾选同意签署合同，再点立即签约');return;
+    }
+  }
   if(a.scroll!=null){
     var target=a.scroll*(protoCanvas.offsetHeight-protoViewport.clientHeight+40);
     protoViewport.scrollTo({top:Math.max(0,target),behavior:reduced?'auto':'smooth'});
@@ -4813,7 +5116,7 @@ function renderProto(dir){
   var p=ALL[protoPi],pg=p.pages[protoK];
   proto.dataset.kind='phone';
   proto.classList.remove('live');
-  liveClearTimers();
+  liveClearTimers();bffClearTimers();
   document.getElementById('protoZoom').textContent='查看大图';
   document.getElementById('protoSub').textContent='设计稿原页演示 · '+p.title;
   document.getElementById('protoTitle').textContent=pg[1]+'（'+(protoK+1)+' / '+p.pages.length+'）';
@@ -4832,19 +5135,20 @@ function renderProto(dir){
     b.setAttribute('aria-label',a.label);
     b.style.left=a.x+'%';b.style.top=a.y+'%';
     b.style.width=a.w+'%';b.style.height=a.h+'%';
-    b.addEventListener('click',function(){protoDo(a)});
+    b.addEventListener('click',function(){protoDo(a,b)});
     hot.appendChild(b);
   });
+  renderBffFields(hot);
   var foot=document.getElementById('protoFoot');
   foot.innerHTML='';
-  var steps=acts.filter(function(a){return ['首页','订单','我的'].indexOf(a.label)<0});
+  var steps=acts.filter(function(a){return a.foot});
   if(steps.length){
     var lab=document.createElement('span');lab.className='lab';lab.textContent='下一步';
     foot.appendChild(lab);
     steps.forEach(function(a){
       var b=document.createElement('button');
       b.type='button';b.textContent=a.label+' ›';
-      b.addEventListener('click',function(){protoDo(a)});
+      b.addEventListener('click',function(){protoDo(a,b)});
       foot.appendChild(b);
     });
   }
@@ -4853,6 +5157,9 @@ function renderProto(dir){
   if(!reduced)protoCanvas.classList.add(dir<0?'slide-l':'slide-r');
   protoViewport.scrollTop=0;
   sizeProtoCanvas();
+  if(protoK===19)bffLater(function(){
+    if(proto.classList.contains('open')&&protoK===19)protoGo(20,'扣款成功，账单状态已更新');
+  },1900);
 }
 function sizeProtoCanvas(){
   var vw=protoViewport.clientWidth,vh=protoViewport.clientHeight;
@@ -4869,6 +5176,12 @@ document.getElementById('protoNextPage').addEventListener('click',function(){
   var p=ALL[protoPi];if(protoK<p.pages.length-1)protoGo(protoK+1)});
 document.getElementById('protoZoom').addEventListener('click',function(){
   openLight(protoPi,protoK,this)});
+protoCanvas.addEventListener('click',function(e){
+  if(e.target!==protoImg)return;
+  protoCanvas.classList.add('hints');
+  protoToast('橙框可输入，蓝框可点击——直接点原页上的按钮和输入框');
+  setTimeout(function(){protoCanvas.classList.remove('hints')},1400);
+});
 addEventListener('resize',function(){
   if(!proto.classList.contains('open'))return;
   sizeProtoCanvas();
