@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:,">
 <title>王宇阳 wyy · AI C端产品设计师作品集</title>
-<meta name="description" content="王宇阳（wyy）AI C端产品设计师作品集（旗舰版）：12 个项目都可以点开查看，其中只有两个项目可交互——柏分分消费分期小程序 24 页真控件流程（含审核分支）与商家 AI 内容运营后台演示；其余 10 个项目（华智公考、电商系统、Hoola 数据平台、可视化大屏、无人机电商页、清徐饭店品牌 VI 22 页等）点开后查看设计稿图片，可放大翻页。另有 AI 设计方法、AI 失控纠错与出海多语言案例、真实验证记录，共 86 页作品图。">
+<meta name="description" content="王宇阳（wyy）AI C端产品设计师作品集（旗舰版）：12 个项目都可以点开查看，其中只有两个项目可交互——柏分分消费分期小程序 24 页设计稿原页可点击走流程（含审核分支）与商家 AI 内容运营后台演示；其余 10 个项目（华智公考、电商系统、Hoola 数据平台、可视化大屏、无人机电商页、清徐饭店品牌 VI 22 页等）点开后查看设计稿图片，可放大翻页。另有 AI 设计方法、AI 失控纠错与出海多语言案例、真实验证记录，共 86 页作品图。">
 <style>
 :root{
   --font:"PingFang SC",-apple-system,BlinkMacSystemFont,"Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Segoe UI",Arial,sans-serif;
@@ -611,6 +611,19 @@ button.sheet-cover{cursor:pointer}
   background:rgba(10,6,6,.88);color:#fff;font-weight:700;font-size:.92rem;text-align:center;
   padding:.7rem 1.15rem;border-radius:22px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s var(--ease)}
 #protoToast.show{opacity:1;transform:translate(-50%,0)}
+.proto-hot{position:absolute;z-index:3;background:transparent;border:0;border-radius:14px;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
+.proto-hot:active{background:rgba(47,139,255,.20)}
+.proto-hot:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.proto-foot{flex:none;display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center;align-items:center;
+  padding:.7rem clamp(14px,3vw,32px) calc(.8rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--nav);border-top:1px solid var(--line2)}
+.proto-foot:empty{display:none}
+.proto-foot .lab{color:var(--dim);font-size:.85rem;font-weight:700}
+.proto-foot button{min-height:44px;padding:.55rem 1.15rem;border-radius:99px;border:1px solid var(--line);
+  font-weight:700;font-size:.9rem;background:var(--panel);color:var(--ink);cursor:pointer}
+.proto-foot button:hover{border-color:var(--acc)}
+.proto-foot button:active{transform:scale(.97)}
 .demo-row{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:0 0 1.5rem}
 .demo-row .hint{color:var(--dim);font-size:.9rem;max-width:520px}
 @media (max-width:860px){
@@ -1105,7 +1118,7 @@ input[type=range].bd-range{width:100%;accent-color:var(--bd-acc);min-height:34px
         <button type="button" id="heroMetaProto"><b>24</b>&nbsp;页完整流程</button>
       </div>
       <div class="hero-cta">
-        <button type="button" class="btn solid" id="heroProto">▶ 打开柏分分 · 24 页真机操作</button>
+        <button type="button" class="btn solid" id="heroProto">▶ 打开柏分分 · 24 页原稿演示</button>
         <a class="btn ghost" href="#feat">看精选 ↓</a>
         <a class="btn ghost" href="https://wyy339.github.io/backend/" target="_blank" rel="noopener">AI 后台演示 ↗</a>
       </div>
@@ -1127,7 +1140,7 @@ input[type=range].bd-range{width:100%;accent-color:var(--bd-acc);min-height:34px
     </div>
     <div class="cine-scene bottom" data-c="0.95">
       <div class="cine-kicker">开始</div>
-      <h2>打开柏分分<br>24 页真机操作</h2>
+      <h2>打开柏分分<br>24 页原稿演示</h2>
       <div class="cine-cta" id="cineCta"></div>
     </div>
     <div class="scroll-hint" id="scrollHint" aria-hidden="true">向下滚动</div>
@@ -1145,7 +1158,7 @@ input[type=range].bd-range{width:100%;accent-color:var(--bd-acc);min-height:34px
       <div class="pos-grid">
         <div class="rv">
           <p class="pos-lead">普通用户不会写提示词，<br>那就把输入做成<span class="acc">填表选模板</span>，<br>把生成过程做得<span class="acc">看得见、能干预</span>。</p>
-          <p class="pos-body"><b>打头的是柏分分</b>：消费分期完整流程重做成真控件，输入框能填、金额期数能改、按钮卡片页签哪里都能点，一步步走完（含审核通过 / 不通过分支）。流程越长，越要让用户每一步都清楚「我在哪、还要几步、结果如何」。</p>
+          <p class="pos-body"><b>打头的是柏分分</b>：消费分期完整流程 24 页设计稿原页直接演示，点页面里的按钮一步步走完（含审核通过 / 不通过分支），页面就是设计稿本身，不另做一套。流程越长，越要让用户每一步都清楚「我在哪、还要几步、结果如何」。</p>
           <p class="pos-body"><b>只有两个项目可交互</b>——柏分分，和商家 AI 内容运营后台（登录隔离、生成全流程可见）。其余项目（华智公考、电商系统改版、Hoola 数据平台、可视化大屏、无人机电商页、清徐饭店品牌 VI 等）点开查看设计稿图片，可放大、翻页，不做假控件。</p>
           <p class="pos-body"><b>方法区三组案例可直接操作</b>：AI 失控纠错、出海多语言、真实验证记录。后台以可点开的演示呈现、不计页数。</p>
           <div class="pos-tags">
@@ -1230,7 +1243,7 @@ input[type=range].bd-range{width:100%;accent-color:var(--bd-acc);min-height:34px
           <p>用 Cursor / Vibe Coding 把设计稿写成前端：描述交互与状态，AI 生成代码，我逐屏调版式、动效与手感。</p>
           <span class="tool">Cursor · Vibe Coding</span></article>
         <article class="m-step"><div class="no">STEP 04</div><h3>可运行 Demo</h3>
-          <p>交付的不是效果图，是能点开的链接：12 个项目都能打开查看，其中柏分分 24 页能在站内点着走流程、商家 AI 后台能登录走生成闭环；其余 10 个项目点开看设计稿图片，不冒充交互演示。方法区的纠错案例可模拟拦截。</p>
+          <p>交付的不是效果图，是能点开的链接：12 个项目都能打开查看，其中柏分分 24 页设计稿原页能在站内点着走流程、商家 AI 后台能登录走生成闭环；其余 10 个项目点开看设计稿图片，不冒充交互演示。方法区的纠错案例可模拟拦截。</p>
           <span class="tool">可运行前端 Demo</span></article>
         <article class="m-step"><div class="no">STEP 05</div><h3>验证迭代</h3>
           <p>自己上手点、真机上打开，哪里卡、哪里看不懂就改哪里；改完立刻再验一轮，不靠想象交付。</p>
@@ -1539,12 +1552,14 @@ input[type=range].bd-range{width:100%;accent-color:var(--bd-acc);min-height:34px
       <div id="protoViewport">
         <div class="proto-canvas" id="protoCanvas">
           <img id="protoImg" alt="" draggable="false">
+          <div id="protoHot"></div>
           <div id="liveApp"></div>
         </div>
       </div>
       <div id="protoToast" role="status" aria-live="polite"></div>
     </div>
   </div>
+  <div class="proto-foot" id="protoFoot"></div>
 </div>
 
 <script>
@@ -1939,7 +1954,7 @@ function layoutOrbit(now,dt){
   function buildCta(){
     if(ctaBuilt)return;ctaBuilt=true;
     var box=document.getElementById('cineCta');
-    box.innerHTML='<button type="button" class="btn solid" id="cineProto">▶ 打开柏分分 · 24 页真机操作</button>'
+    box.innerHTML='<button type="button" class="btn solid" id="cineProto">▶ 打开柏分分 · 24 页原稿演示</button>'
       +'<a class="btn ghost" href="#feat">看精选作品 ↓</a>'
       +'<a class="btn ghost" href="https://wyy339.github.io/backend/" target="_blank" rel="noopener">打开 AI 后台演示 ↗</a>';
     document.getElementById('cineProto').addEventListener('click',function(){
@@ -2288,14 +2303,14 @@ function renderSheet(){
     +p.tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div>';
   if(p.play)h+='<a class="sheet-cover" href="'+p.play+'" target="_blank" rel="noopener" aria-label="打开演示 '+esc(p.title)+'">'
     +coverHtml(p)+'<span class="zoom-hint">▶ 打开可交互演示 ↗</span></a>';
-  else if(p.id==='baifenfen')h+='<button type="button" class="sheet-cover" id="sheetCoverBtn" aria-label="开始操作 '+esc(p.title)+'">'
-    +coverHtml(p)+'<span class="zoom-hint">▶ 点击开始操作 · '+p.pages.length+' 页哪里都能点</span></button>';
+  else if(p.id==='baifenfen')h+='<button type="button" class="sheet-cover" id="sheetCoverBtn" aria-label="打开原稿演示 '+esc(p.title)+'">'
+    +coverHtml(p)+'<span class="zoom-hint">▶ 打开原稿演示 · '+p.pages.length+' 页设计稿原页</span></button>';
   else if(p.cover)h+='<button type="button" class="sheet-cover" id="sheetCoverBtn" aria-label="查看大图 '+esc(p.title)+'">'
     +coverHtml(p)+'<span class="zoom-hint">点开看图片 · 共 '+p.pages.length+' 页</span></button>';
   else h+='<div class="sheet-cover">'+coverHtml(p)+'</div>';
   h+='<p class="intro">'+esc(p.intro)+'</p>';
-  if(p.id==='baifenfen')h+='<div class="demo-row"><button type="button" class="btn solid" id="sheetDemoBtn">▶ 开始操作 · '+p.pages.length+' 页</button>'
-    +'<span class="hint">不是看图，也没有红框热点：每一页都是真控件，输入框能填、下拉能选、数据能改、按钮卡片哪里都能点；想看设计稿原图，演示里点「查看设计稿」。</span></div>';
+  if(p.id==='baifenfen')h+='<div class="demo-row"><button type="button" class="btn solid" id="sheetDemoBtn">▶ 打开原稿演示 · '+p.pages.length+' 页</button>'
+    +'<span class="hint">演示里就是设计稿原页本身，不另做一套界面：点页面里的按钮、卡片和底部页签走流程，审核通过 / 不通过两个分支都能走；点「查看大图」可放大看细节。</span></div>';
   else if(p.pages.length)h+='<div class="demo-row"><button type="button" class="btn ghost" id="sheetViewBtn">查看全部图片 · '+p.pages.length+' 页</button>'
     +'<span class="hint">这个项目可以点开查看设计稿图片：点任意一页放大，可翻页、缩放、拖动；它不做交互控件。可交互的项目只有柏分分和商家 AI 后台。</span></div>';
   if(p.play)h+='<p style="margin:0 0 1.4rem"><a class="btn solid" href="'+p.play+'" target="_blank" rel="noopener">'
@@ -2315,7 +2330,7 @@ function renderSheet(){
   }
   if(p.note)h+='<div class="note">'+esc(p.note)+'</div>';
   if(p.pages.length){
-    h+='<div class="pages-h"><h3>全部页面</h3><span>'+p.pages.length+' 页 · '+(p.id==='baifenfen'?'点任意一页进入，从那一页开始操作':'点任意一页查看大图')+'</span></div>';
+    h+='<div class="pages-h"><h3>全部页面</h3><span>'+p.pages.length+' 页 · '+(p.id==='baifenfen'?'点任意一页进入，从那一页开始演示':'点任意一页查看大图')+'</span></div>';
     if(p.groups){
       p.groups.forEach(function(g,gi){
         h+='<div class="group-h"><h4><i>0'+(gi+1)+'</i>'+esc(g.title)+'</h4><p>'+esc(g.desc)+'</p></div>';
@@ -2352,7 +2367,7 @@ function renderSheet(){
 function pageCard(p,k){
   var pg=p.pages[k];
   var live=p.id==='baifenfen';
-  return '<button type="button" class="pg'+(live?' pg-live':'')+'" data-k="'+k+'" aria-label="'+(live?'操作演示：从「'+esc(pg[1])+'」开始操作':'查看大图：'+esc(pg[1]))+'">'
+  return '<button type="button" class="pg'+(live?' pg-live':'')+'" data-k="'+k+'" aria-label="'+(live?'原稿演示：从「'+esc(pg[1])+'」开始':'查看大图：'+esc(pg[1]))+'">'
     +'<span class="im"><img src="'+pageThumb(p,pg)+'" alt="'+esc(p.title)+' · '+esc(pg[1])+'" loading="lazy"></span>'
     +'<span class="cap"><b>'+esc(pg[1])+'</b><small>'+esc(pg[2])+'</small></span></button>';
 }
@@ -4682,7 +4697,7 @@ var bdRerenderTimer=null;
 function hs(label,to,x,y,w,h,scroll,note){
   return {label:label,to:to,x:x,y:y,w:w,h:h,scroll:(scroll==null?null:scroll),note:note||''};
 }
-var TAB_Y=89,TAB_H=8;
+var TAB_Y=88.5,TAB_H=8;
 function bffTabs(cur){
   var out=[];
   if(cur!==1)out.push(hs('首页',1,4,TAB_Y,26,TAB_H));
@@ -4692,33 +4707,34 @@ function bffTabs(cur){
 }
 var FLOWS={
 baifenfen:{
- 0:[hs('登录',1,6,66,88,8)],
- 1:[hs('扫码分期',2,5,19,90,15),hs('还款',17,5,37,43,8),
-    hs('最近一笔订单',10,5,47,90,17)].concat(bffTabs(1)),
- 2:[hs('扫码成功',4,16,17,68,27),hs('进件码申请',3,55,45,40,6)],
- 3:[hs('确认并继续',4,6,38,88,7)],
- 4:[hs('下一步',5,6,70,88,8)],
- 5:[hs('提交资料',6,4,83,92,6)],
- 6:[hs('立即完成实名认证',7,4,81,92,7)],
- 7:[hs('开始人脸认证',8,6,71,88,8)],
- 8:[hs('开始录制',9,6,60,88,8)],
- 9:[hs('下一步',10,6,63,88,8),hs('重新录制',8,6,54,88,7)],
- 10:[hs('第一笔订单 · 审核中详情',11,5,16,90,20),hs('第二笔订单 · 去签约',14,5,40,90,20)].concat(bffTabs(10)),
- 11:[hs('审核通过',12,5,77,90,8,null,'审核通过，去签约'),
-     hs('审核不通过',13,5,67,90,7,null,'审核不通过，看明确反馈')],
- 12:[hs('去签约',14,5,77,90,8)],
- 13:[hs('返回订单列表',10,5,77,90,8)],
- 14:[hs('立即签约',15,5,64,90,7)],
- 15:[hs('立即签约',16,51,82,44,6)],
- 16:[hs('立即绑定',17,6,69,88,7)],
- 17:[hs('去还款',18,68,30,28,9)].concat(bffTabs(17)),
- 18:[hs('确认还款',19,5,55,90,7)],
- 19:[hs('扣款完成',20,5,80,90,7)],
- 20:[hs('返回个人中心',21,5,80,90,7,null,'申请到还款，一条流程走通了')],
- 21:[hs('立即还款',18,58,38,36,7),hs('我的银行卡',22,5,49,90,8),
-     hs('设置',23,5,58,90,8)].concat(bffTabs(21)),
- 22:[hs('新增银行卡',16,5,64,90,9),hs('返回个人中心',21,5,12,90,10)],
- 23:[hs('返回个人中心',21,5,10,90,30),hs('回到首页',1,5,44,90,12)]
+ 0:[hs('登录',1,8,65,84,8)],
+ 1:[hs('扫码分期',2,3,12,94,25),hs('场景分期',2,3,38,45,9),
+    hs('还款',17,52,38,45,9),hs('最近订单',10,5,49,90,25)].concat(bffTabs(1)),
+ 2:[hs('扫码成功',4,8,11,84,19),hs('进件码申请',3,64,30,32,4)].concat(bffTabs(2)),
+ 3:[hs('确认并继续',4,4,19,92,5),hs('扫码分期',2,82,15.5,15,3.5)].concat(bffTabs(3)),
+ 4:[hs('下一步',5,4,83,92,6)].concat(bffTabs(4)),
+ 5:[hs('提交资料',6,4,91,92,5)],
+ 6:[hs('立即完成实名认证',7,4,90,92,5)],
+ 7:[hs('开始人脸认证',8,4,84,92,5)],
+ 8:[hs('开始录制',9,4,58,92,5)],
+ 9:[hs('下一步',10,4,56,92,5),hs('重新录制',8,4,51,92,4.5)],
+ 10:[hs('已通过订单',12,4,9,92,14),hs('待签约订单',14,4,25,92,14),
+     hs('审核中订单',11,4,41,92,14)].concat(bffTabs(10)),
+ 11:[hs('审核通过',12,4,78,92,6,null,'审核通过，去签约'),
+     hs('审核不通过',13,-4,78,92,6,null,'审核不通过，看明确反馈')].concat(bffTabs(11)),
+ 12:[hs('去签约',14,4,85,92,5)],
+ 13:[hs('返回订单列表',10,4,85,92,5)],
+ 14:[hs('立即签约',15,4,76,92,6)],
+ 15:[hs('立即签约',16,52,92.5,43,4),hs('取消',14,4,92.5,43,4)],
+ 16:[hs('立即绑定',17,4,62,92,5)],
+ 17:[hs('立即还款',18,60,26,36,12)].concat(bffTabs(17)),
+ 18:[hs('确认还款',19,8,50,84,5)],
+ 19:[hs('扣款完成',20,4,76,92,5)],
+ 20:[hs('返回个人中心',21,4,89,92,5,null,'申请到还款，一条流程走通了')],
+ 21:[hs('立即还款',18,58,66,36,6),hs('我的银行卡',22,4,73.5,92,4.5),
+     hs('设置',23,4,78.5,92,4.5)].concat(bffTabs(21)),
+ 22:[hs('新增银行卡',16,4,72,92,9),hs('返回个人中心',21,4,83,92,8)],
+ 23:[hs('返回个人中心',21,4,84,92,8)].concat(bffTabs(23))
 },
 huazhi:{
  0:[hs('一键登录进首页',6,58,62,34,12),hs('产品定位',1,4,62,30,12)],
@@ -4762,7 +4778,7 @@ function openProto(pi,k,fromEl){
   renderProto(1);
   document.getElementById('protoClose').focus();
   var p=ALL[pi];
-  protoToast('真控件界面：哪里都能点，输入框能填、下拉能选、内容能改');
+  protoToast('设计稿原页：点页面里的按钮走流程，下方按钮也能走');
 }
 function closeProto(){
   proto.classList.remove('open');
@@ -4780,7 +4796,8 @@ function protoGoBack(){
   protoK=protoHist.pop();renderProto(-1);
 }
 function protoPrimary(){
-  var acts=protoActions(ALL[protoPi],protoK);
+  var acts=protoActions(ALL[protoPi],protoK).filter(function(a){
+    return a.to>=0&&['首页','订单','我的'].indexOf(a.label)<0});
   if(acts.length)protoDo(acts[0]);
 }
 function protoDo(a){
@@ -4794,31 +4811,53 @@ function protoDo(a){
 }
 function renderProto(dir){
   var p=ALL[protoPi],pg=p.pages[protoK];
-  var phone=isPhoneLive(p.id);
-  proto.dataset.kind=phone?'phone':'board';
-  proto.classList.add('live');
+  proto.dataset.kind='phone';
+  proto.classList.remove('live');
   liveClearTimers();
-  document.getElementById('protoZoom').textContent='查看设计稿';
-  document.getElementById('protoSub').textContent='真控件操作 · '+p.title;
+  document.getElementById('protoZoom').textContent='查看大图';
+  document.getElementById('protoSub').textContent='设计稿原页演示 · '+p.title;
   document.getElementById('protoTitle').textContent=pg[1]+'（'+(protoK+1)+' / '+p.pages.length+'）';
   document.getElementById('protoPrevPage').disabled=protoK<=0;
   document.getElementById('protoNextPage').disabled=protoK>=p.pages.length-1;
+  protoImg.src=pageFull(p,pg);
+  protoImg.alt=p.title+' · '+pg[1]+'（设计稿原页）';
+  if(protoK<p.pages.length-1){var pre=new Image();pre.src=pageFull(p,p.pages[protoK+1])}
+  var acts=(FLOWS[p.id]&&FLOWS[p.id][protoK])||[];
+  var hot=document.getElementById('protoHot');
+  hot.innerHTML='';
+  acts.forEach(function(a){
+    if(a.x==null||a.x<0)return; /* footer-only branch */
+    var b=document.createElement('button');
+    b.type='button';b.className='proto-hot';
+    b.setAttribute('aria-label',a.label);
+    b.style.left=a.x+'%';b.style.top=a.y+'%';
+    b.style.width=a.w+'%';b.style.height=a.h+'%';
+    b.addEventListener('click',function(){protoDo(a)});
+    hot.appendChild(b);
+  });
+  var foot=document.getElementById('protoFoot');
+  foot.innerHTML='';
+  var steps=acts.filter(function(a){return ['首页','订单','我的'].indexOf(a.label)<0});
+  if(steps.length){
+    var lab=document.createElement('span');lab.className='lab';lab.textContent='下一步';
+    foot.appendChild(lab);
+    steps.forEach(function(a){
+      var b=document.createElement('button');
+      b.type='button';b.textContent=a.label+' ›';
+      b.addEventListener('click',function(){protoDo(a)});
+      foot.appendChild(b);
+    });
+  }
   protoCanvas.classList.remove('slide-r','slide-l');
   void protoCanvas.offsetWidth;
   if(!reduced)protoCanvas.classList.add(dir<0?'slide-l':'slide-r');
   protoViewport.scrollTop=0;
   sizeProtoCanvas();
-  renderLive(protoK);
 }
 function sizeProtoCanvas(){
-  var p=ALL[protoPi],vw=protoViewport.clientWidth,vh=protoViewport.clientHeight;
-  if(isPhoneLive(p.id)){
-    protoCanvas.style.width=Math.min(430,Math.max(288,vw-20))+'px';
-    protoCanvas.style.setProperty('--phoneH',Math.max(330,Math.min(880,vh-32))+'px');
-  }else{
-    protoCanvas.style.width=Math.min(1240,Math.max(288,vw-32))+'px';
-    protoCanvas.style.setProperty('--boardH',Math.max(380,vh-36)+'px');
-  }
+  var vw=protoViewport.clientWidth,vh=protoViewport.clientHeight;
+  /* original pages are 750x1624; fit the whole page in view when possible */
+  protoCanvas.style.width=Math.max(260,Math.min(430,vw-20,(vh-28)*750/1624))+'px';
 }
 document.getElementById('protoClose').addEventListener('click',closeProto);
 document.getElementById('protoRestart').addEventListener('click',function(){
@@ -5050,7 +5089,7 @@ window.__IMG=window.__IMG||{};
 function __swapImg(){document.querySelectorAll('img').forEach(function(i){var s=i.getAttribute('src');if(s&&window.__IMG[s])i.src=window.__IMG[s];});}
 window.__imgReady=__swapImg;
 new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='attributes'){var i=m.target,s=i.getAttribute('src');if(s&&window.__IMG[s])i.src=window.__IMG[s];}else{m.addedNodes.forEach(function(n){if(n.querySelectorAll)n.querySelectorAll('img').forEach(function(i){var s=i.getAttribute('src');if(s&&window.__IMG[s])i.src=window.__IMG[s];});if(n.tagName==='IMG'){var s=n.getAttribute('src');if(s&&window.__IMG[s])n.src=window.__IMG[s];}});}});}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
-["img-thumb-0.js", "img-thumb-1.js", "img-baifenfen-0.js", "img-baifenfen-1.js", "img-vi-0.js", "img-full-0.js", "img-full-1.js", "img-full-2.js", "img-full-3.js", "img-full-4.js", "img-full-5.js"].forEach(function(f){var s=document.createElement('script');s.src=f;s.async=false;document.head.appendChild(s);});
+["img-thumb-0.js", "img-thumb-1.js", "img-baifenfen-0.js", "img-baifenfen-1.js", "img-baifenfen-2.js", "img-baifenfen-3.js", "img-vi-0.js", "img-full-0.js", "img-full-1.js", "img-full-2.js", "img-full-3.js", "img-full-4.js", "img-full-5.js"].forEach(function(f){var s=document.createElement('script');s.src=f;s.async=false;document.head.appendChild(s);});
 </script>
 </body>
 </html>
