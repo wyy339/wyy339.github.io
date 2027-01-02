@@ -607,9 +607,9 @@ button.sheet-cover{cursor:pointer}
 .proto-canvas.slide-l{animation:protoL .38s var(--ease)}
 @keyframes protoR{from{opacity:.25;transform:translateX(46px)}to{opacity:1;transform:none}}
 @keyframes protoL{from{opacity:.25;transform:translateX(-46px)}to{opacity:1;transform:none}}
-#protoToast{position:absolute;left:50%;bottom:18px;transform:translate(-50%,16px);z-index:5;max-width:min(92%,520px);
-  background:rgba(10,6,6,.88);color:#fff;font-weight:700;font-size:.92rem;text-align:center;
-  padding:.7rem 1.15rem;border-radius:22px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s var(--ease)}
+#protoToast{position:absolute;left:50%;bottom:86px;transform:translate(-50%,10px);z-index:5;max-width:min(82%,420px);
+  background:rgba(10,6,6,.82);color:#fff;font-weight:600;font-size:.8rem;line-height:1.35;text-align:center;
+  padding:.42rem .85rem;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s var(--ease)}
 #protoToast.show{opacity:1;transform:translate(-50%,0)}
 .proto-hot{position:absolute;z-index:3;background:transparent;border:0;border-radius:14px;
   cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
@@ -642,9 +642,6 @@ select.proto-in{appearance:none;-webkit-appearance:none;cursor:pointer}
   background:#fff;color:#1763e8;font-weight:800;font-size:19px;font-size:5.2cqw;border-radius:8px;padding:0 .3em;pointer-events:none}
 .proto-hot.counting{background:#fff;color:#1763e8;font-size:13px;font-size:3.4cqw;font-weight:700;
   box-shadow:inset 0 0 0 1.5px #bcd4fb}
-#protoCanvas.hints .proto-hot{box-shadow:inset 0 0 0 2px rgba(47,139,255,.85);background:rgba(47,139,255,.14)}
-#protoCanvas.hints .proto-in{box-shadow:inset 0 0 0 2px rgba(255,138,0,.9)}
-#protoCanvas.hints .proto-check{box-shadow:inset 0 0 0 2px rgba(255,138,0,.9)}
 .proto-foot{flex:none;display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center;align-items:center;
   padding:.7rem clamp(14px,3vw,32px) calc(.8rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   background:var(--nav);border-top:1px solid var(--line2)}
@@ -4735,14 +4732,14 @@ function bffTabs(cur,y){
   if(cur!==21)out.push(hs('我的',21,67,y,33,9));
   return out;
 }
-function bffBack(){return hs('返回上一页',-1,0,2.5,13,6,null,'','back')}
+function bffBack(){return hs('返回上一页',-1,0,5.8,12,4.8,null,'','back')}
 function bffMsg(){return hs('消息',-1,74,9.5,24,5,null,'','toast:暂无新消息')}
 var FLOWS={
 baifenfen:{
- 0:[hs('登录',1,7,63.5,86,8,null,'登录成功，进首页了','login',1),
-    hs('获取验证码',-1,63,53.5,24,5.5,null,'','code'),
-    hs('注册服务协议',-1,33,72.5,24,4,null,'','toast:《注册服务协议》演示占位'),
-    hs('隐私政策',-1,60,72.5,20,4,null,'','toast:《隐私政策》演示占位'),
+ 0:[hs('登录',1,10,65.5,80,6.2,null,'登录成功，进首页了','login',1),
+    hs('获取验证码',-1,63,54.8,27,5.2,null,'','code'),
+    hs('注册服务协议',-1,35,73.5,24,3.6,null,'','toast:《注册服务协议》演示占位'),
+    hs('隐私政策',-1,62,73.5,18,3.6,null,'','toast:《隐私政策》演示占位'),
     bffBack()],
  1:[hs('扫码分期',2,3,19.5,94,17,null,'','',1),
     hs('场景分期',2,3,37.5,46,10),
@@ -4752,58 +4749,58 @@ baifenfen:{
     hs('扫一扫',2,3,13,30,5.5),
     bffMsg()].concat(bffTabs(1)),
  2:[hs('扫码成功',4,6,19.5,88,37,null,'扫码成功，已识别门店','scan',1),
-    hs('进件码申请',3,72,57.5,26,5)].concat(bffTabs(2)),
- 3:[hs('确认并继续',4,2,37,92,6.5,null,'进件号校验通过','',1),
-    hs('扫码分期',2,68,29,24,4.5)].concat(bffTabs(3)),
+    hs('进件码申请',3,66,57.8,24,4)].concat(bffTabs(2)),
+ 3:[hs('确认并继续',4,3,38,93,5,null,'进件号校验通过','',1),
+    hs('扫码分期',2,70,28.5,20,4)].concat(bffTabs(3)),
  4:[hs('下一步',5,9,70.5,82,7.5,null,'','',1),
-    hs('综合年化利率说明',-1,86,56.5,10,5,null,'','toast:综合年化利率 15.4%（单利计息）'),
+    hs('综合年化利率说明',-1,88.5,55.5,8,4.5,null,'','toast:综合年化利率 15.4%（单利计息）'),
     bffBack()].concat(bffTabs(4)),
- 5:[hs('提交资料',6,3,83,91,5.5,null,'资料已提交，去做实名认证','',1)].concat(bffTabs(5,90.5)),
+ 5:[hs('提交资料',6,3,84.3,91,3.8,null,'资料已提交，去做实名认证','',1)].concat(bffTabs(5,91)),
  6:[hs('上传身份证正面',-1,3,26.5,45,18,null,'','upload:upFront'),
     hs('上传身份证反面',-1,51,26.5,45,18,null,'','upload:upBack'),
-    hs('立即完成实名认证',7,3,80.5,88,6,null,'实名认证完成，接着人脸认证','',1)].concat(bffTabs(6)),
- 7:[hs('开始人脸认证',8,6,70.5,88,6.5,null,'人脸认证通过','face',1),
+    hs('立即完成实名认证',7,4,81,89,4.8,null,'实名认证完成，接着人脸认证','',1)].concat(bffTabs(6)),
+ 7:[hs('开始人脸认证',8,6,71.5,88,5,null,'人脸认证通过','face',1),
     hs('人脸取景框',8,18,25,64,34,null,'人脸认证通过','face'),
     bffBack()].concat(bffTabs(7)),
- 8:[hs('开始录制',9,3,65.5,94,6,null,'录制完成，可以回看','record',1),
+ 8:[hs('开始录制',9,3,66.5,94,4.5,null,'录制完成，可以回看','record',1),
     hs('录制取景框',9,6,13.5,88,33,null,'录制完成，可以回看','record'),
     bffBack()].concat(bffTabs(8)),
  9:[hs('播放视频',-1,2,11.5,92,26,null,'','play'),
     hs('办理意愿确认.mp4',-1,2,38.5,92,10,null,'','play'),
-    hs('重新录制',8,2,55.5,92,5),
-    hs('下一步',10,2,60.5,92,6,null,'','',1),
+    hs('重新录制',8,2,55.8,92,4.2),
+    hs('下一步',10,2,60.8,92,4.2,null,'','',1),
     bffBack()].concat(bffTabs(9)),
  10:[hs('已通过订单',12,3,11.5,94,25.5,null,'','',1),
      hs('查看详情',12,72,31.5,22,5),
      hs('待签约订单',14,3,38,94,25,null,'','',1),
      hs('去签约',14,72,57.5,22,5),
      hs('审核中订单',11,3,64,94,25,null,'','',1),
-     hs('查看进度',11,72,83.5,22,5)].concat(bffTabs(10,90.5)),
+     hs('查看进度',11,72,83.5,22,5)].concat(bffTabs(10,91.5)),
  11:[hs('订单审核中',-1,3,77.5,94,7,null,'','toast:审核中——下方可模拟审核通过 / 不通过'),
      hs('审核通过',12,-4,0,1,1,null,'审核通过，去签约','',1),
      hs('审核不通过',13,-4,0,1,1,null,'审核不通过，看明确反馈','',1),
      bffBack()].concat(bffTabs(11)),
- 12:[hs('去签约',14,2,76.5,92,6.5,null,'','',1),bffBack()].concat(bffTabs(12)),
- 13:[hs('返回订单列表',10,2,76.5,92,6.5,null,'审核未通过，已返回订单列表','',1),
+ 12:[hs('去签约',14,2,77.2,92,4.6,null,'','',1),bffBack()].concat(bffTabs(12)),
+ 13:[hs('返回订单列表',10,2,77.2,92,4.6,null,'审核未通过，已返回订单列表','',1),
      bffBack()].concat(bffTabs(13)),
  14:[hs('立即签约',15,3,63.5,94,6.5,null,'','',1),bffBack()].concat(bffTabs(14)),
  15:[hs('消费分期借款合同',-1,4,17.5,92,7,null,'','toast:消费分期借款合同 · 条款演示'),
      hs('委托担保协议',-1,4,25,92,7,null,'','toast:委托担保协议 · 条款演示'),
      hs('居间服务协议',-1,4,32.5,92,7,null,'','toast:居间服务协议 · 条款演示'),
-     hs('取消',14,4,82,28,5.5),
-     hs('立即签约',16,34,82,44,5.5,null,'签约完成，绑一张还款卡','sign',1),
+     hs('取消',14,6,82.3,25,3.6),
+     hs('立即签约',16,35,82.3,58,3.6,null,'签约完成，绑一张还款卡','sign',1),
      bffBack()].concat(bffTabs(15,89.5)),
  16:[hs('获取验证码',-1,70,56.5,24,5,null,'','code2'),
-     hs('相关协议',-1,42,62.5,22,4,null,'','toast:《相关协议》演示占位'),
+     hs('相关协议',-1,45,62.8,18,3.6,null,'','toast:《相关协议》演示占位'),
      hs('立即绑定',17,6,69.5,88,7,null,'银行卡绑定成功，去看账单','',1),
      bffBack()].concat(bffTabs(16)),
- 17:[hs('显示或隐藏金额',-1,56,13,10,5,null,'','eye'),
-     hs('账单 2024050512345678',18,3,32,94,14),
-     hs('立即还款',18,82,37.5,14,4.5,null,'','',1),
-     hs('账单 2024051811223344',18,3,46,94,14),
-     hs('立即还款（第二笔）',18,82,49.5,14,4.5),
+ 17:[hs('显示或隐藏金额',-1,20,12,9,4,null,'','eye'),
+     hs('账单 2024050512345678',18,3,29,94,12.5),
+     hs('立即还款',18,83,34.5,14,3.8,null,'','',1),
+     hs('账单 2024051811223344',18,3,42,94,12.5),
+     hs('立即还款（第二笔）',18,83,47.5,14,3.8),
      bffBack()].concat(bffTabs(17)),
- 18:[hs('确认还款',19,2,54,89,6,null,'已提交扣款，银行处理中','',1),
+ 18:[hs('确认还款',19,3,56.2,93,4.6,null,'已提交扣款，银行处理中','',1),
      bffBack()].concat(bffTabs(18)),
  19:[hs('返回账单',17,3,79.5,94,6.5),
      hs('扣款完成',20,-4,0,1,1,null,'扣款成功，账单状态已更新','',1),
@@ -4811,23 +4808,23 @@ baifenfen:{
  20:[hs('返回个人中心',21,3,79.5,94,6.5,null,'申请到还款，一条流程走通了','',1),
      bffBack()].concat(bffTabs(20)),
  21:[hs('账单还款',17,3,27,94,17),
-     hs('立即还款',18,58,39.5,34,5.5,null,'','',1),
-     hs('我的银行卡',22,3,47.5,94,6,null,'','',1),
-     hs('设置',23,3,53.5,94,6,null,'','',1),
-     hs('联系客服',-1,3,60,94,7,null,'','toast:客服 400-000-0000 · 24 小时为您服务'),
+     hs('立即还款',18,66,40.8,27,3.6,null,'','',1),
+     hs('我的银行卡',22,3,47.6,94,4.6,null,'','',1),
+     hs('设置',23,3,53.2,94,4.6,null,'','',1),
+     hs('联系客服',-1,3,59,94,6.5,null,'','toast:客服 400-000-0000 · 24 小时为您服务'),
      bffMsg()].concat(bffTabs(21)),
- 22:[hs('查看招商银行卡号',-1,7,28.5,22,4.5,null,'','toast:招商银行 **** **** **** 8888（演示打码）'),
+ 22:[hs('查看招商银行卡号',-1,6,27.8,16,3.6,null,'','toast:招商银行 **** **** **** 8888（演示打码）'),
      hs('招商银行默认卡',-1,3,12.5,94,20.5,null,'','toast:招商银行尾号 8888 已是默认还款卡'),
-     hs('查看工商银行卡号',-1,7,49.5,22,4.5,null,'','toast:工商银行 **** **** **** 1024（演示打码）'),
+     hs('查看工商银行卡号',-1,6,48.3,16,3.6,null,'','toast:工商银行 **** **** **** 1024（演示打码）'),
      hs('设工商银行为默认卡',-1,3,34,94,20.5,null,'','toast:已设工商银行尾号 1024 为默认还款卡'),
      hs('新增银行卡',16,5,58.5,90,8.5,null,'','',1),
      bffBack()].concat(bffTabs(22)),
- 23:[hs('账号安全',-1,3,15,94,6,null,'','toast:账号安全 · 演示占位'),
-     hs('平台协议',-1,3,21.5,94,6,null,'','toast:平台协议 · 演示占位'),
-     hs('个人信息收集清单',-1,3,28,94,6,null,'','toast:个人信息收集清单 · 演示占位'),
-     hs('第三方信息共享清单',-1,3,34.5,94,6,null,'','toast:第三方信息共享清单 · 演示占位'),
-     hs('客服电话',-1,3,42,94,6,null,'','toast:客服电话 400-000-0000'),
-     hs('当前版本',-1,3,49,94,6,null,'','toast:当前版本 v1.0.1'),
+ 23:[hs('账号安全',-1,3,15.8,94,5,null,'','toast:账号安全 · 演示占位'),
+     hs('平台协议',-1,3,21.3,94,5,null,'','toast:平台协议 · 演示占位'),
+     hs('个人信息收集清单',-1,3,26.8,94,5,null,'','toast:个人信息收集清单 · 演示占位'),
+     hs('第三方信息共享清单',-1,3,32.3,94,5,null,'','toast:第三方信息共享清单 · 演示占位'),
+     hs('客服电话',-1,3,39.3,94,5,null,'','toast:客服电话 400-000-0000'),
+     hs('当前版本',-1,3,45.8,94,5,null,'','toast:当前版本 v1.0.1'),
      hs('返回个人中心',21,-4,0,1,1,null,'','',1),
      bffBack()].concat(bffTabs(23))
 },
@@ -4862,15 +4859,15 @@ var BFF_AREA=['浦东新区','黄浦区','徐汇区','静安区','朝阳区','�
 var BFF_REL=['配偶','父母','子女','朋友','同事'];
 function bf(k,x,y,w,h,o){o=o||{};o.k=k;o.x=x;o.y=y;o.w=w;o.h=h;return o}
 var BFF_FIELDS={
- 0:[bf('phone',14,43,72,6.5,{type:'tel',ph:'请输入手机号',label:'手机号',max:11}),
-    bf('code',14,53,46,6.5,{type:'tel',ph:'请输入验证码',label:'验证码',max:6}),
-    bf('agree',2.5,72,7.5,5,{type:'check',round:1,label:'同意注册服务协议和隐私政策'})],
- 3:[bf('entry',5,22.8,82,5.8,{ph:'请输入进件号',label:'进件号'})],
+ 0:[bf('phone',18,44.3,70,6,{type:'tel',ph:'请输入手机号',label:'手机号',max:11}),
+    bf('code',18,54,40,6,{type:'tel',ph:'请输入验证码',label:'验证码',max:6}),
+    bf('agree',9.5,73.3,7,3.8,{type:'check',round:1,label:'同意注册服务协议和隐私政策'})],
+ 3:[bf('entry',6,23.8,80,4.2,{ph:'请输入进件号',label:'进件号'})],
  4:[bf('amount',8,29.5,54,7.5,{type:'number',cls:'big',label:'分期金额（元）'}),
-    bf('goods',48,37.5,47,5.5,{cls:'right',label:'商品名称'}),
-    bf('periods',48,43.5,47,5.5,{type:'select',cls:'right',label:'分期期数',
+    bf('goods',48,38.2,47,4.6,{cls:'right',label:'商品名称'}),
+    bf('periods',48,44.2,47,4.6,{type:'select',cls:'right',label:'分期期数',
       opts:['客户付息-3期','客户付息-6期','客户付息-12期','客户付息-24期']}),
-    bf('goodsAgree',8,64.3,6.5,4.5,{type:'check',label:'同意相关协议'})],
+    bf('goodsAgree',7.5,64.5,6.5,3.6,{type:'check',label:'同意相关协议'})],
  5:[bf('marriage',21,14.6,67,3.6,{type:'select',label:'婚姻',opts:['未婚','已婚','离异','丧偶']}),
     bf('edu',21,18.6,67,3.6,{type:'select',label:'学历',opts:['高中及以下','大专','本科','硕士及以上']}),
     bf('liveP',21,22.4,20,3.4,{type:'select',label:'居住省份',opts:BFF_CITY}),
@@ -4888,20 +4885,20 @@ var BFF_FIELDS={
     bf('workC',42.5,67.4,20,3.4,{type:'select',label:'工作城市',opts:BFF_CITY}),
     bf('workA',64,67.4,24,3.4,{type:'select',label:'工作区县',opts:BFF_AREA}),
     bf('workAddr',21,71.4,67,4.8,{label:'工作详细地址'})],
- 6:[bf('name',5,53.3,85,5.2,{ph:'请输入客户姓名',label:'客户姓名'}),
-    bf('idno',5,61.3,85,5.2,{ph:'请输入身份证号',label:'身份证号',max:18}),
+ 6:[bf('name',5,54.8,85,4,{ph:'请输入客户姓名',label:'客户姓名'}),
+    bf('idno',5,62.8,85,4,{ph:'请输入身份证号',label:'身份证号',max:18}),
     bf('idFrom',5,70.3,40,4.8,{type:'date',cls:'small',label:'身份证有效期起'}),
     bf('idTo',52,70.3,38,4.8,{type:'date',cls:'small',label:'身份证有效期止'}),
-    bf('idLong',3,75.3,6.5,4,{type:'check',label:'身份证长期有效'})],
- 15:[bf('contractAgree',4,78.6,6.5,3.4,{type:'check',label:'同意签署合同'})],
- 16:[bf('bankName',53,19.3,40,5.2,{cls:'right',label:'客户姓名'}),
-     bf('bankIdno',36,24.8,57,5.2,{cls:'right',ph:'请输入身份证号',label:'身份证号',max:18}),
-     bf('bank',46,39.3,47,5.2,{type:'select',cls:'right',label:'银行名称',
+    bf('idLong',3.5,75.8,6,3.2,{type:'check',label:'身份证长期有效'})],
+ 15:[bf('contractAgree',5.5,78.2,6,3,{type:'check',label:'同意签署合同'})],
+ 16:[bf('bankName',53,20.1,40,4.4,{cls:'right',label:'客户姓名'}),
+     bf('bankIdno',36,25.6,57,4.4,{cls:'right',ph:'请输入身份证号',label:'身份证号',max:18}),
+     bf('bank',46,40.1,47,4.4,{type:'select',cls:'right',label:'银行名称',
        opts:['招商银行','工商银行','建设银行','农业银行','中国银行']}),
-     bf('cardNo',40,44.8,53,5.2,{cls:'right',label:'银行卡号'}),
-     bf('bankPhone',36,50.3,57,5.2,{type:'tel',cls:'right',ph:'请输入预留手机号',label:'预留手机号',max:11}),
-     bf('bankCode',36,55.8,32,5.2,{type:'tel',ph:'请输入验证码',label:'短信验证码',max:6}),
-     bf('bankAgree',7,62.3,6.5,4.2,{type:'check',label:'同意相关协议'})],
+     bf('cardNo',40,45.6,53,4.4,{cls:'right',label:'银行卡号'}),
+     bf('bankPhone',36,51.1,57,4.4,{type:'tel',cls:'right',ph:'请输入预留手机号',label:'预留手机号',max:11}),
+     bf('bankCode',36,56.6,32,4.4,{type:'tel',ph:'请输入验证码',label:'短信验证码',max:6}),
+     bf('bankAgree',6.5,62.5,6.5,3.6,{type:'check',label:'同意相关协议'})],
  18:[bf('repayAmt',8,18.3,50,7.8,{type:'number',cls:'mid',label:'还款金额',
        bg:'#4a90f5',fg:'#fff'}),
      bf('repayBank',3,38.3,88,7.8,{type:'select',label:'还款银行卡',
@@ -4931,7 +4928,7 @@ function renderBffFields(hot){
       };
       sync();
       el.addEventListener('click',function(){BFFO[f.k]=!BFFO[f.k];sync();
-        protoToast(BFFO[f.k]?'已勾选：'+f.label:'已取消勾选')});
+        protoToast(BFFO[f.k]?'已勾选':'已取消勾选')});
     }else if(f.type==='select'){
       el=document.createElement('select');
       f.opts.forEach(function(o){
@@ -5027,7 +5024,6 @@ function openProto(pi,k,fromEl){
   renderProto(1);
   document.getElementById('protoClose').focus();
   var p=ALL[pi];
-  protoToast('原页可直接操作：点按钮、填输入框，试试手机号框');
 }
 function closeProto(){
   proto.classList.remove('open');
@@ -5069,12 +5065,13 @@ function protoDo(a,el){
       return;
     }
     if(a.act==='login'){
-      var filled=false;
-      if(!String(BFFO.phone).trim()){BFFO.phone='18512349403';filled=true}
-      if(!String(BFFO.code).trim()){BFFO.code='123456';filled=true}
-      if(!BFFO.agree){BFFO.agree=true;filled=true}
-      ['phone','code','agree'].forEach(bffRefreshField);
-      protoToast(filled?'演示已补齐手机号、验证码并勾选协议，登录中…':'登录中…');
+      var miss=!String(BFFO.phone).trim()?'phone':!String(BFFO.code).trim()?'code':!BFFO.agree?'agree':null;
+      if(miss){
+        protoToast(miss==='phone'?'先填手机号':miss==='code'?'先填验证码（点获取验证码）':'先勾选同意协议');
+        var mf=document.querySelector('[data-bff="'+miss+'"]');if(mf)mf.focus();
+        return;
+      }
+      protoToast('登录中…');
       bffLater(function(){protoGo(1,'登录成功，进首页了')},520);
       return;
     }
@@ -5176,12 +5173,6 @@ document.getElementById('protoNextPage').addEventListener('click',function(){
   var p=ALL[protoPi];if(protoK<p.pages.length-1)protoGo(protoK+1)});
 document.getElementById('protoZoom').addEventListener('click',function(){
   openLight(protoPi,protoK,this)});
-protoCanvas.addEventListener('click',function(e){
-  if(e.target!==protoImg)return;
-  protoCanvas.classList.add('hints');
-  protoToast('橙框可输入，蓝框可点击——直接点原页上的按钮和输入框');
-  setTimeout(function(){protoCanvas.classList.remove('hints')},1400);
-});
 addEventListener('resize',function(){
   if(!proto.classList.contains('open'))return;
   sizeProtoCanvas();
